@@ -1,0 +1,94 @@
+package com.wissen.panelytics.domain;
+
+import com.wissen.panelytics.domain.model.AggregatedRow;
+import com.wissen.panelytics.domain.model.CandidateProfile;
+import com.wissen.panelytics.domain.model.FinalOutcomeResult;
+import com.wissen.panelytics.domain.model.FinalSelectSettings;
+import com.wissen.panelytics.domain.model.GroupDimension;
+import com.wissen.panelytics.domain.model.InterviewRow;
+import com.wissen.panelytics.domain.model.Round;
+import com.wissen.panelytics.domain.model.RowOutcome;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Same scenario as the standalone smoke test run in the sandbox during
+ * development (see README "Verification") — kept here as the real,
+ * CI-runnable version of that check.
+ */
+class StatsAggregatorTest {
+
+    @Test
+    void groupsByPanelistSkillRoundAndComputesHitRatio() {
+        List<InterviewRow> rows = buildSampleRows();
+        Map<String, CandidateProfile> profiles = CandidateProfileBuilder.build(rows);
+        Map<String, FinalOutcomeResult> decisions = new HashMap<>();
+        profiles.forEach((email, p) -> decisions.put(email, FinalOutcomeResolver.resolve(p, FinalSelectSettings.defaults())));
+
+        List<AggregatedRow> result = StatsAggregator.aggregate(rows, profiles, decisions,
+                StatsAggregator.Options.defaultFunnel());
+
+        AggregatedRow aliceR1 = result.stream().filter(r -> "Alice Sharma".equals(r.panelist())).findFirst().orElseThrow();
+        assertEquals(6, aliceR1.interviews());
+        assertEquals(5, aliceR1.passes());
+        assertEquals(20.0, aliceR1.hitRatioPct());
+    }
+
+    @Test
+    void funnelColumnsAreNullWhenNotGroupedByRound() {
+        List<InterviewRow> rows = buildSampleRows();
+        Map<String, CandidateProfile> profiles = CandidateProfileBuilder.build(rows);
+        Map<String, FinalOutcomeResult> decisions = new HashMap<>();
+        profiles.forEach((email, p) -> decisions.put(email, FinalOutcomeResolver.resolve(p, FinalSelectSettings.defaults())));
+
+        Map<String, String> directors = Map.of("Alice Sharma", "Director A", "Bob Iyer", "Director B");
+        List<AggregatedRow> byDirector = StatsAggregator.aggregate(rows, profiles, decisions,
+                new StatsAggregator.Options(Set.of(GroupDimension.DIRECTOR), directors, false));
+
+        assertEquals(2, byDirector.size());
+        assertTrue(byDirector.stream().allMatch(r -> r.clearedR2() == null && r.clearedTechEd() == null));
+    }
+
+    @Test
+    void unmappedPanelistsRollUpUnderUnassignedDirector() {
+        List<InterviewRow> rows = buildSampleRows();
+        Map<String, CandidateProfile> profiles = CandidateProfileBuilder.build(rows);
+        Map<String, FinalOutcomeResult> decisions = new HashMap<>();
+        profiles.forEach((email, p) -> decisions.put(email, FinalOutcomeResolver.resolve(p, FinalSelectSettings.defaults())));
+
+        List<AggregatedRow> byDirector = StatsAggregator.aggregate(rows, profiles, decisions,
+                new StatsAggregator.Options(Set.of(GroupDimension.DIRECTOR), Map.of(), false));
+
+        assertEquals(1, byDirector.size());
+        assertEquals("Unassigned", byDirector.get(0).director());
+    }
+
+    private static List<InterviewRow> buildSampleRows() {
+        String[] candidates = {"c1@x.com", "c2@x.com", "c3@x.com", "c4@x.com", "c5@x.com", "c6@x.com"};
+        String[] r1Results = {"HIRE", "HIRE", "REJECT", "HIRE", "HIRE", "HIRE"};
+        String[] techEdResults = {"HIRE", "REJECT", null, "REJECT", "REJECT", "REJECT"};
+
+        List<InterviewRow> rows = new java.util.ArrayList<>();
+        for (int i = 0; i < candidates.length; i++) {
+            ResultMapper.mapR1R2Result(r1Results[i]).ifPresent(outcome ->
+                    rows.add(new InterviewRow("Alice Sharma", candidates[i], "", "Java Revamped", Round.R1, outcome,
+                            LocalDate.of(2026, 1, 1 + i), "R1 Java Revamped", "", false)));
+        }
+        for (int i = 0; i < candidates.length; i++) {
+            if (techEdResults[i] == null) continue;
+            ResultMapper.mapR1R2Result(techEdResults[i]).ifPresent(outcome ->
+                    rows.add(new InterviewRow("Bob Iyer", candidates[i], "", "Java Revamped", Round.TECHED, outcome,
+                            LocalDate.of(2026, 1, 10 + i), "TechEd Java Revamped", "", false)));
+        }
+        return rows;
+    }
+}

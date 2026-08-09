@@ -1,0 +1,74 @@
+package com.wissen.panelytics.api;
+
+import com.wissen.panelytics.api.dto.AggregatedRowResponse;
+import com.wissen.panelytics.domain.model.FinalSelectSettings;
+import com.wissen.panelytics.domain.model.GroupDimension;
+import com.wissen.panelytics.service.PeriodResolver;
+import com.wissen.panelytics.service.StatsService;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * Serves the funnel table, Group By Director/Skill, and YTD/QTD/YTY views —
+ * one endpoint, different query params, all backed by the single
+ * StatsService.computeStats() call so every view stays consistent
+ * (panelytics_production_architecture_plan.md §2, point 3).
+ */
+@RestController
+public class StatsController {
+
+    private final StatsService statsService;
+
+    public StatsController(StatsService statsService) {
+        this.statsService = statsService;
+    }
+
+    /**
+     * Example: GET /api/stats?groupBy=DIRECTOR,SKILL&period=QTD&includePending=false
+     * Example: GET /api/stats?from=2026-01-01&to=2026-01-31&groupBy=PANELIST,SKILL,ROUND
+     */
+    @GetMapping("/api/stats")
+    public List<AggregatedRowResponse> getStats(
+            @RequestParam(required = false) String from,
+            @RequestParam(required = false) String to,
+            @RequestParam(defaultValue = "PANELIST,SKILL,ROUND") String groupBy,
+            @RequestParam(required = false) String period, // YTD | QTD | YTY — overrides from/to when set
+            @RequestParam(defaultValue = "false") boolean includePending,
+            @RequestParam(defaultValue = "true") boolean techEdSelect,
+            @RequestParam(defaultValue = "true") boolean r2Fallback,
+            @RequestParam(defaultValue = "true") boolean finalStatusJoined
+    ) {
+        LocalDate today = LocalDate.now();
+        LocalDate fromDate;
+        LocalDate toDate;
+
+        if (period != null) {
+            PeriodResolver.Period resolved = switch (period.toUpperCase()) {
+                case "YTD" -> PeriodResolver.yearToDate(today);
+                case "QTD" -> PeriodResolver.quarterToDate(today);
+                case "YTY" -> PeriodResolver.sameRangeLastYear(PeriodResolver.yearToDate(today));
+                default -> throw new IllegalArgumentException("Unknown period: " + period + " (expected YTD, QTD, or YTY)");
+            };
+            fromDate = resolved.from();
+            toDate = resolved.to();
+        } else {
+            fromDate = from != null ? LocalDate.parse(from) : LocalDate.of(2000, 1, 1);
+            toDate = to != null ? LocalDate.parse(to) : today;
+        }
+
+        Set<GroupDimension> dimensions = Set.of(groupBy.split(",")).stream()
+                .map(String::trim).map(String::toUpperCase).map(GroupDimension::valueOf)
+                .collect(Collectors.toSet());
+
+        FinalSelectSettings settings = new FinalSelectSettings(techEdSelect, r2Fallback, finalStatusJoined);
+
+        return statsService.computeStats(fromDate, toDate, dimensions, settings, includePending)
+                .rows().stream().map(AggregatedRowResponse::from).collect(Collectors.toList());
+    }
+}
