@@ -1,1 +1,33 @@
-/* Blank page stylesheet */
+.appLayout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.mainContainer {
+  flex: 1;
+  padding: 2rem 1.5rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.placeholderCard {
+  padding: 2.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--border);
+  background-color: var(--surface);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.placeholderTitle {
+  color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.placeholderDescription {
+  font-size: 0.875rem;
+}
