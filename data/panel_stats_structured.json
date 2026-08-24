@@ -1,0 +1,1340 @@
+{
+  "R1_R2_Interviews": {
+    "headers": [
+      "Interviewer",
+      "Candidate",
+      "Interview",
+      "Result",
+      "Interview Set Name",
+      "Candidate Experience Level",
+      "Scheduled By",
+      "TechEd"
+    ],
+    "total_records": 108,
+    "records": [
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.nambiar@gmail.com",
+        "Interview": "16-Mar-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.nambiar@gmail.com",
+        "Interview": "17-Mar-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R2 Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.bose@gmail.com",
+        "Interview": "19-Mar-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R-1 Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.bose@gmail.com",
+        "Interview": "20-Mar-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R-2 Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.menon@gmail.com",
+        "Interview": "22-Mar-26",
+        "Result": "HIRE",
+        "Interview Set Name": "Round 1 Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.menon@gmail.com",
+        "Interview": "23-Mar-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "Round 2 Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.bhatt@gmail.com",
+        "Interview": "25-Mar-26",
+        "Result": "HIRE",
+        "Interview Set Name": "1st Round Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.bhatt@gmail.com",
+        "Interview": "26-Mar-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "2nd Round Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.chawla@gmail.com",
+        "Interview": "28-Mar-26",
+        "Result": "HIRE",
+        "Interview Set Name": "First Round Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.chawla@gmail.com",
+        "Interview": "29-Mar-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "Second Round Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.saxena@gmail.com",
+        "Interview": "31-Mar-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.saxena@gmail.com",
+        "Interview": "01-Apr-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R2 Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.joshi@gmail.com",
+        "Interview": "03-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R-1 Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.joshi@gmail.com",
+        "Interview": "04-Apr-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R-2 Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.bansal@gmail.com",
+        "Interview": "06-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "Round 1 Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.bansal@gmail.com",
+        "Interview": "07-Apr-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "Round 2 Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.dutta@gmail.com",
+        "Interview": "09-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "1st Round Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.dutta@gmail.com",
+        "Interview": "10-Apr-26",
+        "Result": "KNOWLEDGE_GAP",
+        "Interview Set Name": "2nd Round Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Rahul Mehta",
+        "Candidate": "ananya.pillai@gmail.com",
+        "Interview": "11-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "First Round Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "ananya.reddy@gmail.com",
+        "Interview": "12-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "ananya.reddy@gmail.com",
+        "Interview": "13-Apr-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "Second Round Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "ananya.shetty@gmail.com",
+        "Interview": "14-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R-1 Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "ananya.shetty@gmail.com",
+        "Interview": "15-Apr-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R2 Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "ananya.kaur@gmail.com",
+        "Interview": "16-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "Round 1 Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "ananya.kaur@gmail.com",
+        "Interview": "17-Apr-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R-2 Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "ananya.trivedi@gmail.com",
+        "Interview": "18-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "1st Round Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "ananya.trivedi@gmail.com",
+        "Interview": "19-Apr-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "Round 2 Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "ananya.agarwal@gmail.com",
+        "Interview": "20-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "First Round Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "ananya.agarwal@gmail.com",
+        "Interview": "21-Apr-26",
+        "Result": "KNOWLEDGE_GAP",
+        "Interview Set Name": "2nd Round Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "ananya.tiwari@gmail.com",
+        "Interview": "22-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "ananya.tiwari@gmail.com",
+        "Interview": "23-Apr-26",
+        "Result": "KNOWLEDGE_GAP",
+        "Interview Set Name": "Second Round Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "vivek.nambiar@gmail.com",
+        "Interview": "24-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R-1 Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "vivek.nambiar@gmail.com",
+        "Interview": "25-Apr-26",
+        "Result": "KNOWLEDGE_GAP",
+        "Interview Set Name": "R2 Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "vivek.bose@gmail.com",
+        "Interview": "26-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "Round 1 Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "vivek.menon@gmail.com",
+        "Interview": "27-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "1st Round Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Sneha Iyer",
+        "Candidate": "vivek.bhatt@gmail.com",
+        "Interview": "28-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "First Round Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.chawla@gmail.com",
+        "Interview": "29-Apr-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.saxena@gmail.com",
+        "Interview": "01-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R-1 Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.saxena@gmail.com",
+        "Interview": "02-May-26",
+        "Result": "KNOWLEDGE_GAP",
+        "Interview Set Name": "R-2 Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.joshi@gmail.com",
+        "Interview": "03-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "Round 1 Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.joshi@gmail.com",
+        "Interview": "04-May-26",
+        "Result": "KNOWLEDGE_GAP",
+        "Interview Set Name": "Round 2 Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.bansal@gmail.com",
+        "Interview": "05-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "1st Round Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.dutta@gmail.com",
+        "Interview": "07-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "First Round Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.pillai@gmail.com",
+        "Interview": "09-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.reddy@gmail.com",
+        "Interview": "10-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R-1 Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.shetty@gmail.com",
+        "Interview": "11-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "Round 1 Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.shetty@gmail.com",
+        "Interview": "12-May-26",
+        "Result": "KNOWLEDGE_GAP",
+        "Interview Set Name": "2nd Round Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.kaur@gmail.com",
+        "Interview": "13-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "1st Round Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.kaur@gmail.com",
+        "Interview": "14-May-26",
+        "Result": "KNOWLEDGE_GAP",
+        "Interview Set Name": "Second Round Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.trivedi@gmail.com",
+        "Interview": "15-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "First Round Java",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Arjun Nair",
+        "Candidate": "vivek.trivedi@gmail.com",
+        "Interview": "16-May-26",
+        "Result": "KNOWLEDGE_GAP",
+        "Interview Set Name": "R2 Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Vikram Rao",
+        "Candidate": "vivek.agarwal@gmail.com",
+        "Interview": "17-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Vikram Rao",
+        "Candidate": "vivek.agarwal@gmail.com",
+        "Interview": "18-May-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R-2 Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Rohan Desai"
+      },
+      {
+        "Interviewer": "Vikram Rao",
+        "Candidate": "vivek.tiwari@gmail.com",
+        "Interview": "20-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R-1 Java",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Vikram Rao",
+        "Candidate": "vivek.tiwari@gmail.com",
+        "Interview": "21-May-26",
+        "Result": "KNOWLEDGE_GAP",
+        "Interview Set Name": "Round 2 Java",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Vikram Rao",
+        "Candidate": "ishaan.nambiar@gmail.com",
+        "Interview": "22-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "Round 1 Java",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Priya Sharma",
+        "Candidate": "ishaan.bose@gmail.com",
+        "Interview": "23-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "1st Round Python Backend",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Priya Sharma",
+        "Candidate": "ishaan.bose@gmail.com",
+        "Interview": "24-May-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "2nd Round Python Backend",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Priya Sharma",
+        "Candidate": "ishaan.menon@gmail.com",
+        "Interview": "26-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "First Round Python Backend",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Priya Sharma",
+        "Candidate": "ishaan.menon@gmail.com",
+        "Interview": "27-May-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "Second Round Python Backend",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Priya Sharma",
+        "Candidate": "ishaan.bhatt@gmail.com",
+        "Interview": "29-May-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Python Backend",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Priya Sharma",
+        "Candidate": "ishaan.bhatt@gmail.com",
+        "Interview": "30-May-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R2 Python Backend",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Priya Sharma",
+        "Candidate": "ishaan.chawla@gmail.com",
+        "Interview": "01-Jun-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R-1 Python Backend",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Priya Sharma",
+        "Candidate": "ishaan.chawla@gmail.com",
+        "Interview": "02-Jun-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R-2 Python Backend",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Priya Sharma",
+        "Candidate": "ishaan.saxena@gmail.com",
+        "Interview": "04-Jun-26",
+        "Result": "HIRE",
+        "Interview Set Name": "Round 1 Python Backend",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Priya Sharma",
+        "Candidate": "ishaan.saxena@gmail.com",
+        "Interview": "05-Jun-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "Round 2 Python Backend",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Priya Sharma",
+        "Candidate": "ishaan.joshi@gmail.com",
+        "Interview": "07-Jun-26",
+        "Result": "HIRE",
+        "Interview Set Name": "1st Round Python Backend",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Priya Sharma",
+        "Candidate": "ishaan.joshi@gmail.com",
+        "Interview": "08-Jun-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "2nd Round Python Backend",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Karan Malhotra",
+        "Candidate": "ishaan.bansal@gmail.com",
+        "Interview": "10-Jun-26",
+        "Result": "HIRE",
+        "Interview Set Name": "First Round Python Backend",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Karan Malhotra",
+        "Candidate": "ishaan.bansal@gmail.com",
+        "Interview": "11-Jun-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "Second Round Python Backend",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Karan Malhotra",
+        "Candidate": "ishaan.dutta@gmail.com",
+        "Interview": "13-Jun-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Python Backend",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Karan Malhotra",
+        "Candidate": "ishaan.dutta@gmail.com",
+        "Interview": "14-Jun-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R2 Python Backend",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Meera Pillai"
+      },
+      {
+        "Interviewer": "Karan Malhotra",
+        "Candidate": "ishaan.pillai@gmail.com",
+        "Interview": "16-Jun-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R-1 Python Backend",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Karan Malhotra",
+        "Candidate": "ishaan.pillai@gmail.com",
+        "Interview": "17-Jun-26",
+        "Result": "KNOWLEDGE_GAP",
+        "Interview Set Name": "R-2 Python Backend",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Karan Malhotra",
+        "Candidate": "ishaan.reddy@gmail.com",
+        "Interview": "18-Jun-26",
+        "Result": "HIRE",
+        "Interview Set Name": "Round 1 Python Backend",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Karan Malhotra",
+        "Candidate": "ishaan.shetty@gmail.com",
+        "Interview": "19-Jun-26",
+        "Result": "HIRE",
+        "Interview Set Name": "1st Round Python Backend",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Karan Malhotra",
+        "Candidate": "ishaan.shetty@gmail.com",
+        "Interview": "20-Jun-26",
+        "Result": "KNOWLEDGE_GAP",
+        "Interview Set Name": "Round 2 Python Backend",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Divya Krishnan",
+        "Candidate": "ishaan.kaur@gmail.com",
+        "Interview": "21-Jun-26",
+        "Result": "HIRE",
+        "Interview Set Name": "First Round SQL & Databases",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Divya Krishnan",
+        "Candidate": "ishaan.kaur@gmail.com",
+        "Interview": "22-Jun-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "2nd Round SQL & Databases",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Divya Krishnan",
+        "Candidate": "ishaan.trivedi@gmail.com",
+        "Interview": "24-Jun-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 SQL & Databases",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Divya Krishnan",
+        "Candidate": "ishaan.trivedi@gmail.com",
+        "Interview": "25-Jun-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "Second Round SQL & Databases",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Divya Krishnan",
+        "Candidate": "ishaan.agarwal@gmail.com",
+        "Interview": "27-Jun-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R-1 SQL & Databases",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Divya Krishnan",
+        "Candidate": "ishaan.agarwal@gmail.com",
+        "Interview": "28-Jun-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R2 SQL & Databases",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Divya Krishnan",
+        "Candidate": "ishaan.tiwari@gmail.com",
+        "Interview": "30-Jun-26",
+        "Result": "HIRE",
+        "Interview Set Name": "Round 1 SQL & Databases",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Divya Krishnan",
+        "Candidate": "ishaan.tiwari@gmail.com",
+        "Interview": "01-Jul-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R-2 SQL & Databases",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Divya Krishnan",
+        "Candidate": "kritika.nambiar@gmail.com",
+        "Interview": "03-Jul-26",
+        "Result": "HIRE",
+        "Interview Set Name": "1st Round SQL & Databases",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Divya Krishnan",
+        "Candidate": "kritika.nambiar@gmail.com",
+        "Interview": "04-Jul-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "Round 2 SQL & Databases",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Divya Krishnan",
+        "Candidate": "kritika.bose@gmail.com",
+        "Interview": "06-Jul-26",
+        "Result": "HIRE",
+        "Interview Set Name": "First Round SQL & Databases",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Divya Krishnan",
+        "Candidate": "kritika.bose@gmail.com",
+        "Interview": "07-Jul-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "2nd Round SQL & Databases",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Amit Verma",
+        "Candidate": "kritika.menon@gmail.com",
+        "Interview": "09-Jul-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Data Structures",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Amit Verma",
+        "Candidate": "kritika.menon@gmail.com",
+        "Interview": "10-Jul-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "Second Round Data Structures",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Amit Verma",
+        "Candidate": "kritika.bhatt@gmail.com",
+        "Interview": "12-Jul-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Data Structures",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Amit Verma"
+      },
+      {
+        "Interviewer": "Amit Verma",
+        "Candidate": "kritika.bhatt@gmail.com",
+        "Interview": "13-Jul-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R2 Data Structures",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Amit Verma"
+      },
+      {
+        "Interviewer": "Amit Verma",
+        "Candidate": "kritika.chawla@gmail.com",
+        "Interview": "16-Jul-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R-1 Data Structures",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Amit Verma",
+        "Candidate": "kritika.saxena@gmail.com",
+        "Interview": "17-Jul-26",
+        "Result": "REJECT",
+        "Interview Set Name": "Round 1 Data Structures",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "",
+        "Candidate": "kritika.joshi@gmail.com",
+        "Interview": "18-Jul-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Data Structures",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Amit Verma",
+        "Candidate": "kritika.bansal@gmail.com",
+        "Interview": "19-Jul-26",
+        "Result": "NA",
+        "Interview Set Name": "R1 Data Structures",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Amit Verma",
+        "Candidate": "kritika.dutta@gmail.com",
+        "Interview": "20-Jul-26",
+        "Result": "REJECT",
+        "Interview Set Name": "R1 Data Structures",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Amit Verma",
+        "Candidate": "kritika.pillai@gmail.com",
+        "Interview": "21-Jul-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 Data Structures",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Amit Verma",
+        "Candidate": "kritika.pillai@gmail.com",
+        "Interview": "22-Jul-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R2 Data Structures",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Neha Gupta",
+        "Candidate": "kritika.reddy@gmail.com",
+        "Interview": "24-Jul-26",
+        "Result": "REJECT",
+        "Interview Set Name": "1st Round System Design",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Neha Gupta",
+        "Candidate": "kritika.shetty@gmail.com",
+        "Interview": "25-Jul-26",
+        "Result": "REJECT",
+        "Interview Set Name": "First Round System Design",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Ritu",
+        "TechEd": ""
+      },
+      {
+        "Interviewer": "Neha Gupta",
+        "Candidate": "kritika.kaur@gmail.com",
+        "Interview": "26-Jul-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R1 System Design",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Neha Gupta",
+        "Candidate": "kritika.kaur@gmail.com",
+        "Interview": "27-Jul-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R2 System Design",
+        "Candidate Experience Level": "5-8 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Neha Gupta",
+        "Candidate": "kritika.trivedi@gmail.com",
+        "Interview": "29-Jul-26",
+        "Result": "HIRE",
+        "Interview Set Name": "R-1 System Design",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Neha Gupta",
+        "Candidate": "kritika.trivedi@gmail.com",
+        "Interview": "30-Jul-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "R-2 System Design",
+        "Candidate Experience Level": "2-5 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Neha Gupta",
+        "Candidate": "kritika.agarwal@gmail.com",
+        "Interview": "01-Aug-26",
+        "Result": "HIRE",
+        "Interview Set Name": "Round 1 System Design",
+        "Candidate Experience Level": "8+ yrs",
+        "Scheduled By": "Talent Ops - Kavya",
+        "TechEd": "Farhan Sheikh"
+      },
+      {
+        "Interviewer": "Neha Gupta",
+        "Candidate": "kritika.agarwal@gmail.com",
+        "Interview": "02-Aug-26",
+        "Result": "MUST_HIRE",
+        "Interview Set Name": "Round 2 System Design",
+        "Candidate Experience Level": "0-2 yrs",
+        "Scheduled By": "Talent Ops - Suresh",
+        "TechEd": "Farhan Sheikh"
+      }
+    ]
+  },
+  "TechEd": {
+    "headers": [
+      "CandidateEmail",
+      "Candidate Name",
+      "TechED Decision",
+      "Profile Shared Date",
+      "Final Status"
+    ],
+    "total_records": 33,
+    "records": [
+      {
+        "CandidateEmail": "ananya.nambiar@gmail.com",
+        "Candidate Name": "Ananya Nambiar",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "18-Mar-26",
+        "Final Status": "Offer Extended"
+      },
+      {
+        "CandidateEmail": "ananya.bose@gmail.com",
+        "Candidate Name": "Ananya Bose",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "21-Mar-26",
+        "Final Status": "Joined"
+      },
+      {
+        "CandidateEmail": "ananya.menon@gmail.com",
+        "Candidate Name": "Ananya Menon",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "24-Mar-26",
+        "Final Status": "Offer Declined"
+      },
+      {
+        "CandidateEmail": "ananya.bhatt@gmail.com",
+        "Candidate Name": "Ananya Bhatt",
+        "TechED Decision": "TechEd Reject - Knowledge Gap",
+        "Profile Shared Date": "27-Mar-26",
+        "Final Status": "Joined"
+      },
+      {
+        "CandidateEmail": "ananya.chawla@gmail.com",
+        "Candidate Name": "Ananya Chawla",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "30-Mar-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ananya.saxena@gmail.com",
+        "Candidate Name": "Ananya Saxena",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "02-Apr-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ananya.joshi@gmail.com",
+        "Candidate Name": "Ananya Joshi",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "05-Apr-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ananya.bansal@gmail.com",
+        "Candidate Name": "Ananya Bansal",
+        "TechED Decision": "TechEd Reject - Knowledge Gap",
+        "Profile Shared Date": "08-Apr-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "vivek.chawla@gmail.com",
+        "Candidate Name": "Vivek Chawla",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "30-Apr-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "vivek.bansal@gmail.com",
+        "Candidate Name": "Vivek Bansal",
+        "TechED Decision": "TechEd Reject - Knowledge Gap",
+        "Profile Shared Date": "06-May-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "vivek.dutta@gmail.com",
+        "Candidate Name": "Vivek Dutta",
+        "TechED Decision": "TechEd Reject - Knowledge Gap",
+        "Profile Shared Date": "08-May-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "vivek.agarwal@gmail.com",
+        "Candidate Name": "Vivek Agarwal",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "19-May-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ishaan.bose@gmail.com",
+        "Candidate Name": "Ishaan Bose",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "25-May-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ishaan.menon@gmail.com",
+        "Candidate Name": "Ishaan Menon",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "28-May-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ishaan.bhatt@gmail.com",
+        "Candidate Name": "Ishaan Bhatt",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "31-May-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ishaan.chawla@gmail.com",
+        "Candidate Name": "Ishaan Chawla",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "03-Jun-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ishaan.saxena@gmail.com",
+        "Candidate Name": "Ishaan Saxena",
+        "TechED Decision": "TechEd Reject - Knowledge Gap",
+        "Profile Shared Date": "06-Jun-26",
+        "Final Status": "Joined"
+      },
+      {
+        "CandidateEmail": "ishaan.joshi@gmail.com",
+        "Candidate Name": "Ishaan Joshi",
+        "TechED Decision": "TechEd Reject - Knowledge Gap",
+        "Profile Shared Date": "09-Jun-26",
+        "Final Status": "Documents Not Matched"
+      },
+      {
+        "CandidateEmail": "ishaan.bansal@gmail.com",
+        "Candidate Name": "Ishaan Bansal",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "12-Jun-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ishaan.dutta@gmail.com",
+        "Candidate Name": "Ishaan Dutta",
+        "TechED Decision": "TechEd Reject - Knowledge Gap",
+        "Profile Shared Date": "15-Jun-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ishaan.kaur@gmail.com",
+        "Candidate Name": "Ishaan Kaur",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "23-Jun-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ishaan.trivedi@gmail.com",
+        "Candidate Name": "Ishaan Trivedi",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "26-Jun-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ishaan.agarwal@gmail.com",
+        "Candidate Name": "Ishaan Agarwal",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "29-Jun-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "ishaan.tiwari@gmail.com",
+        "Candidate Name": "Ishaan Tiwari",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "02-Jul-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "kritika.nambiar@gmail.com",
+        "Candidate Name": "Kritika Nambiar",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "05-Jul-26",
+        "Final Status": "Documents Not Matched"
+      },
+      {
+        "CandidateEmail": "kritika.bose@gmail.com",
+        "Candidate Name": "Kritika Bose",
+        "TechED Decision": "TechEd Reject - Knowledge Gap",
+        "Profile Shared Date": "08-Jul-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "kritika.menon@gmail.com",
+        "Candidate Name": "Kritika Menon",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "11-Jul-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "kritika.bhatt@gmail.com",
+        "Candidate Name": "Kritika Bhatt",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "14-Jul-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "kritika.bhatt@gmail.com",
+        "Candidate Name": "Kritika Bhatt",
+        "TechED Decision": "TechEd Reject - Knowledge Gap",
+        "Profile Shared Date": "15-Jul-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "kritika.pillai@gmail.com",
+        "Candidate Name": "Kritika Pillai",
+        "TechED Decision": "TechEd Scheduled",
+        "Profile Shared Date": "23-Jul-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "kritika.kaur@gmail.com",
+        "Candidate Name": "Kritika Kaur",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "28-Jul-26",
+        "Final Status": ""
+      },
+      {
+        "CandidateEmail": "kritika.trivedi@gmail.com",
+        "Candidate Name": "Kritika Trivedi",
+        "TechED Decision": "TechEd Select",
+        "Profile Shared Date": "31-Jul-26",
+        "Final Status": "Joined"
+      },
+      {
+        "CandidateEmail": "kritika.agarwal@gmail.com",
+        "Candidate Name": "Kritika Agarwal",
+        "TechED Decision": "TechEd Reject - Knowledge Gap",
+        "Profile Shared Date": "03-Aug-26",
+        "Final Status": ""
+      }
+    ]
+  }
+}

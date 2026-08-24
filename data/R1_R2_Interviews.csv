@@ -1,0 +1,109 @@
+Interviewer,Candidate,Interview,Result,Interview Set Name,Candidate Experience Level,Scheduled By,TechEd
+Rahul Mehta,ananya.nambiar@gmail.com,16-Mar-26,HIRE,R1 Java,2-5 yrs,Talent Ops - Kavya,Rohan Desai
+Rahul Mehta,ananya.nambiar@gmail.com,17-Mar-26,MUST_HIRE,R2 Java,5-8 yrs,Talent Ops - Suresh,Rohan Desai
+Rahul Mehta,ananya.bose@gmail.com,19-Mar-26,HIRE,R-1 Java,0-2 yrs,Talent Ops - Kavya,Rohan Desai
+Rahul Mehta,ananya.bose@gmail.com,20-Mar-26,MUST_HIRE,R-2 Java,2-5 yrs,Talent Ops - Suresh,Rohan Desai
+Rahul Mehta,ananya.menon@gmail.com,22-Mar-26,HIRE,Round 1 Java,8+ yrs,Talent Ops - Kavya,Rohan Desai
+Rahul Mehta,ananya.menon@gmail.com,23-Mar-26,MUST_HIRE,Round 2 Java,0-2 yrs,Talent Ops - Suresh,Rohan Desai
+Rahul Mehta,ananya.bhatt@gmail.com,25-Mar-26,HIRE,1st Round Java,5-8 yrs,Talent Ops - Kavya,Rohan Desai
+Rahul Mehta,ananya.bhatt@gmail.com,26-Mar-26,MUST_HIRE,2nd Round Java,8+ yrs,Talent Ops - Suresh,Rohan Desai
+Rahul Mehta,ananya.chawla@gmail.com,28-Mar-26,HIRE,First Round Java,2-5 yrs,Talent Ops - Kavya,Rohan Desai
+Rahul Mehta,ananya.chawla@gmail.com,29-Mar-26,MUST_HIRE,Second Round Java,5-8 yrs,Talent Ops - Suresh,Rohan Desai
+Rahul Mehta,ananya.saxena@gmail.com,31-Mar-26,HIRE,R1 Java,0-2 yrs,Talent Ops - Kavya,Rohan Desai
+Rahul Mehta,ananya.saxena@gmail.com,01-Apr-26,MUST_HIRE,R2 Java,2-5 yrs,Talent Ops - Suresh,Rohan Desai
+Rahul Mehta,ananya.joshi@gmail.com,03-Apr-26,HIRE,R-1 Java,8+ yrs,Talent Ops - Kavya,Rohan Desai
+Rahul Mehta,ananya.joshi@gmail.com,04-Apr-26,MUST_HIRE,R-2 Java,0-2 yrs,Talent Ops - Suresh,Rohan Desai
+Rahul Mehta,ananya.bansal@gmail.com,06-Apr-26,HIRE,Round 1 Java,5-8 yrs,Talent Ops - Kavya,Rohan Desai
+Rahul Mehta,ananya.bansal@gmail.com,07-Apr-26,MUST_HIRE,Round 2 Java,8+ yrs,Talent Ops - Suresh,Rohan Desai
+Rahul Mehta,ananya.dutta@gmail.com,09-Apr-26,HIRE,1st Round Java,2-5 yrs,Talent Ops - Kavya,
+Rahul Mehta,ananya.dutta@gmail.com,10-Apr-26,KNOWLEDGE_GAP,2nd Round Java,5-8 yrs,Talent Ops - Suresh,
+Rahul Mehta,ananya.pillai@gmail.com,11-Apr-26,HIRE,First Round Java,8+ yrs,Talent Ops - Ritu,
+Sneha Iyer,ananya.reddy@gmail.com,12-Apr-26,HIRE,R1 Java,0-2 yrs,Talent Ops - Kavya,
+Sneha Iyer,ananya.reddy@gmail.com,13-Apr-26,MUST_HIRE,Second Round Java,2-5 yrs,Talent Ops - Suresh,
+Sneha Iyer,ananya.shetty@gmail.com,14-Apr-26,HIRE,R-1 Java,5-8 yrs,Talent Ops - Ritu,
+Sneha Iyer,ananya.shetty@gmail.com,15-Apr-26,MUST_HIRE,R2 Java,8+ yrs,Talent Ops - Kavya,
+Sneha Iyer,ananya.kaur@gmail.com,16-Apr-26,HIRE,Round 1 Java,0-2 yrs,Talent Ops - Suresh,
+Sneha Iyer,ananya.kaur@gmail.com,17-Apr-26,MUST_HIRE,R-2 Java,2-5 yrs,Talent Ops - Ritu,
+Sneha Iyer,ananya.trivedi@gmail.com,18-Apr-26,HIRE,1st Round Java,5-8 yrs,Talent Ops - Kavya,
+Sneha Iyer,ananya.trivedi@gmail.com,19-Apr-26,MUST_HIRE,Round 2 Java,8+ yrs,Talent Ops - Suresh,
+Sneha Iyer,ananya.agarwal@gmail.com,20-Apr-26,HIRE,First Round Java,0-2 yrs,Talent Ops - Ritu,
+Sneha Iyer,ananya.agarwal@gmail.com,21-Apr-26,KNOWLEDGE_GAP,2nd Round Java,2-5 yrs,Talent Ops - Kavya,
+Sneha Iyer,ananya.tiwari@gmail.com,22-Apr-26,HIRE,R1 Java,5-8 yrs,Talent Ops - Suresh,
+Sneha Iyer,ananya.tiwari@gmail.com,23-Apr-26,KNOWLEDGE_GAP,Second Round Java,8+ yrs,Talent Ops - Ritu,
+Sneha Iyer,vivek.nambiar@gmail.com,24-Apr-26,HIRE,R-1 Java,0-2 yrs,Talent Ops - Kavya,
+Sneha Iyer,vivek.nambiar@gmail.com,25-Apr-26,KNOWLEDGE_GAP,R2 Java,2-5 yrs,Talent Ops - Suresh,
+Sneha Iyer,vivek.bose@gmail.com,26-Apr-26,HIRE,Round 1 Java,5-8 yrs,Talent Ops - Ritu,
+Sneha Iyer,vivek.menon@gmail.com,27-Apr-26,HIRE,1st Round Java,8+ yrs,Talent Ops - Kavya,
+Sneha Iyer,vivek.bhatt@gmail.com,28-Apr-26,HIRE,First Round Java,0-2 yrs,Talent Ops - Suresh,
+Arjun Nair,vivek.chawla@gmail.com,29-Apr-26,HIRE,R1 Java,2-5 yrs,Talent Ops - Ritu,Rohan Desai
+Arjun Nair,vivek.saxena@gmail.com,01-May-26,HIRE,R-1 Java,8+ yrs,Talent Ops - Suresh,
+Arjun Nair,vivek.saxena@gmail.com,02-May-26,KNOWLEDGE_GAP,R-2 Java,0-2 yrs,Talent Ops - Ritu,
+Arjun Nair,vivek.joshi@gmail.com,03-May-26,HIRE,Round 1 Java,2-5 yrs,Talent Ops - Kavya,
+Arjun Nair,vivek.joshi@gmail.com,04-May-26,KNOWLEDGE_GAP,Round 2 Java,5-8 yrs,Talent Ops - Suresh,
+Arjun Nair,vivek.bansal@gmail.com,05-May-26,HIRE,1st Round Java,8+ yrs,Talent Ops - Ritu,Rohan Desai
+Arjun Nair,vivek.dutta@gmail.com,07-May-26,HIRE,First Round Java,2-5 yrs,Talent Ops - Suresh,Rohan Desai
+Arjun Nair,vivek.pillai@gmail.com,09-May-26,HIRE,R1 Java,8+ yrs,Talent Ops - Kavya,
+Arjun Nair,vivek.reddy@gmail.com,10-May-26,HIRE,R-1 Java,0-2 yrs,Talent Ops - Suresh,
+Arjun Nair,vivek.shetty@gmail.com,11-May-26,HIRE,Round 1 Java,2-5 yrs,Talent Ops - Ritu,
+Arjun Nair,vivek.shetty@gmail.com,12-May-26,KNOWLEDGE_GAP,2nd Round Java,5-8 yrs,Talent Ops - Kavya,
+Arjun Nair,vivek.kaur@gmail.com,13-May-26,HIRE,1st Round Java,8+ yrs,Talent Ops - Suresh,
+Arjun Nair,vivek.kaur@gmail.com,14-May-26,KNOWLEDGE_GAP,Second Round Java,0-2 yrs,Talent Ops - Ritu,
+Arjun Nair,vivek.trivedi@gmail.com,15-May-26,HIRE,First Round Java,2-5 yrs,Talent Ops - Kavya,
+Arjun Nair,vivek.trivedi@gmail.com,16-May-26,KNOWLEDGE_GAP,R2 Java,5-8 yrs,Talent Ops - Suresh,
+Vikram Rao,vivek.agarwal@gmail.com,17-May-26,HIRE,R1 Java,8+ yrs,Talent Ops - Ritu,Rohan Desai
+Vikram Rao,vivek.agarwal@gmail.com,18-May-26,MUST_HIRE,R-2 Java,0-2 yrs,Talent Ops - Kavya,Rohan Desai
+Vikram Rao,vivek.tiwari@gmail.com,20-May-26,HIRE,R-1 Java,5-8 yrs,Talent Ops - Ritu,
+Vikram Rao,vivek.tiwari@gmail.com,21-May-26,KNOWLEDGE_GAP,Round 2 Java,8+ yrs,Talent Ops - Kavya,
+Vikram Rao,ishaan.nambiar@gmail.com,22-May-26,HIRE,Round 1 Java,0-2 yrs,Talent Ops - Suresh,
+Priya Sharma,ishaan.bose@gmail.com,23-May-26,HIRE,1st Round Python Backend,2-5 yrs,Talent Ops - Ritu,Meera Pillai
+Priya Sharma,ishaan.bose@gmail.com,24-May-26,MUST_HIRE,2nd Round Python Backend,5-8 yrs,Talent Ops - Kavya,Meera Pillai
+Priya Sharma,ishaan.menon@gmail.com,26-May-26,HIRE,First Round Python Backend,0-2 yrs,Talent Ops - Ritu,Meera Pillai
+Priya Sharma,ishaan.menon@gmail.com,27-May-26,MUST_HIRE,Second Round Python Backend,2-5 yrs,Talent Ops - Kavya,Meera Pillai
+Priya Sharma,ishaan.bhatt@gmail.com,29-May-26,HIRE,R1 Python Backend,8+ yrs,Talent Ops - Ritu,Meera Pillai
+Priya Sharma,ishaan.bhatt@gmail.com,30-May-26,MUST_HIRE,R2 Python Backend,0-2 yrs,Talent Ops - Kavya,Meera Pillai
+Priya Sharma,ishaan.chawla@gmail.com,01-Jun-26,HIRE,R-1 Python Backend,5-8 yrs,Talent Ops - Ritu,Meera Pillai
+Priya Sharma,ishaan.chawla@gmail.com,02-Jun-26,MUST_HIRE,R-2 Python Backend,8+ yrs,Talent Ops - Kavya,Meera Pillai
+Priya Sharma,ishaan.saxena@gmail.com,04-Jun-26,HIRE,Round 1 Python Backend,2-5 yrs,Talent Ops - Ritu,Meera Pillai
+Priya Sharma,ishaan.saxena@gmail.com,05-Jun-26,MUST_HIRE,Round 2 Python Backend,5-8 yrs,Talent Ops - Kavya,Meera Pillai
+Priya Sharma,ishaan.joshi@gmail.com,07-Jun-26,HIRE,1st Round Python Backend,0-2 yrs,Talent Ops - Ritu,Meera Pillai
+Priya Sharma,ishaan.joshi@gmail.com,08-Jun-26,MUST_HIRE,2nd Round Python Backend,2-5 yrs,Talent Ops - Kavya,Meera Pillai
+Karan Malhotra,ishaan.bansal@gmail.com,10-Jun-26,HIRE,First Round Python Backend,8+ yrs,Talent Ops - Ritu,Meera Pillai
+Karan Malhotra,ishaan.bansal@gmail.com,11-Jun-26,MUST_HIRE,Second Round Python Backend,0-2 yrs,Talent Ops - Kavya,Meera Pillai
+Karan Malhotra,ishaan.dutta@gmail.com,13-Jun-26,HIRE,R1 Python Backend,5-8 yrs,Talent Ops - Ritu,Meera Pillai
+Karan Malhotra,ishaan.dutta@gmail.com,14-Jun-26,MUST_HIRE,R2 Python Backend,8+ yrs,Talent Ops - Kavya,Meera Pillai
+Karan Malhotra,ishaan.pillai@gmail.com,16-Jun-26,HIRE,R-1 Python Backend,2-5 yrs,Talent Ops - Ritu,
+Karan Malhotra,ishaan.pillai@gmail.com,17-Jun-26,KNOWLEDGE_GAP,R-2 Python Backend,5-8 yrs,Talent Ops - Kavya,
+Karan Malhotra,ishaan.reddy@gmail.com,18-Jun-26,HIRE,Round 1 Python Backend,8+ yrs,Talent Ops - Suresh,
+Karan Malhotra,ishaan.shetty@gmail.com,19-Jun-26,HIRE,1st Round Python Backend,0-2 yrs,Talent Ops - Ritu,
+Karan Malhotra,ishaan.shetty@gmail.com,20-Jun-26,KNOWLEDGE_GAP,Round 2 Python Backend,2-5 yrs,Talent Ops - Kavya,
+Divya Krishnan,ishaan.kaur@gmail.com,21-Jun-26,HIRE,First Round SQL & Databases,5-8 yrs,Talent Ops - Suresh,Farhan Sheikh
+Divya Krishnan,ishaan.kaur@gmail.com,22-Jun-26,MUST_HIRE,2nd Round SQL & Databases,8+ yrs,Talent Ops - Ritu,Farhan Sheikh
+Divya Krishnan,ishaan.trivedi@gmail.com,24-Jun-26,HIRE,R1 SQL & Databases,2-5 yrs,Talent Ops - Suresh,Farhan Sheikh
+Divya Krishnan,ishaan.trivedi@gmail.com,25-Jun-26,MUST_HIRE,Second Round SQL & Databases,5-8 yrs,Talent Ops - Ritu,Farhan Sheikh
+Divya Krishnan,ishaan.agarwal@gmail.com,27-Jun-26,HIRE,R-1 SQL & Databases,0-2 yrs,Talent Ops - Suresh,Farhan Sheikh
+Divya Krishnan,ishaan.agarwal@gmail.com,28-Jun-26,MUST_HIRE,R2 SQL & Databases,2-5 yrs,Talent Ops - Ritu,Farhan Sheikh
+Divya Krishnan,ishaan.tiwari@gmail.com,30-Jun-26,HIRE,Round 1 SQL & Databases,8+ yrs,Talent Ops - Suresh,Farhan Sheikh
+Divya Krishnan,ishaan.tiwari@gmail.com,01-Jul-26,MUST_HIRE,R-2 SQL & Databases,0-2 yrs,Talent Ops - Ritu,Farhan Sheikh
+Divya Krishnan,kritika.nambiar@gmail.com,03-Jul-26,HIRE,1st Round SQL & Databases,5-8 yrs,Talent Ops - Suresh,Farhan Sheikh
+Divya Krishnan,kritika.nambiar@gmail.com,04-Jul-26,MUST_HIRE,Round 2 SQL & Databases,8+ yrs,Talent Ops - Ritu,Farhan Sheikh
+Divya Krishnan,kritika.bose@gmail.com,06-Jul-26,HIRE,First Round SQL & Databases,2-5 yrs,Talent Ops - Suresh,Farhan Sheikh
+Divya Krishnan,kritika.bose@gmail.com,07-Jul-26,MUST_HIRE,2nd Round SQL & Databases,5-8 yrs,Talent Ops - Ritu,Farhan Sheikh
+Amit Verma,kritika.menon@gmail.com,09-Jul-26,HIRE,R1 Data Structures,0-2 yrs,Talent Ops - Suresh,
+Amit Verma,kritika.menon@gmail.com,10-Jul-26,MUST_HIRE,Second Round Data Structures,2-5 yrs,Talent Ops - Ritu,
+Amit Verma,kritika.bhatt@gmail.com,12-Jul-26,HIRE,R1 Data Structures,8+ yrs,Talent Ops - Suresh,Amit Verma
+Amit Verma,kritika.bhatt@gmail.com,13-Jul-26,MUST_HIRE,R2 Data Structures,0-2 yrs,Talent Ops - Ritu,Amit Verma
+Amit Verma,kritika.chawla@gmail.com,16-Jul-26,HIRE,R-1 Data Structures,8+ yrs,Talent Ops - Ritu,
+Amit Verma,kritika.saxena@gmail.com,17-Jul-26,REJECT,Round 1 Data Structures,0-2 yrs,Talent Ops - Kavya,
+,kritika.joshi@gmail.com,18-Jul-26,HIRE,R1 Data Structures,2-5 yrs,Talent Ops - Suresh,
+Amit Verma,kritika.bansal@gmail.com,19-Jul-26,NA,R1 Data Structures,5-8 yrs,Talent Ops - Ritu,
+Amit Verma,kritika.dutta@gmail.com,20-Jul-26,REJECT,R1 Data Structures,8+ yrs,Talent Ops - Kavya,
+Amit Verma,kritika.pillai@gmail.com,21-Jul-26,HIRE,R1 Data Structures,0-2 yrs,Talent Ops - Suresh,Farhan Sheikh
+Amit Verma,kritika.pillai@gmail.com,22-Jul-26,MUST_HIRE,R2 Data Structures,2-5 yrs,Talent Ops - Ritu,Farhan Sheikh
+Neha Gupta,kritika.reddy@gmail.com,24-Jul-26,REJECT,1st Round System Design,8+ yrs,Talent Ops - Suresh,
+Neha Gupta,kritika.shetty@gmail.com,25-Jul-26,REJECT,First Round System Design,0-2 yrs,Talent Ops - Ritu,
+Neha Gupta,kritika.kaur@gmail.com,26-Jul-26,HIRE,R1 System Design,2-5 yrs,Talent Ops - Kavya,Farhan Sheikh
+Neha Gupta,kritika.kaur@gmail.com,27-Jul-26,MUST_HIRE,R2 System Design,5-8 yrs,Talent Ops - Suresh,Farhan Sheikh
+Neha Gupta,kritika.trivedi@gmail.com,29-Jul-26,HIRE,R-1 System Design,0-2 yrs,Talent Ops - Kavya,Farhan Sheikh
+Neha Gupta,kritika.trivedi@gmail.com,30-Jul-26,MUST_HIRE,R-2 System Design,2-5 yrs,Talent Ops - Suresh,Farhan Sheikh
+Neha Gupta,kritika.agarwal@gmail.com,01-Aug-26,HIRE,Round 1 System Design,8+ yrs,Talent Ops - Kavya,Farhan Sheikh
+Neha Gupta,kritika.agarwal@gmail.com,02-Aug-26,MUST_HIRE,Round 2 System Design,0-2 yrs,Talent Ops - Suresh,Farhan Sheikh

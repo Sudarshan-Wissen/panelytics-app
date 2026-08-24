@@ -134,9 +134,13 @@
   --muted: #1E293B;
   --muted-foreground: #94A3B8;
 
-  --accent-color: #FF7E3E;
-  --accent-soft: rgba(255, 126, 62, 0.15);
-  --accent-foreground: #F8FAFC;
+  --brand-orange: #D45F20;
+  --brand-orange-text: #FFC2A1;
+  --brand-orange-soft: rgba(212, 95, 32, 0.16);
+
+  --accent-color: #D45F20;
+  --accent-soft: rgba(212, 95, 32, 0.16);
+  --accent-foreground: #FFFFFF;
 
   --destructive: #F87171;
   --destructive-foreground: #FFFFFF;
