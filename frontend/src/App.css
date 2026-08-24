@@ -1,1 +1,13 @@
-/* Default Vite template styling removed — Panelytics uses tokens.css + inline component styles. */
+.appLayout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+}
+
+.mainContent {
+  flex: 1;
+  width: 100%;
+  padding-top: 3.5rem;
+}
+

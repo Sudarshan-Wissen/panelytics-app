@@ -1,0 +1,51 @@
+.toggleButton {
+  position: relative;
+  overflow: hidden;
+  color: var(--foreground);
+  transition: background-color var(--transition-base), border-color var(--transition-base), transform var(--transition-fast);
+}
+
+.toggleButton:hover {
+  transform: translateY(-1px);
+}
+
+.iconWrapper {
+  position: relative;
+  width: 1.25rem;
+  height: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sunIcon,
+.moonIcon {
+  position: absolute;
+  width: 1.2rem;
+  height: 1.2rem;
+  transition: transform var(--transition-smooth), opacity var(--transition-smooth);
+}
+
+:global([data-theme="dark"]) .sunIcon,
+:global(.dark) .sunIcon {
+  transform: rotate(90deg) scale(0);
+  opacity: 0;
+}
+
+:global([data-theme="dark"]) .moonIcon,
+:global(.dark) .moonIcon {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+
+:global([data-theme="light"]) .sunIcon,
+:root:not([data-theme="dark"]) .sunIcon {
+  transform: rotate(0deg) scale(1);
+  opacity: 1;
+}
+
+:global([data-theme="light"]) .moonIcon,
+:root:not([data-theme="dark"]) .moonIcon {
+  transform: rotate(-90deg) scale(0);
+  opacity: 0;
+}
