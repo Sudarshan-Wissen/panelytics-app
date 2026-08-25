@@ -1,91 +1,83 @@
-import { useState, type ChangeEvent, type DragEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type DragEvent } from 'react';
+import { ApiError, fetchStats, uploadWorkbook } from '../api/client';
+import type { AggregatedRowResponse, GroupDimension, UploadResponse } from '../api/types';
 import styles from './DashboardPage.module.css';
 
-interface PanelStat {
-  id: string;
-  name: string;
-  department: string;
-  r1Interviews: number;
-  r1Passes: number;
-  r2Interviews: number;
-  r2Passes: number;
-  techEdPasses: number;
-  hitRatio: number;
-  status: 'optimal' | 'high' | 'strict';
+type GroupByOption = 'panelist' | 'skill' | 'round' | 'director';
+type PeriodOption = '30d' | '90d' | 'all';
+
+const GROUP_DIMENSION: Record<GroupByOption, GroupDimension> = {
+  panelist: 'PANELIST',
+  skill: 'SKILL',
+  round: 'ROUND',
+  director: 'DIRECTOR',
+};
+
+const GROUP_LABEL: Record<GroupByOption, string> = {
+  panelist: 'Panelist',
+  skill: 'Skill',
+  round: 'Round',
+  director: 'Director',
+};
+
+const PERIOD_LABEL: Record<PeriodOption, string> = {
+  '30d': 'Last 30 Days',
+  '90d': 'Last Quarter',
+  all: 'All Time',
+};
+
+function periodToRange(period: PeriodOption): { from?: string; to?: string } {
+  if (period === 'all') return {};
+  const to = new Date();
+  const from = new Date();
+  from.setDate(from.getDate() - (period === '30d' ? 30 : 90));
+  return { from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10) };
 }
 
-const mockPanelStats: PanelStat[] = [
-  {
-    id: 'p1',
-    name: 'Rahul Sharma',
-    department: 'Core Java & Backend',
-    r1Interviews: 42,
-    r1Passes: 24,
-    r2Interviews: 22,
-    r2Passes: 16,
-    techEdPasses: 14,
-    hitRatio: 58.3,
-    status: 'optimal',
-  },
-  {
-    id: 'p2',
-    name: 'Priya Nair',
-    department: 'Fullstack & React',
-    r1Interviews: 38,
-    r1Passes: 29,
-    r2Interviews: 26,
-    r2Passes: 15,
-    techEdPasses: 12,
-    hitRatio: 41.3,
-    status: 'high',
-  },
-  {
-    id: 'p3',
-    name: 'Ankit Mehta',
-    department: 'Data Engineering',
-    r1Interviews: 29,
-    r1Passes: 11,
-    r2Interviews: 10,
-    r2Passes: 8,
-    techEdPasses: 7,
-    hitRatio: 63.6,
-    status: 'strict',
-  },
-  {
-    id: 'p4',
-    name: 'Sneha Kulkarni',
-    department: 'DevOps & Cloud',
-    r1Interviews: 31,
-    r1Passes: 18,
-    r2Interviews: 17,
-    r2Passes: 12,
-    techEdPasses: 11,
-    hitRatio: 61.1,
-    status: 'optimal',
-  },
-  {
-    id: 'p5',
-    name: 'Vikram Joshi',
-    department: 'QA & Automation',
-    r1Interviews: 25,
-    r1Passes: 19,
-    r2Interviews: 18,
-    r2Passes: 9,
-    techEdPasses: 7,
-    hitRatio: 36.8,
-    status: 'high',
-  },
-];
+function rowLabel(row: AggregatedRowResponse): string {
+  return row.panelist ?? row.skill ?? row.round ?? row.director ?? 'Unassigned';
+}
+
+/**
+ * Ported from panel_hit_ratio_tool.html's getSignal() — the original tool's
+ * calibration-signal thresholds, carried over so this reads the same way
+ * management already knows it from the prototype.
+ */
+function getSignal(row: AggregatedRowResponse): { label: string; className: string } {
+  if (row.passes < 5) return { label: 'Low sample', className: styles.signalNeutral };
+  if (row.hitRatioPct === null) return { label: 'Computing…', className: styles.signalNeutral };
+  if (row.hitRatioPct >= 50) return { label: 'Strong', className: styles.signalGood };
+  if (row.hitRatioPct >= 30) return { label: 'Watch', className: styles.signalWatch };
+  return { label: 'Miscalibrated', className: styles.signalPoor };
+}
+
+function weightedAverage(
+  rows: AggregatedRowResponse[],
+  pick: (row: AggregatedRowResponse) => number | null
+): number | null {
+  let weightedSum = 0;
+  let weightTotal = 0;
+  for (const row of rows) {
+    const value = pick(row);
+    if (value === null || row.interviews === 0) continue;
+    weightedSum += value * row.interviews;
+    weightTotal += row.interviews;
+  }
+  return weightTotal === 0 ? null : weightedSum / weightTotal;
+}
 
 interface UploadedFileMeta {
+  file: File;
   name: string;
   size: string;
   uploadedAt: string;
 }
 
+type IngestStatus = 'idle' | 'uploading' | 'success' | 'error';
+
 export function DashboardPage() {
-  const [groupBy, setGroupBy] = useState<'panelist' | 'skill' | 'round' | 'director'>('panelist');
-  const [period, setPeriod] = useState<'30d' | '90d' | 'all'>('30d');
+  const [groupBy, setGroupBy] = useState<GroupByOption>('panelist');
+  const [period, setPeriod] = useState<PeriodOption>('30d');
 
   // Data Ingestion Toggle state: 'api' | 'file'
   const [ingestionMode, setIngestionMode] = useState<'api' | 'file'>('api');
@@ -95,12 +87,79 @@ export function DashboardPage() {
   const [uploadedFile, setUploadedFile] = useState<UploadedFileMeta | null>(null);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
 
+  // Sheet names the backend needs to locate the two tabs inside the workbook.
+  // Defaults match the sample workbook (Book 35.xlsx) used to exercise this locally.
+  const [r1r2Sheet, setR1r2Sheet] = useState('R1_R2');
+  const [techEdSheet, setTechEdSheet] = useState('TechEd');
+  const [ingestStatus, setIngestStatus] = useState<IngestStatus>('idle');
+  const [ingestResult, setIngestResult] = useState<UploadResponse | null>(null);
+  const [ingestError, setIngestError] = useState<string | null>(null);
+
+  // Live stats, populated from /api/stats once a workbook has been ingested successfully.
+  const [statsRows, setStatsRows] = useState<AggregatedRowResponse[] | null>(null);
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [statsError, setStatsError] = useState<string | null>(null);
+  const [hasLiveData, setHasLiveData] = useState(false);
+  const [statsRefreshToken, setStatsRefreshToken] = useState(0);
+
+  useEffect(() => {
+    if (!hasLiveData) return;
+    let cancelled = false;
+    (async () => {
+      setStatsLoading(true);
+      setStatsError(null);
+      try {
+        const { from, to } = periodToRange(period);
+        const rows = await fetchStats({ groupBy: GROUP_DIMENSION[groupBy], from, to, includePending: true });
+        if (!cancelled) setStatsRows(rows);
+      } catch (err) {
+        if (!cancelled) {
+          setStatsError(err instanceof ApiError ? err.message : 'Unexpected error while loading stats.');
+        }
+      } finally {
+        if (!cancelled) setStatsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [groupBy, period, hasLiveData, statsRefreshToken]);
+
   const handleFileUpload = (file: File) => {
     setUploadedFile({
+      file,
       name: file.name,
       size: `${(file.size / 1024).toFixed(1)} KB`,
       uploadedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     });
+    setIngestStatus('idle');
+    setIngestResult(null);
+    setIngestError(null);
+  };
+
+  const handleIngest = async () => {
+    if (!uploadedFile || !r1r2Sheet.trim()) return;
+    setIngestStatus('uploading');
+    setIngestError(null);
+    try {
+      const result = await uploadWorkbook(uploadedFile.file, r1r2Sheet.trim(), techEdSheet);
+      if (result.message.toLowerCase().startsWith('ingestion failed')) {
+        setIngestStatus('error');
+        setIngestError(result.message);
+        return;
+      }
+      setIngestResult(result);
+      setIngestStatus('success');
+      setHasLiveData(true);
+      // Sample/historical workbooks rarely fall inside the last 30 days — default
+      // to All Time on a fresh ingest so the upload doesn't appear to produce nothing.
+      setPeriod('all');
+      setStatsRefreshToken((token) => token + 1);
+    } catch (err) {
+      setIngestStatus('error');
+      setIngestError(err instanceof ApiError ? err.message : 'Unexpected error while uploading the file.');
+    }
   };
 
   const handleFileInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -135,6 +194,11 @@ export function DashboardPage() {
     setApiStatus('connected');
     setIngestionMode('api');
   };
+
+  const totalInterviews = statsRows?.reduce((sum, row) => sum + row.interviews, 0) ?? 0;
+  const totalPasses = statsRows?.reduce((sum, row) => sum + row.passes, 0) ?? 0;
+  const overallHitRatio = statsRows ? weightedAverage(statsRows, (row) => row.hitRatioPct) : null;
+  const overallPassRate = statsRows ? weightedAverage(statsRows, (row) => row.passRatePct) : null;
 
   return (
     <div className={styles.dashboardPage}>
@@ -262,9 +326,9 @@ export function DashboardPage() {
         <section className={styles.uploadSection}>
           <div className={styles.uploadHeader}>
             <h2 className={styles.uploadTitle}>Upload Panel Statistics File (.xlsx)</h2>
-            {uploadedFile && (
+            {ingestStatus === 'success' && (
               <span style={{ fontSize: '0.8rem', color: '#16a34a', fontWeight: 600 }}>
-                ✓ File Active & Analyzed
+                ✓ File Ingested
               </span>
             )}
           </div>
@@ -324,13 +388,62 @@ export function DashboardPage() {
               <button
                 className={styles.removeFileBtn}
                 title="Remove file and upload another"
-                onClick={() => setUploadedFile(null)}
+                onClick={() => {
+                  setUploadedFile(null);
+                  setIngestStatus('idle');
+                  setIngestResult(null);
+                  setIngestError(null);
+                }}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
               </button>
+            </div>
+          )}
+
+          {uploadedFile && (
+            <div className={styles.ingestPanel}>
+              <div className={styles.sheetInputRow}>
+                <label className={styles.sheetInputLabel}>
+                  R1/R2 sheet name
+                  <input
+                    type="text"
+                    className={styles.sheetInput}
+                    value={r1r2Sheet}
+                    onChange={(e) => setR1r2Sheet(e.target.value)}
+                    placeholder="e.g. R1_R2"
+                  />
+                </label>
+                <label className={styles.sheetInputLabel}>
+                  TechEd sheet name (optional)
+                  <input
+                    type="text"
+                    className={styles.sheetInput}
+                    value={techEdSheet}
+                    onChange={(e) => setTechEdSheet(e.target.value)}
+                    placeholder="e.g. TechEd"
+                  />
+                </label>
+                <button
+                  className={styles.ingestBtn}
+                  onClick={handleIngest}
+                  disabled={ingestStatus === 'uploading' || !r1r2Sheet.trim()}
+                >
+                  {ingestStatus === 'uploading' ? 'Ingesting…' : 'Ingest File'}
+                </button>
+              </div>
+
+              {ingestStatus === 'success' && ingestResult && (
+                <div className={`${styles.ingestStatus} ${styles.ingestStatusSuccess}`}>
+                  {ingestResult.message} ({ingestResult.rowsExcluded} row
+                  {ingestResult.rowsExcluded === 1 ? '' : 's'} excluded)
+                </div>
+              )}
+              {ingestStatus === 'error' && ingestError && (
+                <div className={`${styles.ingestStatus} ${styles.ingestStatusError}`}>{ingestError}</div>
+              )}
             </div>
           )}
         </section>
@@ -350,10 +463,11 @@ export function DashboardPage() {
               </svg>
             </div>
           </div>
-          <div className={styles.kpiValue}>165</div>
+          <div className={styles.kpiValue}>{statsRows ? totalInterviews : '—'}</div>
           <div className={styles.kpiFooter}>
-            <span className={styles.trendPositive}>↑ +14%</span>
-            <span className={styles.trendNeutral}>vs previous 30 days</span>
+            <span className={styles.trendNeutral}>
+              {statsRows ? PERIOD_LABEL[period] : 'Upload a file to see live data'}
+            </span>
           </div>
         </div>
 
@@ -367,15 +481,25 @@ export function DashboardPage() {
               </svg>
             </div>
           </div>
-          <div className={styles.kpiValue}>52.2%</div>
+          <div className={styles.kpiValue}>
+            {overallHitRatio !== null ? `${overallHitRatio.toFixed(1)}%` : '—'}
+          </div>
           <div className={styles.kpiFooter}>
-            <span className={styles.trendPositive}>Optimal calibration</span>
+            <span className={styles.trendNeutral}>
+              {overallHitRatio === null
+                ? 'No data yet'
+                : overallHitRatio >= 50
+                  ? 'Strong'
+                  : overallHitRatio >= 30
+                    ? 'Watch'
+                    : 'Miscalibrated'}
+            </span>
           </div>
         </div>
 
         <div className={styles.kpiCard}>
           <div className={styles.kpiHeader}>
-            <span className={styles.kpiTitle}>R1 Pass Rate</span>
+            <span className={styles.kpiTitle}>Overall Pass Rate</span>
             <div className={styles.kpiIconWrapper}>
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
@@ -383,15 +507,19 @@ export function DashboardPage() {
               </svg>
             </div>
           </div>
-          <div className={styles.kpiValue}>61.2%</div>
+          <div className={styles.kpiValue}>
+            {overallPassRate !== null ? `${overallPassRate.toFixed(1)}%` : '—'}
+          </div>
           <div className={styles.kpiFooter}>
-            <span className={styles.trendNeutral}>101 candidates passed</span>
+            <span className={styles.trendNeutral}>
+              {statsRows ? `${totalPasses} of ${totalInterviews} passed` : 'No data yet'}
+            </span>
           </div>
         </div>
 
         <div className={styles.kpiCard}>
           <div className={styles.kpiHeader}>
-            <span className={styles.kpiTitle}>Active Panelists</span>
+            <span className={styles.kpiTitle}>{GROUP_LABEL[groupBy]}s</span>
             <div className={styles.kpiIconWrapper}>
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
@@ -399,9 +527,9 @@ export function DashboardPage() {
               </svg>
             </div>
           </div>
-          <div className={styles.kpiValue}>28</div>
+          <div className={styles.kpiValue}>{statsRows ? statsRows.length : '—'}</div>
           <div className={styles.kpiFooter}>
-            <span className={styles.trendNeutral}>Across 5 practice areas</span>
+            <span className={styles.trendNeutral}>{statsRows ? 'In selected period' : 'No data yet'}</span>
           </div>
         </div>
       </section>
@@ -411,13 +539,13 @@ export function DashboardPage() {
         <div className={styles.filterGroup}>
           <span className={styles.filterLabel}>Group By:</span>
           <div className={styles.segmentedControl}>
-            {(['panelist', 'skill', 'round', 'director'] as const).map((mode) => (
+            {(Object.keys(GROUP_LABEL) as GroupByOption[]).map((mode) => (
               <button
                 key={mode}
                 className={`${styles.segmentBtn} ${groupBy === mode ? styles.segmentBtnActive : ''}`}
                 onClick={() => setGroupBy(mode)}
               >
-                {mode.charAt(0).toUpperCase() + mode.slice(1)}
+                {GROUP_LABEL[mode]}
               </button>
             ))}
           </div>
@@ -426,13 +554,13 @@ export function DashboardPage() {
         <div className={styles.filterGroup}>
           <span className={styles.filterLabel}>Time Period:</span>
           <div className={styles.segmentedControl}>
-            {(['30d', '90d', 'all'] as const).map((p) => (
+            {(Object.keys(PERIOD_LABEL) as PeriodOption[]).map((p) => (
               <button
                 key={p}
                 className={`${styles.segmentBtn} ${period === p ? styles.segmentBtnActive : ''}`}
                 onClick={() => setPeriod(p)}
               >
-                {p === '30d' ? 'Last 30 Days' : p === '90d' ? 'Last Quarter' : 'All Time'}
+                {PERIOD_LABEL[p]}
               </button>
             ))}
           </div>
@@ -445,70 +573,83 @@ export function DashboardPage() {
           <div>
             <h2 className={styles.tableTitle}>Interviewer Hit Ratio & Calibration</h2>
             <p className={styles.tableSubtitle}>
-              Showing detailed round progression rates grouped by {groupBy}.
+              {statsRows
+                ? `Showing ${statsRows.length} ${GROUP_LABEL[groupBy].toLowerCase()}${statsRows.length === 1 ? '' : 's'}, grouped by ${GROUP_LABEL[groupBy].toLowerCase()}, ${PERIOD_LABEL[period].toLowerCase()}.`
+                : 'Upload an Excel workbook above and ingest it to see real analytics here.'}
             </p>
           </div>
         </div>
 
         <div className={styles.tableWrapper}>
-          <table className={styles.dataTable}>
-            <thead>
-              <tr>
-                <th>Panelist / Group</th>
-                <th>R1 Conducted</th>
-                <th>R1 Passed</th>
-                <th>R2 Conducted</th>
-                <th>R2 Passed</th>
-                <th>TechEd Passes</th>
-                <th>Hit Ratio</th>
-                <th>Calibration Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {mockPanelStats.map((item) => (
-                <tr key={item.id}>
-                  <td>
-                    <div className={styles.panelistCell}>
-                      <span className={styles.panelistName}>{item.name}</span>
-                      <span className={styles.panelistDept}>{item.department}</span>
-                    </div>
-                  </td>
-                  <td>{item.r1Interviews}</td>
-                  <td>{item.r1Passes}</td>
-                  <td>{item.r2Interviews}</td>
-                  <td>{item.r2Passes}</td>
-                  <td>{item.techEdPasses}</td>
-                  <td>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <span style={{ fontWeight: 600 }}>{item.hitRatio}%</span>
-                      <div className={styles.progressTrack}>
-                        <div
-                          className={styles.progressBar}
-                          style={{ width: `${Math.min(item.hitRatio, 100)}%` }}
-                        />
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <span
-                      className={`${styles.statusPill} ${item.status === 'optimal'
-                          ? styles.statusOptimal
-                          : item.status === 'high'
-                            ? styles.statusHigh
-                            : styles.statusStrict
-                        }`}
-                    >
-                      {item.status === 'optimal'
-                        ? 'Well Calibrated'
-                        : item.status === 'high'
-                          ? 'High Pass Rate'
-                          : 'Strict Filter'}
-                    </span>
-                  </td>
+          {statsLoading && <p className={styles.tableEmptyState}>Loading stats…</p>}
+          {!statsLoading && statsError && (
+            <p className={`${styles.tableEmptyState} ${styles.tableEmptyStateError}`}>{statsError}</p>
+          )}
+          {!statsLoading && !statsError && !statsRows && (
+            <p className={styles.tableEmptyState}>
+              No data yet. Switch to Excel Upload above and ingest a file to populate this table.
+            </p>
+          )}
+          {!statsLoading && !statsError && statsRows && statsRows.length === 0 && (
+            <p className={styles.tableEmptyState}>No rows match the selected group-by and time period.</p>
+          )}
+          {!statsLoading && !statsError && statsRows && statsRows.length > 0 && (
+            <table className={styles.dataTable}>
+              <thead>
+                <tr>
+                  <th>{GROUP_LABEL[groupBy]}</th>
+                  <th>Interviews</th>
+                  <th>Passes</th>
+                  <th>Cleared R2</th>
+                  <th>Cleared TechEd</th>
+                  <th>Pass Rate</th>
+                  <th>Hit Ratio</th>
+                  <th>Selected</th>
+                  <th>Rejected</th>
+                  <th>Pending</th>
+                  <th>Signal</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {statsRows.map((row, index) => {
+                  const signal = getSignal(row);
+                  return (
+                    <tr key={`${rowLabel(row)}-${index}`}>
+                      <td>
+                        <span className={styles.panelistName}>{rowLabel(row)}</span>
+                      </td>
+                      <td>{row.interviews}</td>
+                      <td>{row.passes}</td>
+                      <td>{row.clearedR2 ?? '—'}</td>
+                      <td>{row.clearedTechEd ?? '—'}</td>
+                      <td>{row.passRatePct.toFixed(1)}%</td>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <span style={{ fontWeight: 600 }}>
+                            {row.hitRatioPct !== null ? `${row.hitRatioPct.toFixed(1)}%` : '—'}
+                          </span>
+                          {row.hitRatioPct !== null && (
+                            <div className={styles.progressTrack}>
+                              <div
+                                className={styles.progressBar}
+                                style={{ width: `${Math.min(row.hitRatioPct, 100)}%` }}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                      <td>{row.selectedCount}</td>
+                      <td>{row.rejectedCount}</td>
+                      <td>{row.pendingCount}</td>
+                      <td>
+                        <span className={`${styles.statusPill} ${signal.className}`}>{signal.label}</span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
       </section>
     </div>
