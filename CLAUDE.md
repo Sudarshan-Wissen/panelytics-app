@@ -33,6 +33,13 @@ not built or imported by `backend/` or `frontend/`. `Book 35.xlsx` /
 are sample workbooks/data used to exercise ingestion and are not real
 candidate data.
 
+`VERDICT_TABLE_SPEC.md` (repo root) specs the in-progress results-table
+work — the Verdict/Efficiency column, Selection %, the median benchmark
+and the per-interview row expansion. Read it before touching the
+dashboard table or the metric functions in `DashboardPage.tsx`; its §0
+lists the places the shipped code and the design still disagree, and
+those are unsettled product decisions, not bugs to fix on sight.
+
 Read `backend/README.md` and `frontend/README.md` before making
 non-trivial changes to either side — they document what's verified vs.
 not, and the concrete "next step" for each.
@@ -99,6 +106,13 @@ Java 21, Spring Boot 3.3, Maven. Key facts:
 - `service/StatsService.java` — the single seam between persistence and
   the domain core. If you need to change how stats get computed for the
   API, this is usually the right layer, not the controllers.
+- `service/ExcelUploadStore.java` — holds the most recently uploaded
+  workbook's parsed rows in memory (this process only), never in the
+  database. Product decision: Excel upload is a session-based preview path,
+  not a persistence path; a new upload replaces the previous one outright.
+  `StatsService` reads from this store when it has data, falling back to
+  the database (empty until a live adapter exists) otherwise — see
+  `backend/README.md` for the full rationale.
 - `api/` — plain REST controllers: `StatsController` (funnel/group-by
   view), `PendingController`, `UploadController`, `DirectorController`.
   Query params and request shapes are documented in `backend/README.md`.
@@ -114,12 +128,11 @@ method: `mvn test -Dtest=RoundDetectorTest#methodName`.
 
 ## Frontend: frontend/
 
-React 19 + TypeScript + Vite, using React Router. **This side was
-rebuilt from scratch on the current branch** (`feature-panelytics-react-app-dev`)
-and looks nothing like a typical "connect to backend with fixture
-fallback" app yet — there is no `src/api/` directory, no fetch calls, and
-no fixture-data fallback pattern currently in the code. Don't assume
-those exist; check before referencing them.
+React 19 + TypeScript + Vite, using React Router 7. This side was
+rebuilt from scratch and is on branch `feature-ui-sgarg`. It **is** wired
+to the backend — `src/api/client.ts` holds the fetch layer and
+`src/api/types.ts` mirrors the Java DTOs. There is no fixture-data
+fallback: a backend that isn't running surfaces as an `ApiError`.
 
 Current actual structure:
 
@@ -128,30 +141,51 @@ Current actual structure:
   `Navbar` from `src/features/navigation`.
 - `src/pages/HomePage.tsx` — renders `Hero` from `src/features/landing`
   (marketing/landing content: `Hero`, `HeroVisual`, `RatioGuideModal`).
-- `src/pages/DashboardPage.tsx` — the analytics dashboard UI. Currently
-  renders entirely from a hardcoded `mockPanelStats` array in the file
-  itself; Group By / Time Period controls and the "Live API Mode" vs.
-  "Excel Upload" data-source toggle are all UI state only (`useState`),
-  not wired to any backend call or real file parsing — the "Simulate API
-  Error" button demonstrates the intended UX for the ingestion-mode
-  switch, but it's a mock, not a live fallback.
+- `src/pages/DashboardPage.tsx` — the analytics dashboard, and the
+  longest file in the frontend. Fetches real data via `fetchStats` /
+  `uploadWorkbook` from `src/api/client.ts`; Group By and Time Period
+  drive the request, and the "Live API Mode" vs. "Excel Upload" toggle
+  switches ingestion path for real. It also holds the whole derived-metric
+  layer as module-level pure functions above the component —
+  `selectionRatePct` (selectedCount / interviews), `deviationFromMedian`,
+  `getEfficiency` (the rule-based Very Good / Good / Needs Improvement
+  band that replaced the old Signal column), `rowToFormulaVars`,
+  `weightedAverage`. Change a metric definition here, not in the JSX.
+  Note `srMedian` (~line 303) is computed with `weightedAverage`, so
+  despite the name it is an interview-weighted mean, not a median — see
+  `VERDICT_TABLE_SPEC.md` §4 before relying on it.
 - `src/features/navigation/` — `Navbar`, `ThemeToggle`.
 - `src/providers/theme-provider.tsx` + `src/hooks/use-theme.ts` — light/dark
   theme context, persisted to `localStorage` under `panelytics-theme`.
 - `src/components/ui/` — shared primitives (currently just `Button`).
+- `src/api/` — `client.ts` (fetch wrappers + `ApiError`) and `types.ts`,
+  which mirrors the backend DTOs field-for-field. Keep `types.ts` in step
+  with `api/dto/*.java` — it documents itself as a mirror.
+- `src/utils/customRatio.ts` — the user-defined-formula engine ported from
+  `panel_hit_ratio_tool.html`: `evaluateFormula`, `validateFormula`, and
+  the variable names a formula may reference (`Interviews`, `Passes`,
+  `HitRatio`, `SelectionRate`, `SRMedian`, …).
 - `src/styles/tokens.css` — design tokens (Wissen Navy `#1A2D58`, Orange
   `#FF7E3E`). Reuse these CSS variables rather than hardcoding colors.
+  It follows **Shadcn naming** (`--background`, `--foreground`, `--card`,
+  `--primary`, `--muted`/`--muted-foreground`, `--destructive`) over a
+  Tailwind-slate ramp, plus `--good`/`--watch`/`--poor`/`--neutral`
+  triples each with a `-bg` and `-border`, and a full `[data-theme="dark"]`
+  block. Two traps when porting CSS in from the older prototypes:
+  `--muted` here is a muted *background* (muted text is
+  `--muted-foreground`), and there is no `--accent` — navy is `--primary`,
+  while `--accent-color` is orange.
 - CSS Modules (`*.module.css`) are the styling convention throughout,
   colocated with their component.
 - `recharts` and `ag-grid-react` are both in `package.json` but currently
   unused (no imports anywhere in `src/`) — don't assume a chart or grid
   component exists.
 
-When wiring this dashboard to the real backend, the earlier convention
-(a fetch client with a short timeout that falls back to fixture data, so
-the UI stays demoable without the backend running) is a reasonable
-pattern to reintroduce, but it does not currently exist in the code —
-build it fresh rather than looking for it.
+The dashboard is already wired to the backend, so it needs the backend
+running to show anything. `VITE_API_BASE` is read in `src/api/client.ts`
+and defaults to `http://localhost:8080`. There is deliberately no
+fixture fallback — if you want one for demos, add it consciously rather
+than assuming it was there.
 
 Run it: `npm install && npm run dev` (default port 5173, backend expected
 at `http://localhost:8080` once wired — no `VITE_API_BASE` env wiring

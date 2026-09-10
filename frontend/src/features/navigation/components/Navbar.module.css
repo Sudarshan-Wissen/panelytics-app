@@ -145,3 +145,24 @@
     font-size: 0.8rem;
   }
 }
+
+/* Brand + two nav pills + theme toggle no longer all fit with labels on very narrow phones —
+   drop the subtitle and collapse the nav links to icon-only (title attr covers the label). */
+@media (max-width: 420px) {
+  .container {
+    padding: 0 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .subtitle {
+    display: none;
+  }
+
+  .navLink {
+    padding: 0.4rem;
+  }
+
+  .navLinkText {
+    display: none;
+  }
+}

@@ -32,6 +32,7 @@ export function Navbar() {
           <NavLink
             to="/"
             end
+            title="Home"
             className={({ isActive }) =>
               `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
             }
@@ -40,11 +41,12 @@ export function Navbar() {
               <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
               <polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
-            Home
+            <span className={styles.navLinkText}>Home</span>
           </NavLink>
 
           <NavLink
             to="/dashboard"
+            title="Dashboard"
             className={({ isActive }) =>
               `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
             }
@@ -55,7 +57,7 @@ export function Navbar() {
               <rect width="7" height="9" x="14" y="12" rx="1"/>
               <rect width="7" height="5" x="3" y="16" rx="1"/>
             </svg>
-            Dashboard
+            <span className={styles.navLinkText}>Dashboard</span>
           </NavLink>
         </nav>
 

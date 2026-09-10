@@ -1,4 +1,4 @@
-import type { AggregatedRowResponse, GroupDimension, UploadResponse } from './types';
+import type { AggregatedRowResponse, GroupDimension, InterviewDetailResponse, UploadResponse } from './types';
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8080';
 
@@ -14,17 +14,13 @@ export class ApiError extends Error {}
 export async function uploadWorkbook(
   file: File,
   r1r2Sheet: string,
-  techEdSheet: string,
-  uploadedBy?: string
+  techEdSheet: string
 ): Promise<UploadResponse> {
   const formData = new FormData();
   formData.append('file', file);
   formData.append('r1r2Sheet', r1r2Sheet);
   if (techEdSheet.trim()) {
     formData.append('techEdSheet', techEdSheet.trim());
-  }
-  if (uploadedBy) {
-    formData.append('uploadedBy', uploadedBy);
   }
 
   let response: Response;
@@ -76,4 +72,39 @@ export async function fetchStats(query: StatsQuery): Promise<AggregatedRowRespon
   }
 
   return (await response.json()) as AggregatedRowResponse[];
+}
+
+export interface RowDetailsQuery {
+  from?: string; // ISO date
+  to?: string; // ISO date
+  /** Pass exactly the dimensions that are non-null on the row being expanded — omit any dimension not part of the current Group By. */
+  panelist?: string | null;
+  skill?: string | null;
+  round?: string | null;
+}
+
+/** GETs /api/stats/rows — the individual interviews behind one aggregated row (row-expansion drill-down, VERDICT_TABLE_SPEC.md §2). */
+export async function fetchRowDetails(query: RowDetailsQuery): Promise<InterviewDetailResponse[]> {
+  const params = new URLSearchParams();
+  if (query.from) params.set('from', query.from);
+  if (query.to) params.set('to', query.to);
+  if (query.panelist) params.set('panelist', query.panelist);
+  if (query.skill) params.set('skill', query.skill);
+  if (query.round) params.set('round', query.round);
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}/api/stats/rows?${params.toString()}`);
+  } catch {
+    throw new ApiError(
+      `Could not reach the Panelytics API at ${API_BASE}. Is the backend running (mvn spring-boot:run)?`
+    );
+  }
+
+  if (!response.ok) {
+    const text = await response.text().catch(() => '');
+    throw new ApiError(text || `Fetching interview details failed with status ${response.status}`);
+  }
+
+  return (await response.json()) as InterviewDetailResponse[];
 }

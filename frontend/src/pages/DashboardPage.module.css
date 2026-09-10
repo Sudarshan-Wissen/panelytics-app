@@ -47,6 +47,7 @@
   color: var(--foreground);
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
@@ -233,6 +234,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .uploadTitle {
@@ -532,6 +535,7 @@
 .filterGroup {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.75rem;
 }
 
@@ -584,6 +588,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
 }
 
 .tableTitle {
@@ -597,8 +603,35 @@
   color: var(--muted-foreground);
 }
 
+.ratioGuideBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--foreground);
+  font-size: 0.825rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.ratioGuideBtn:hover {
+  border-color: var(--brand-navy);
+  color: var(--brand-navy);
+}
+
+[data-theme='dark'] .ratioGuideBtn:hover {
+  border-color: var(--brand-orange);
+  color: var(--brand-orange-text);
+}
+
 .tableWrapper {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .dataTable {
@@ -617,6 +650,37 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.sortableHeader {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.sortableHeader:hover {
+  color: var(--foreground);
+}
+
+.sortHeaderInner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.sortArrow {
+  font-size: 0.65rem;
+  opacity: 0.35;
+}
+
+.sortArrowActive {
+  opacity: 1;
+  color: var(--primary);
+}
+
+[data-theme='dark'] .sortArrowActive {
+  color: var(--brand-orange-text);
 }
 
 .dataTable td {
@@ -645,38 +709,28 @@
 .statusPill {
   display: inline-flex;
   align-items: center;
+  gap: 0.3rem;
   padding: 0.2rem 0.5rem;
   border-radius: var(--radius-full);
   font-size: 0.75rem;
   font-weight: 600;
 }
 
-/* Calibration signal pills — thresholds ported from panel_hit_ratio_tool.html's getSignal() */
+/* Calibration signal pills — thresholds ported from panel_hit_ratio_tool.html's getSignal().
+   Color is never the only channel: each pill also carries a shape icon (check/dash/triangle/dashed-circle). */
 .signalGood {
-  background-color: rgba(34, 197, 94, 0.12);
-  color: #15803d;
-}
-
-[data-theme='dark'] .signalGood {
-  color: #4ade80;
+  background-color: var(--good-bg);
+  color: var(--good-text);
 }
 
 .signalWatch {
-  background-color: rgba(234, 179, 8, 0.12);
-  color: #a16207;
-}
-
-[data-theme='dark'] .signalWatch {
-  color: #fde047;
+  background-color: var(--watch-bg);
+  color: var(--watch);
 }
 
 .signalPoor {
-  background-color: rgba(239, 68, 68, 0.12);
-  color: #b91c1c;
-}
-
-[data-theme='dark'] .signalPoor {
-  color: #f87171;
+  background-color: var(--poor-bg);
+  color: var(--poor-text);
 }
 
 .signalNeutral {
@@ -699,6 +753,59 @@
   color: #f87171;
 }
 
+.paginationBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.paginationSummary {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.paginationControls {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.paginationPage {
+  font-size: 0.825rem;
+  color: var(--muted-foreground);
+  min-width: 6.5rem;
+  text-align: center;
+}
+
+.paginationBtn {
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--foreground);
+  font-size: 0.825rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.paginationBtn:hover:not(:disabled) {
+  border-color: var(--brand-navy);
+}
+
+[data-theme='dark'] .paginationBtn:hover:not(:disabled) {
+  border-color: var(--brand-orange);
+}
+
+.paginationBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .progressTrack {
   width: 100%;
   max-width: 120px;
@@ -714,14 +821,510 @@
   background: linear-gradient(90deg, var(--brand-navy), var(--brand-orange));
 }
 
+/* Verdict pill is a real button (click-to-open popover), styled to still read as a pill */
+.verdictPillButton {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.verdictScore {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+/*
+ * Rendered through a portal into document.body (see computeVerdictPopoverStyle in
+ * DashboardPage.tsx) — .tableContainer needs overflow:hidden for its rounded corners and
+ * .tableWrapper needs overflow-x:auto for horizontal scroll, and an absolutely-positioned
+ * popover anchored inside either would get clipped by them. Position/top/left/bottom/width
+ * come from the inline `style` prop; only the visual chrome lives here.
+ */
+.verdictPopover {
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 0.9rem 1rem;
+  font-size: 0.75rem;
+  z-index: 300;
+  cursor: default;
+  text-align: left;
+  white-space: normal;
+  max-width: calc(100vw - 16px);
+}
+
+.verdictPopoverName {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.verdictPopoverSub {
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+  margin-top: 0.1rem;
+}
+
+.verdictPopoverScore {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.scoreRing {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.scoreRingGood {
+  background-color: var(--good-bg);
+  color: var(--good-text);
+}
+
+.scoreRingOk {
+  background-color: var(--watch-bg);
+  color: var(--watch);
+}
+
+.scoreRingBad {
+  background-color: var(--poor-bg);
+  color: var(--poor-text);
+}
+
+.scoreRingNeutral {
+  background-color: var(--neutral-bg);
+  color: var(--neutral);
+}
+
+.verdictPopoverScoreLabel {
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+}
+
+.verdictPopoverWord {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--foreground);
+  margin-top: 0.15rem;
+}
+
+.verdictPopoverNote {
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+  margin-top: 0.2rem;
+  line-height: 1.3;
+}
+
+.verdictPopoverThreshold {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.thresholdTrack {
+  position: relative;
+  height: 12px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  display: flex;
+}
+
+.thresholdSegBad {
+  height: 100%;
+  width: 50%;
+  background-color: var(--poor-bg);
+}
+
+.thresholdSegOk {
+  height: 100%;
+  width: 25%;
+  background-color: var(--watch-bg);
+}
+
+.thresholdSegGood {
+  height: 100%;
+  width: 25%;
+  background-color: var(--good-bg);
+}
+
+.thresholdTick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--brand-gray-3);
+}
+
+.thresholdMarker {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 18px;
+  background-color: var(--foreground);
+}
+
+.thresholdMarker::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--foreground);
+}
+
+.thresholdLabels {
+  position: relative;
+  height: 11px;
+  font-size: 0.6rem;
+  color: var(--muted-foreground);
+  margin-top: 4px;
+  font-family: var(--font-mono);
+}
+
+.thresholdLabels span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.verdictPopoverBars {
+  padding-top: 0.75rem;
+}
+
+.popBarRow {
+  margin-bottom: 0.55rem;
+}
+
+.popBarRow:last-child {
+  margin-bottom: 0;
+}
+
+.popBarTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+  margin-bottom: 0.2rem;
+}
+
+.popBarTop span:last-child {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.popBarTrack {
+  height: 5px;
+  border-radius: var(--radius-full);
+  background-color: var(--border-subtle);
+  overflow: hidden;
+}
+
+.popBarFill {
+  height: 100%;
+  border-radius: var(--radius-full);
+}
+
+.popBarFillGood {
+  background-color: var(--good);
+}
+
+.popBarFillOk {
+  background-color: var(--watch);
+}
+
+.popBarFillBad {
+  background-color: var(--poor);
+}
+
+.popBarFillNeutral {
+  background-color: var(--neutral);
+}
+
+.verdictPopoverFooter {
+  margin-top: 0.65rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.68rem;
+  color: var(--muted-foreground);
+  line-height: 1.4;
+}
+
+/* Deviation from SR Mean — signed diverging mark, ±40pt half-range; the number stays neutral, the bar carries color */
+.deviationCell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.deviationValue {
+  font-weight: 600;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.deviationTrack {
+  position: relative;
+  width: 60px;
+  height: 5px;
+  flex-shrink: 0;
+  background-color: var(--border-subtle);
+  border-radius: var(--radius-full);
+}
+
+.deviationCenterLine {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 50%;
+  width: 1px;
+  background-color: var(--brand-gray-3);
+}
+
+.deviationFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--radius-full);
+}
+
+.deviationFillGood {
+  background-color: var(--good);
+}
+
+.deviationFillWatch {
+  background-color: var(--watch);
+}
+
+.deviationFillPoor {
+  background-color: var(--poor);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Row expansion (VERDICT_TABLE_SPEC.md §2) — click a row to list the individual interviews behind it */
+.dataRow {
+  cursor: pointer;
+}
+
+.expanderCell {
+  width: 2rem;
+  text-align: center;
+}
+
+.expander {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+  transition: transform 0.12s ease, color 0.12s ease;
+}
+
+.expanderOpen {
+  transform: rotate(90deg);
+  color: var(--primary);
+}
+
+[data-theme='dark'] .expanderOpen {
+  color: var(--brand-orange-text);
+}
+
+.detailRow td {
+  padding: 0;
+  background-color: var(--muted);
+}
+
+.detailInner {
+  padding: 1rem 1.25rem 1.1rem 3.25rem;
+}
+
+.detailLabel {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  margin-bottom: 0.6rem;
+}
+
+.detailLabelMore {
+  text-transform: none;
+  font-weight: 400;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.detailScroll {
+  max-height: 220px;
+  overflow-y: auto;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--card);
+}
+
+.detailTable {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+}
+
+.detailTable th {
+  position: sticky;
+  top: 0;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted-foreground);
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+}
+
+.detailTable td {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.detailTable tr:last-child td {
+  border-bottom: none;
+}
+
+.skillMini {
+  background-color: var(--accent-soft);
+  color: var(--accent-foreground);
+  border-radius: var(--radius-sm);
+  padding: 0.05rem 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.outcomePass,
+.outcomeFail {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-full);
+}
+
+.outcomePass {
+  background-color: var(--good-bg);
+  color: var(--good-text);
+}
+
+.outcomeFail {
+  background-color: var(--poor-bg);
+  color: var(--poor-text);
+}
+
+.nextGateYes,
+.nextGateNo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.nextGateYes {
+  color: var(--good-text);
+}
+
+.nextGateNo {
+  color: var(--poor-text);
+}
+
+.nextGateNil {
+  color: var(--brand-gray-3);
+  font-weight: 400;
+  cursor: default;
+}
+
+.nextGatePending {
+  color: var(--muted-foreground);
+  cursor: default;
+}
+
+.detailError {
+  font-size: 0.8rem;
+  color: var(--poor-text);
+}
+
+.detailEmpty {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
+
+.detailSkeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.skelLine {
+  height: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--border-subtle) 25%, var(--border) 37%, var(--border-subtle) 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
 @media (max-width: 768px) {
   .dashboardPage {
     padding: 1.25rem 1rem 3rem;
+    gap: 1.25rem;
   }
-  
+
   .headerTop {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .pageTitle {
+    font-size: 1.5rem;
   }
 
   .modeSwitcherWrapper {
@@ -737,5 +1340,86 @@
   .modeBtn {
     flex: 1;
     justify-content: center;
+  }
+
+  .kpiGrid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+  }
+
+  .kpiValue {
+    font-size: 1.5rem;
+  }
+
+  .filterBar {
+    padding: 0.875rem 1rem;
+  }
+
+  .ratioGuideBtn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Small phones — collapse everything to a single, stacked column. The data table itself is left
+   to scroll horizontally (.tableWrapper) rather than reflowed: with 17+ columns, a card-per-row
+   layout would need a bespoke narrow view, and the horizontal scroll already keeps every column
+   readable at its normal width instead of cramming or hiding data. */
+@media (max-width: 480px) {
+  .dashboardPage {
+    padding: 1rem 0.75rem 2.5rem;
+  }
+
+  .pageTitle {
+    font-size: 1.25rem;
+    gap: 0.5rem;
+  }
+
+  .pageSubtitle {
+    font-size: 0.85rem;
+  }
+
+  .kpiGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .filterGroup {
+    width: 100%;
+  }
+
+  .segmentedControl {
+    flex-wrap: wrap;
+  }
+
+  .segmentBtn {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.775rem;
+  }
+
+  .sheetInputRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sheetInput {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .ingestBtn {
+    width: 100%;
+  }
+
+  .tableTitle {
+    font-size: 1rem;
+  }
+
+  .detailInner {
+    padding: 0.85rem 0.85rem 1rem 1.5rem;
+  }
+
+  .paginationBar {
+    justify-content: center;
+    text-align: center;
   }
 }
