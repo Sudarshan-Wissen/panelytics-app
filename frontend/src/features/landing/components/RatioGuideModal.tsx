@@ -1,12 +1,56 @@
+import { useState } from 'react';
+import { validateFormula, type CustomRatioColumn } from '../../../utils/customRatio';
 import styles from './RatioGuideModal.module.css';
 
 interface RatioGuideModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /**
+   * When provided, the modal also shows the "Add a custom ratio column"
+   * builder, wired to the caller's table. Omit both to keep the modal a
+   * read-only guide (its Home-page usage has no table to attach columns to).
+   */
+  customColumns?: CustomRatioColumn[];
+  onAddCustomColumn?: (column: Omit<CustomRatioColumn, 'id'>) => void;
+  onRemoveCustomColumn?: (id: number) => void;
 }
 
-export function RatioGuideModal({ isOpen, onClose }: RatioGuideModalProps) {
+export function RatioGuideModal({
+  isOpen,
+  onClose,
+  customColumns,
+  onAddCustomColumn,
+  onRemoveCustomColumn,
+}: RatioGuideModalProps) {
+  const [name, setName] = useState('');
+  const [formula, setFormula] = useState('');
+  const [decimals, setDecimals] = useState(1);
+  const [suffix, setSuffix] = useState('%');
+  const [error, setError] = useState<string | null>(null);
+
   if (!isOpen) return null;
+
+  const handleAdd = () => {
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      setError('Give the column a name.');
+      return;
+    }
+    const validationError = validateFormula(formula);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+    onAddCustomColumn?.({
+      name: trimmedName,
+      formula: formula.trim(),
+      decimals: Math.max(0, Math.min(4, decimals || 0)),
+      suffix,
+    });
+    setName('');
+    setFormula('');
+    setError(null);
+  };
 
   return (
     <div className={styles.overlay} onClick={onClose} role="dialog" aria-modal="true">
@@ -65,6 +109,25 @@ export function RatioGuideModal({ isOpen, onClose }: RatioGuideModalProps) {
               </div>
 
               <div className={styles.formulaCard}>
+                <span className={styles.formulaName}>Selection rate</span>
+                <code className={styles.formulaExpr}>Passes ÷ Interviews × 100 (= Pass rate)</code>
+                <p className={styles.formulaNote}>
+                  Of everyone this row interviewed, the share this panelist marked Select at this round. Identical to
+                  Pass rate by construction — both columns exist because custom formulas may reference either name.
+                </p>
+              </div>
+
+              <div className={styles.formulaCard}>
+                <span className={styles.formulaName}>SR Mean</span>
+                <code className={styles.formulaExpr}>Σ Passes ÷ Σ Interviews × 100 (all rows in view)</code>
+                <p className={styles.formulaNote}>
+                  The Selection rate benchmark for the current Group By and Time Period, weighted across every
+                  interview in view — an interview-weighted average, not a true median. A row's Selection rate should
+                  sit close to this — a large gap either way is a calibration signal worth a closer look.
+                </p>
+              </div>
+
+              <div className={styles.formulaCard}>
                 <span className={styles.formulaName}>Final outcome (per candidate)</span>
                 <code className={styles.formulaExpr}>
                   TechEd Select → Selected · else R2 Select (no TechEd data) → Selected · else Rejected
@@ -102,12 +165,16 @@ export function RatioGuideModal({ isOpen, onClose }: RatioGuideModalProps) {
                   <td className={styles.varDesc}>Of Passes, how many cleared TechEd *</td>
                 </tr>
                 <tr>
-                  <td><code className={styles.varCode}>DownstreamRejected</code></td>
-                  <td className={styles.varDesc}>Of Passes, how many were rejected later *</td>
+                  <td><code className={styles.varCode}>Selected</code></td>
+                  <td className={styles.varDesc}>Ultimately selected (final outcome)</td>
                 </tr>
                 <tr>
-                  <td><code className={styles.varCode}>Selected</code></td>
-                  <td className={styles.varDesc}>Of Passes, how many were ultimately selected *</td>
+                  <td><code className={styles.varCode}>Rejected</code></td>
+                  <td className={styles.varDesc}>Ultimately rejected (final outcome)</td>
+                </tr>
+                <tr>
+                  <td><code className={styles.varCode}>Pending</code></td>
+                  <td className={styles.varDesc}>No terminal outcome yet</td>
                 </tr>
                 <tr>
                   <td><code className={styles.varCode}>PassRate</code></td>
@@ -121,10 +188,98 @@ export function RatioGuideModal({ isOpen, onClose }: RatioGuideModalProps) {
                   <td><code className={styles.varCode}>HitRatio</code></td>
                   <td className={styles.varDesc}>Hit ratio, as a number *</td>
                 </tr>
+                <tr>
+                  <td><code className={styles.varCode}>SelectionRate</code></td>
+                  <td className={styles.varDesc}>Selection rate, as a number *</td>
+                </tr>
+                <tr>
+                  <td><code className={styles.varCode}>SRMean</code></td>
+                  <td className={styles.varDesc}>Selection rate benchmark across all rows in the current view (a weighted mean, not a median)</td>
+                </tr>
               </tbody>
             </table>
-            <p className={styles.hintText}>* Only available once the full dataset has finished parsing.</p>
+            <p className={styles.hintText}>
+              * Not every row has this — e.g. ClearedR2/ClearedTechEd only apply when Round is part of the current
+              Group By. A custom ratio referencing one shows "—" for rows where it's unavailable, rather than
+              treating it as zero.
+            </p>
           </div>
+
+          {/* Section 3: Custom ratio builder — only when wired to a table (Dashboard) */}
+          {onAddCustomColumn && (
+            <div>
+              <h3 className={styles.sectionTitle}>Add a custom ratio column</h3>
+              <div className={styles.builderForm}>
+                <label className={styles.builderLabel}>
+                  Column name
+                  <input
+                    type="text"
+                    className={styles.builderInput}
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Efficiency score"
+                  />
+                </label>
+                <label className={styles.builderLabel}>
+                  Formula
+                  <input
+                    type="text"
+                    className={`${styles.builderInput} ${styles.builderFormulaInput}`}
+                    value={formula}
+                    onChange={(e) => setFormula(e.target.value)}
+                    placeholder="e.g. (Selected / Interviews) * 100"
+                  />
+                </label>
+                <div className={styles.builderRow}>
+                  <label className={styles.builderLabel}>
+                    Decimals
+                    <input
+                      type="number"
+                      min={0}
+                      max={4}
+                      className={styles.builderInput}
+                      value={decimals}
+                      onChange={(e) => setDecimals(parseInt(e.target.value, 10) || 0)}
+                    />
+                  </label>
+                  <label className={styles.builderLabel}>
+                    Suffix
+                    <input
+                      type="text"
+                      className={styles.builderInput}
+                      value={suffix}
+                      onChange={(e) => setSuffix(e.target.value)}
+                      placeholder="%"
+                    />
+                  </label>
+                </div>
+                <button className={styles.builderAddBtn} onClick={handleAdd}>
+                  Add column
+                </button>
+                {error && <p className={styles.formulaError}>{error}</p>}
+              </div>
+
+              {customColumns && customColumns.length > 0 && (
+                <div className={styles.customColumnsList}>
+                  {customColumns.map((col) => (
+                    <div key={col.id} className={styles.customColChip}>
+                      <div>
+                        <div className={styles.customColName}>{col.name}</div>
+                        <code className={styles.customColFormula}>{col.formula}</code>
+                      </div>
+                      <button
+                        className={styles.customColRemoveBtn}
+                        onClick={() => onRemoveCustomColumn?.(col.id)}
+                        aria-label={`Remove ${col.name}`}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

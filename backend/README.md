@@ -54,10 +54,20 @@ datasource block in that file.
 
 | Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/api/uploads` | Upload the same two-sheet R1/R2 + TechEd workbook the original tool accepted. `multipart/form-data`: `file`, `r1r2Sheet`, `techEdSheet` (optional), `uploadedBy` (optional). |
+| `POST` | `/api/uploads` | Upload the same two-sheet R1/R2 + TechEd workbook the original tool accepted. `multipart/form-data`: `file`, `r1r2Sheet`, `techEdSheet` (optional). Session-based, not persisted — see note below. |
 | `GET` | `/api/stats` | The funnel table / Group By Director-Skill / YTD-QTD-YTY view. Query params: `groupBy` (comma-separated `PANELIST,SKILL,ROUND,DIRECTOR`), `period` (`YTD`\|`QTD`\|`YTY`, overrides `from`/`to`), `from`/`to` (ISO dates), `includePending`, `techEdSelect`/`r2Fallback`/`finalStatusJoined` (the Final select criteria toggles). |
 | `GET` | `/api/pending` | Candidates with no terminal outcome yet. |
 | `GET` / `POST` | `/api/directors`, `/api/directors/mapping` | Admin screen backing for Panel → Director mapping, until the Zoho API for it exists. |
+
+**Excel upload is session-based, not persisted.** `/api/uploads` parses the
+workbook and holds the rows in an in-memory `ExcelUploadStore` singleton —
+it never writes to `InterviewEntity`/the database. A new upload replaces the
+previous one outright, and a backend restart clears it. `/api/stats` and
+`/api/pending` (via `StatsService`) read from that in-memory store whenever
+it has data, falling back to the database otherwise. The database stays
+reserved for live API ingestion (Interview Ninja / Zoho, Phase 4) — once
+those adapters write real rows there, this same fallback picks them up with
+no further changes needed.
 
 ## Not built yet (by design — see the architecture plan's phasing)
 

@@ -63,15 +63,19 @@
   --good: #10B981;
   --good-bg: #ECFDF5;
   --good-border: #A7F3D0;
-  
+  /* --good on --good-bg/--card is 2.41:1 (fails AA) — text/icon color uses this twin instead; fills stay --good */
+  --good-text: #0F766E;
+
   --watch: var(--brand-orange-text);
   --watch-bg: #FFF7ED;
   --watch-border: #FFEDD5;
-  
+
   --poor: #EF4444;
   --poor-bg: #FEF2F2;
   --poor-border: #FCA5A5;
-  
+  /* --poor on --poor-bg/--card is ~3.5:1 (large-text only) — text/icon color uses this twin instead */
+  --poor-text: #B91C1C;
+
   --neutral: #64748B;
   --neutral-bg: #F1F5F9;
   --neutral-border: #E2E8F0;
@@ -173,6 +177,10 @@
   --neutral: #94A3B8;
   --neutral-bg: rgba(148, 163, 184, 0.12);
   --neutral-border: rgba(148, 163, 184, 0.3);
+
+  /* Dark theme's plain tokens already clear AA on their own — twins collapse back to them */
+  --good-text: var(--good);
+  --poor-text: var(--poor);
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.4);

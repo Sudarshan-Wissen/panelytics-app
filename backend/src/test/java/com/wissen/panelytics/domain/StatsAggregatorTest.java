@@ -79,15 +79,17 @@ class StatsAggregatorTest {
 
         List<InterviewRow> rows = new java.util.ArrayList<>();
         for (int i = 0; i < candidates.length; i++) {
+            int idx = i;
             ResultMapper.mapR1R2Result(r1Results[i]).ifPresent(outcome ->
-                    rows.add(new InterviewRow("Alice Sharma", candidates[i], "", "Java Revamped", Round.R1, outcome,
-                            LocalDate.of(2026, 1, 1 + i), "R1 Java Revamped", "", false)));
+                    rows.add(new InterviewRow("Alice Sharma", candidates[idx], "", "Java Revamped", Round.R1, outcome,
+                            LocalDate.of(2026, 1, 1 + idx), "R1 Java Revamped", "", false)));
         }
         for (int i = 0; i < candidates.length; i++) {
             if (techEdResults[i] == null) continue;
+            int idx = i;
             ResultMapper.mapR1R2Result(techEdResults[i]).ifPresent(outcome ->
-                    rows.add(new InterviewRow("Bob Iyer", candidates[i], "", "Java Revamped", Round.TECHED, outcome,
-                            LocalDate.of(2026, 1, 10 + i), "TechEd Java Revamped", "", false)));
+                    rows.add(new InterviewRow("Bob Iyer", candidates[idx], "", "Java Revamped", Round.TECHED, outcome,
+                            LocalDate.of(2026, 1, 10 + idx), "TechEd Java Revamped", "", false)));
         }
         return rows;
     }
