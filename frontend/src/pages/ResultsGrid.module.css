@@ -1,0 +1,24 @@
+/*
+ * ag-Grid-specific chrome that the Theming API (see gridTheme in ResultsGrid.tsx) can't express as
+ * a param: text-transform/letter-spacing on header labels, and the full-width detail row's own
+ * background (there's no <td> for `.detailRow td` to target once row-expansion is implemented via
+ * ag-Grid Community's Full Width Rows instead of a real table row).
+ */
+
+.gridShell {
+  width: 100%;
+}
+
+/* Reuses DashboardPage.module.css's .sortableHeader/.sortHeaderInner/.sortArrow for layout and
+   color — this just adds the uppercase/letter-spacing treatment `.dataTable th` used to provide
+   for free via a real <th>. */
+.headerLabelText {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.detailFullWidth {
+  width: 100%;
+  background-color: var(--muted);
+}
