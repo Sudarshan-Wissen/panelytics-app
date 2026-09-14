@@ -59,6 +59,28 @@ class StatsAggregatorTest {
     }
 
     @Test
+    void panelistRowCollectsEveryDistinctSkillEvenThoughSkillItselfIsNull() {
+        // buildSampleRows() gives Alice Sharma six R1 interviews all under "Java Revamped" plus,
+        // here, one more under a different skill — grouping by PANELIST alone collapses skill()
+        // to null (VERDICT_TABLE_SPEC.md / AggregatedRow's own javadoc), but skills() should still
+        // report every distinct raw skill her interviews actually touched.
+        List<InterviewRow> rows = new java.util.ArrayList<>(buildSampleRows());
+        rows.add(new InterviewRow("Alice Sharma", "c7@x.com", "", "Python", Round.R1, RowOutcome.PASS,
+                LocalDate.of(2026, 1, 20), "R1 Python", "", false));
+
+        Map<String, CandidateProfile> profiles = CandidateProfileBuilder.build(rows);
+        Map<String, FinalOutcomeResult> decisions = new HashMap<>();
+        profiles.forEach((email, p) -> decisions.put(email, FinalOutcomeResolver.resolve(p, FinalSelectSettings.defaults())));
+
+        List<AggregatedRow> byPanelist = StatsAggregator.aggregate(rows, profiles, decisions,
+                new StatsAggregator.Options(Set.of(GroupDimension.PANELIST), Map.of(), false));
+
+        AggregatedRow alice = byPanelist.stream().filter(r -> "Alice Sharma".equals(r.panelist())).findFirst().orElseThrow();
+        assertNull(alice.skill());
+        assertEquals(Set.of("Java Revamped", "Python"), Set.copyOf(alice.skills()));
+    }
+
+    @Test
     void unmappedPanelistsRollUpUnderUnassignedDirector() {
         List<InterviewRow> rows = buildSampleRows();
         Map<String, CandidateProfile> profiles = CandidateProfileBuilder.build(rows);

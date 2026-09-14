@@ -77,16 +77,18 @@ public class StatsService {
 
     /**
      * The individual interviews behind one aggregated row — the row-expansion
-     * drill-down (VERDICT_TABLE_SPEC.md §2). {@code panelist}/{@code skill}/{@code round}
-     * should be exactly the dimensions that were non-null on the row being expanded
-     * (null for any dimension not part of the current Group By), so the returned
-     * list reconciles with that row: as many entries as its interview count.
+     * drill-down (VERDICT_TABLE_SPEC.md §2). {@code panelist} (the raw email —
+     * AggregatedRowResponse's {@code email}, not {@code name}), {@code interviewSets}
+     * (AggregatedRowResponse's {@code interviewSets} — pass every value from that row,
+     * empty/null means no filtering) and {@code round} should reconcile with the row
+     * being expanded, so the returned list matches it: as many entries as its interview
+     * count.
      */
     public List<InterviewDetail> getInterviewDetails(
             LocalDate from,
             LocalDate to,
             String panelist,
-            String skill,
+            List<String> interviewSets,
             Round round,
             FinalSelectSettings settings
     ) {
@@ -98,7 +100,7 @@ public class StatsService {
 
         return rows.stream()
                 .filter(r -> panelist == null || panelist.equals(r.panelist()))
-                .filter(r -> skill == null || skill.equals(r.skill()))
+                .filter(r -> interviewSets == null || interviewSets.isEmpty() || interviewSets.contains(r.skill()))
                 .filter(r -> round == null || round == r.round())
                 .map(r -> new InterviewDetail(
                         r.candidateName() == null || r.candidateName().isBlank() ? r.candidate() : r.candidateName(),

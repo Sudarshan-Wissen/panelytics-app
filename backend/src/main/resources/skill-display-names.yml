@@ -1,0 +1,65 @@
+# Maps the "skill" value already produced by SkillExtractor (round-marker
+# stripped from the Excel "Interview Set Name" column, e.g. "R1 Spaceship Java"
+# -> "Spaceship Java") onto one or more clean skill names for display in the
+# API response — see SkillDisplayNameMapper. Purely cosmetic: it does not
+# change grouping, aggregation, or the row-expansion drill-down, which all
+# still key off the single raw extracted skill string.
+#
+# A value can be a single skill name, or a YAML list — use a list wherever an
+# Interview Set Name actually covers more than one skill at once (e.g. "Power
+# Apps and Power BI" is two skills, not one hyphenated skill), since a
+# panelist/interview can legitimately span multiple skills and collapsing
+# that into one joined string loses it for anything downstream that wants to
+# treat skills as distinct tags (filtering, counting, etc.).
+#
+# Edit this file to add or change a mapping — no code change or rebuild logic
+# is needed, just a backend restart to pick up the new file. Any skill value
+# with no entry here passes through unchanged as a single-element list, so a
+# brand-new "Interview Set Name" from a future upload never disappears — it
+# just shows its raw form until someone adds an entry for it.
+#
+# Left deliberately unmapped (pass-through) below: entries that are purely a
+# client/project codename with no accompanying technology name to anchor a
+# rename on (e.g. "Axiom") — only someone who knows what that codename means
+# can give it a sensible display name; add it here once you do.
+mappings:
+  # --- Client/project codenames folded into a plain technology name ---
+  "Java Revamped": "Java"
+  "Spaceship Java": "Java"
+  "R3 Java Spaceship": "Java"
+  "Java R1 Vayu": "Java"
+  "Java R2 Agni": "Java"
+  "Java Clear Street": "Java"
+  "Java Interview": "Java"
+  "Flipkart Only DevOPS": "DevOps"
+  "Angular-React Rocket": ["Angular", "React"]
+  "Java SDET Rocket": "Java SDET"
+  "SS SDET": "SDET"
+  "Spaceship Functional QA": "Functional QA"
+  "Angular R1 Coding Evaluation": "Angular"
+  "Angular R2 2025": "Angular"
+  "Java React": ["Java", "React"]
+
+  # --- Casing / punctuation cleanup ---
+  "Devops Engineer": "DevOps Engineer"
+  "Azure Devops": "Azure DevOps"
+  "Database developer": "Database Developer"
+  "Java Fullstack developer": "Java Fullstack Developer"
+  "Power BI Developer": "Power BI"
+  "AI ML Developer": "AI/ML Developer"
+  "GCP Cloud": "GCP"
+  "Grad Hiring": "Graduate Hiring"
+
+  # --- One Interview Set Name, more than one skill ---
+  "Spark/Databricks": ["Spark", "Databricks"]
+  "Power Apps and Power BI": ["Power Apps", "Power BI"]
+  "ETL Database and SQL": ["ETL", "Database", "SQL"]
+  "ETL SQL DB": ["ETL", "SQL", "DB"]
+  "Gen + Agentic AI": ["Generative AI", "Agentic AI"]
+  "SM Heavy + BA": ["Scrum Master", "BA"]
+  "BA - Scrum Master": ["Business Analyst", "Scrum Master"]
+  "Python + DB": ["Python", "DB"]
+
+  # --- Campus hiring cohorts, dated per intake ---
+  "Campus Hiring 2027 - KP": "Campus Hiring 2027"
+  "Campus Hiring 2026 - KP": "Campus Hiring 2026"

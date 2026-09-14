@@ -60,9 +60,11 @@ public class StatsController {
 
     /**
      * Row-expansion drill-down (VERDICT_TABLE_SPEC.md §2): the individual interviews
-     * behind one aggregated row. Pass exactly the dimensions that are non-null on that
-     * row (omit any dimension not part of the current Group By) so the list reconciles
-     * with it. Example: GET /api/stats/rows?panelist=Priya%20Sharma&skill=Java&round=R1
+     * behind one aggregated row. Pass the row's {@code email} (AggregatedRowResponse's
+     * panelist identity, not {@code name}) and every value from its {@code interviewSets}
+     * (repeatable — {@code interviewSet=Java&interviewSet=Python}, or comma-separated),
+     * omitting any dimension not part of the current Group By, so the list reconciles
+     * with it. Example: GET /api/stats/rows?panelist=priya.sharma@wissen.com&interviewSet=Java&round=R1
      */
     @GetMapping("/api/stats/rows")
     public List<InterviewDetailResponse> getRowDetails(
@@ -70,7 +72,7 @@ public class StatsController {
             @RequestParam(required = false) String to,
             @RequestParam(required = false) String period,
             @RequestParam(required = false) String panelist,
-            @RequestParam(required = false) String skill,
+            @RequestParam(required = false) List<String> interviewSet,
             @RequestParam(required = false) String round,
             @RequestParam(defaultValue = "true") boolean techEdSelect,
             @RequestParam(defaultValue = "true") boolean r2Fallback,
@@ -80,7 +82,7 @@ public class StatsController {
         Round roundEnum = round == null ? null : Round.valueOf(round.trim().toUpperCase());
         FinalSelectSettings settings = new FinalSelectSettings(techEdSelect, r2Fallback, finalStatusJoined);
 
-        return statsService.getInterviewDetails(range[0], range[1], panelist, skill, roundEnum, settings)
+        return statsService.getInterviewDetails(range[0], range[1], panelist, interviewSet, roundEnum, settings)
                 .stream().map(InterviewDetailResponse::from).collect(Collectors.toList());
     }
 

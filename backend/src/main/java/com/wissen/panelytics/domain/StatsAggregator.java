@@ -10,6 +10,7 @@ import com.wissen.panelytics.domain.model.RowOutcome;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -87,6 +88,7 @@ public final class StatsAggregator {
             ));
 
             bucket.total++;
+            bucket.skills.add(skill);
             if (r.outcome() == RowOutcome.PASS) bucket.passRows.add(r.candidate());
         }
 
@@ -125,7 +127,7 @@ public final class StatsAggregator {
             Double hitPct = denom == 0 ? null : round1(100.0 * selected / denom);
 
             out.add(new AggregatedRow(
-                    b.panelist, b.skill, b.round, b.director,
+                    b.panelist, b.skill, List.copyOf(b.skills), b.round, b.director,
                     b.total, passCount, clearedR2, clearedTechEd,
                     passRate, downstreamPct, hitPct,
                     selected, rejected, pending
@@ -144,6 +146,7 @@ public final class StatsAggregator {
         final Round round;
         int total = 0;
         final List<String> passRows = new ArrayList<>();
+        final Set<String> skills = new LinkedHashSet<>();
 
         Bucket(String panelist, String skill, Round round, String director) {
             this.panelist = panelist;
