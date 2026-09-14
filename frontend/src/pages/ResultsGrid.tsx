@@ -1012,6 +1012,12 @@ export function ResultsGrid({
         minWidth: 44,
         maxWidth: 44,
         cellClass: styles.expanderCell,
+        // The grid theme's cellHorizontalPadding (1.25rem/20px each side) is fine for normal
+        // columns but leaves only ~4px of content width in this 44px-wide column — not enough
+        // for the 12px chevron icon, so the browser's overflow:hidden/text-overflow:ellipsis
+        // (both set by the grid theme on every .ag-cell) rendered a "…" over the clipped icon.
+        // Collapse the padding on both sides here so the icon has room to render without clipping.
+        cellStyle: { paddingLeft: 4, paddingRight: 4 },
         cellRenderer: ExpanderCellRenderer,
       },
       {
