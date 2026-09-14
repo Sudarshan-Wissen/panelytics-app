@@ -66,7 +66,7 @@ class StatsAggregatorTest {
         // report every distinct raw skill her interviews actually touched.
         List<InterviewRow> rows = new java.util.ArrayList<>(buildSampleRows());
         rows.add(new InterviewRow("Alice Sharma", "c7@x.com", "", "Python", Round.R1, RowOutcome.PASS,
-                LocalDate.of(2026, 1, 20), "R1 Python", "", false));
+                LocalDate.of(2026, 1, 20), "R1 Python", "", false, "HIRE"));
 
         Map<String, CandidateProfile> profiles = CandidateProfileBuilder.build(rows);
         Map<String, FinalOutcomeResult> decisions = new HashMap<>();
@@ -78,6 +78,38 @@ class StatsAggregatorTest {
         AggregatedRow alice = byPanelist.stream().filter(r -> "Alice Sharma".equals(r.panelist())).findFirst().orElseThrow();
         assertNull(alice.skill());
         assertEquals(Set.of("Java Revamped", "Python"), Set.copyOf(alice.skills()));
+    }
+
+    @Test
+    void panelistRowBreaksDownEachRoundItActuallyTouched() {
+        // Alice's R1 rows from buildSampleRows() are 5 HIRE + 1 REJECT; add one TECHED row of
+        // hers too so her Panelist-grouped row spans two rounds, not just one.
+        List<InterviewRow> rows = new java.util.ArrayList<>(buildSampleRows());
+        rows.add(new InterviewRow("Alice Sharma", "c8@x.com", "", "Java Revamped", Round.TECHED, RowOutcome.FAIL,
+                LocalDate.of(2026, 1, 21), "TechEd Java Revamped", "", false, "KNOWLEDGE_GAP"));
+
+        Map<String, CandidateProfile> profiles = CandidateProfileBuilder.build(rows);
+        Map<String, FinalOutcomeResult> decisions = new HashMap<>();
+        profiles.forEach((email, p) -> decisions.put(email, FinalOutcomeResolver.resolve(p, FinalSelectSettings.defaults())));
+
+        List<AggregatedRow> byPanelist = StatsAggregator.aggregate(rows, profiles, decisions,
+                new StatsAggregator.Options(Set.of(GroupDimension.PANELIST), Map.of(), false));
+
+        AggregatedRow alice = byPanelist.stream().filter(r -> "Alice Sharma".equals(r.panelist())).findFirst().orElseThrow();
+        assertEquals(Set.of(Round.R1, Round.TECHED), Set.copyOf(alice.rounds()));
+
+        assertEquals(6, alice.r1().interviews());
+        assertEquals(5, alice.r1().selectedCount());
+        assertEquals(1, alice.r1().rejectedCount());
+        assertEquals(5, alice.r1().statusCounts().get("HIRE"));
+        assertEquals(1, alice.r1().statusCounts().get("REJECT"));
+
+        assertEquals(1, alice.techEd().interviews());
+        assertEquals(0, alice.techEd().selectedCount());
+        assertEquals(1, alice.techEd().rejectedCount());
+        assertEquals(1, alice.techEd().statusCounts().get("KNOWLEDGE_GAP"));
+
+        assertEquals(0, alice.r2().interviews());
     }
 
     @Test
@@ -104,14 +136,14 @@ class StatsAggregatorTest {
             int idx = i;
             ResultMapper.mapR1R2Result(r1Results[i]).ifPresent(outcome ->
                     rows.add(new InterviewRow("Alice Sharma", candidates[idx], "", "Java Revamped", Round.R1, outcome,
-                            LocalDate.of(2026, 1, 1 + idx), "R1 Java Revamped", "", false)));
+                            LocalDate.of(2026, 1, 1 + idx), "R1 Java Revamped", "", false, r1Results[idx])));
         }
         for (int i = 0; i < candidates.length; i++) {
             if (techEdResults[i] == null) continue;
             int idx = i;
             ResultMapper.mapR1R2Result(techEdResults[i]).ifPresent(outcome ->
                     rows.add(new InterviewRow("Bob Iyer", candidates[idx], "", "Java Revamped", Round.TECHED, outcome,
-                            LocalDate.of(2026, 1, 10 + idx), "TechEd Java Revamped", "", false)));
+                            LocalDate.of(2026, 1, 10 + idx), "TechEd Java Revamped", "", false, techEdResults[idx])));
         }
         return rows;
     }

@@ -22,3 +22,29 @@
   width: 100%;
   background-color: var(--muted);
 }
+
+/* Panelist Skills cell — a wrapped list of .skillTag pills, since one row can span more than one
+   skill (AggregatedRowResponse.skills). */
+.skillsCell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+  padding: 0.35rem 0;
+}
+
+/* Deliberately subtle — an outline rather than DashboardPage.module.css's .skillMini solid fill,
+   since a whole column of solid-color blocks reads as too heavy/loud here. */
+.skillTag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.05rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  background: transparent;
+  line-height: 1.5;
+  white-space: nowrap;
+}

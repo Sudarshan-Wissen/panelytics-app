@@ -12,10 +12,12 @@ import java.util.stream.Collectors;
  *
  * <p>There is no separate panelist-name column in the source data today, so
  * {@code name} is always derived from the email's local part — "rahul.mishra"
- * -> "Rahul Mishra" — splitting on '.', '_', or '-' and title-casing each
- * piece. If the raw value doesn't look like an email at all (no '@' — e.g.
- * the "Unassigned TechEd panelist" placeholder), it's treated as an
- * already-plain name with no email, rather than forced through derivation.
+ * -> "Rahul Mishra" — splitting on '.', '_', or '-', stripping digits (a
+ * disambiguating suffix on a duplicate mailbox, e.g. "abhishek.kumar3" ->
+ * "Abhishek Kumar", not "Abhishek Kumar3"), and title-casing each piece. If
+ * the raw value doesn't look like an email at all (no '@' — e.g. the
+ * "Unassigned TechEd panelist" placeholder), it's treated as an already-plain
+ * name with no email, rather than forced through derivation.
  */
 public final class PanelistIdentityResolver {
 
@@ -39,6 +41,7 @@ public final class PanelistIdentityResolver {
 
         String localPart = trimmed.substring(0, at);
         String derivedName = Arrays.stream(localPart.split("[._-]+"))
+                .map(part -> part.replaceAll("[0-9]+", ""))
                 .filter(part -> !part.isBlank())
                 .map(PanelistIdentityResolver::titleCase)
                 .collect(Collectors.joining(" "));

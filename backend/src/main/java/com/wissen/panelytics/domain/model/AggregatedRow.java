@@ -18,13 +18,18 @@ import java.util.List;
  * as {@code skill}), but potentially many when it isn't, since e.g. a single
  * panelist's interviews commonly span more than one skill. It exists purely
  * so the API can report "what skills does this row actually cover" even when
- * {@code skill} itself is null.
+ * {@code skill} itself is null. {@code rounds} is the same idea for {@code round}: every distinct
+ * round this row's interviews actually span, always populated.
+ *
+ * <p>{@code r1}/{@code r2}/{@code techEd} break this row's interviews down per round regardless of
+ * grouping — see {@link RoundBreakdown}.
  */
 public record AggregatedRow(
         String panelist,
         String skill,
         List<String> skills,
         Round round,
+        List<Round> rounds,
         String director,
         int interviews,
         int passes,
@@ -35,6 +40,9 @@ public record AggregatedRow(
         Double hitRatioPct,
         int selectedCount,
         int rejectedCount,
-        int pendingCount
+        int pendingCount,
+        RoundBreakdown r1,
+        RoundBreakdown r2,
+        RoundBreakdown techEd
 ) {
 }

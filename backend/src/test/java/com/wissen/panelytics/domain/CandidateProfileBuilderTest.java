@@ -38,13 +38,13 @@ class CandidateProfileBuilderTest {
     @Test
     void finalStatusJoinedIsCaseInsensitiveSubstringMatch() {
         InterviewRow r = new InterviewRow("bob", "cand@x.com", "Jane Doe", "Java", Round.TECHED, RowOutcome.PASS,
-                LocalDate.now(), "TechEd Java", "Offer JOINED on 01-Feb", false);
+                LocalDate.now(), "TechEd Java", "Offer JOINED on 01-Feb", false, "SELECTED");
         CandidateProfile profile = CandidateProfileBuilder.build(List.of(r)).get("cand@x.com");
         assertTrue(profile.finalStatusJoined);
     }
 
     private static InterviewRow row(String panelist, String candidate, Round round, RowOutcome outcome) {
         return new InterviewRow(panelist, candidate, "", "Java", round, outcome,
-                LocalDate.now(), round + " Java", "", false);
+                LocalDate.now(), round + " Java", "", false, outcome == RowOutcome.PASS ? "HIRE" : "REJECT");
     }
 }

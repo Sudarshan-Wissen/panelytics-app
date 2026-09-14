@@ -110,16 +110,16 @@ export function RatioGuideModal({
 
               <div className={styles.formulaCard}>
                 <span className={styles.formulaName}>Selection rate</span>
-                <code className={styles.formulaExpr}>Passes ÷ Interviews × 100 (= Pass rate)</code>
+                <code className={styles.formulaExpr}>Selected ÷ Interviews × 100</code>
                 <p className={styles.formulaNote}>
-                  Of everyone this row interviewed, the share this panelist marked Select at this round. Identical to
-                  Pass rate by construction — both columns exist because custom formulas may reference either name.
+                  Of everyone this row interviewed, the share who ultimately received a final Selected outcome —
+                  the full-funnel conversion rate, distinct from Pass rate (which only measures this round).
                 </p>
               </div>
 
               <div className={styles.formulaCard}>
                 <span className={styles.formulaName}>SR Mean</span>
-                <code className={styles.formulaExpr}>Σ Passes ÷ Σ Interviews × 100 (all rows in view)</code>
+                <code className={styles.formulaExpr}>Σ Selected ÷ Σ Interviews × 100 (all rows in view)</code>
                 <p className={styles.formulaNote}>
                   The Selection rate benchmark for the current Group By and Time Period, weighted across every
                   interview in view — an interview-weighted average, not a true median. A row's Selection rate should

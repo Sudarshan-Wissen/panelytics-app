@@ -144,6 +144,6 @@ public class StatsService {
                 e.getPanelist(), e.getCandidate(), e.getCandidateName() == null ? "" : e.getCandidateName(),
                 e.getSkill(), e.getRound(), e.getOutcome(), e.getInterviewDate(),
                 e.getRawInterviewSetName(), e.getFinalStatusRaw() == null ? "" : e.getFinalStatusRaw(),
-                e.isTechEdUnassigned());
+                e.isTechEdUnassigned(), e.getResultLabel());
     }
 }

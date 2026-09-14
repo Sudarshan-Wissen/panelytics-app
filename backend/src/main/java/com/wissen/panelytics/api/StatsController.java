@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -54,8 +55,14 @@ public class StatsController {
 
         FinalSelectSettings settings = new FinalSelectSettings(techEdSelect, r2Fallback, finalStatusJoined);
 
+        // Alphabetical by name (derived from email — see PanelistIdentityResolver). Rows with no
+        // name (PANELIST isn't part of this groupBy, e.g. Group By Skill/Round/Director) sort last
+        // rather than dropping to the top on a null comparison.
         return statsService.computeStats(range[0], range[1], dimensions, settings, includePending)
-                .rows().stream().map(AggregatedRowResponse::from).collect(Collectors.toList());
+                .rows().stream()
+                .map(AggregatedRowResponse::from)
+                .sorted(Comparator.comparing(AggregatedRowResponse::name, Comparator.nullsLast(String::compareToIgnoreCase)))
+                .collect(Collectors.toList());
     }
 
     /**

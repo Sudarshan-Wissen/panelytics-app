@@ -58,6 +58,9 @@ public class InterviewEntity {
 
     private boolean techEdUnassigned;
 
+    /** Fine-grained raw status behind `outcome` — see domain.ResultStatusLabeler (e.g. "HIRE" vs "MUST_HIRE", both PASS). */
+    private String resultLabel;
+
     /** "excel_upload" / "interview_ninja" / "zoho_recruit" — see DataSourceAdapter#sourceName(). */
     private String source;
 
@@ -147,6 +150,14 @@ public class InterviewEntity {
 
     public void setTechEdUnassigned(boolean techEdUnassigned) {
         this.techEdUnassigned = techEdUnassigned;
+    }
+
+    public String getResultLabel() {
+        return resultLabel;
+    }
+
+    public void setResultLabel(String resultLabel) {
+        this.resultLabel = resultLabel;
     }
 
     public String getSource() {

@@ -3,6 +3,7 @@ package com.wissen.panelytics.api.dto;
 import com.wissen.panelytics.config.SkillDisplayNameMapper;
 import com.wissen.panelytics.domain.PanelistIdentityResolver;
 import com.wissen.panelytics.domain.model.AggregatedRow;
+import com.wissen.panelytics.domain.model.Round;
 
 import java.util.List;
 
@@ -20,6 +21,11 @@ import java.util.List;
  * through {@link SkillDisplayNameMapper} for display — a list because one row can genuinely span
  * multiple skills (grouped by Panelist alone, or a single Interview Set Name that itself names more
  * than one skill, e.g. "Power Apps and Power BI").
+ *
+ * <p>{@code rounds} is the same idea for {@code round}: every distinct round this row's interviews
+ * span, always populated (e.g. a Panelist-grouped row that only ever did R1 reports {@code ["R1"]},
+ * not every round in the pipeline). {@code r1}/{@code r2}/{@code techEd} break this row down per
+ * round regardless of grouping — see {@link RoundStatsResponse}.
  */
 public record AggregatedRowResponse(
         String name,
@@ -27,6 +33,7 @@ public record AggregatedRowResponse(
         List<String> skills,
         List<String> interviewSets,
         String round,
+        List<String> rounds,
         String director,
         int interviews,
         int passes,
@@ -37,7 +44,10 @@ public record AggregatedRowResponse(
         Double hitRatioPct,
         int selectedCount,
         int rejectedCount,
-        int pendingCount
+        int pendingCount,
+        RoundStatsResponse r1,
+        RoundStatsResponse r2,
+        RoundStatsResponse techEd
 ) {
     public static AggregatedRowResponse from(AggregatedRow row) {
         PanelistIdentityResolver.Identity identity = PanelistIdentityResolver.resolve(row.panelist());
@@ -45,11 +55,13 @@ public record AggregatedRowResponse(
                 .flatMap(s -> SkillDisplayNameMapper.toDisplayNames(s).stream())
                 .distinct()
                 .toList();
+        List<String> rounds = row.rounds().stream().map(Round::name).toList();
         return new AggregatedRowResponse(
                 identity.name(), identity.email(), skills, row.skills(),
-                row.round() == null ? null : row.round().name(), row.director(),
+                row.round() == null ? null : row.round().name(), rounds, row.director(),
                 row.interviews(), row.passes(), row.clearedR2(), row.clearedTechEd(),
                 row.passRatePct(), row.downstreamRejectRatePct(), row.hitRatioPct(),
-                row.selectedCount(), row.rejectedCount(), row.pendingCount());
+                row.selectedCount(), row.rejectedCount(), row.pendingCount(),
+                RoundStatsResponse.from(row.r1()), RoundStatsResponse.from(row.r2()), RoundStatsResponse.from(row.techEd()));
     }
 }

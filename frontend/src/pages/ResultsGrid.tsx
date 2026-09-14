@@ -70,19 +70,19 @@ const gridTheme = themeQuartz.withParams({
 
 const PAGE_SIZE = 20;
 
+/** Row-key/detail-header/popover text — falls back down the chain when Panelist isn't part of the active Group By. */
 function rowLabel(row: AggregatedRowResponse): string {
-  return row.panelist ?? row.skill ?? row.round ?? row.director ?? 'Unassigned';
+  return row.name ?? row.email ?? row.skills[0] ?? 'Unassigned';
 }
 
 /**
- * Passes / Interviews Taken — this panelist's own bar at this round.
- * Deliberately identical to `passRatePct` (§0 conflict 1, resolved in favor of the
- * design's definition over the old selectedCount/interviews one) — both columns and
- * both formula variables (PassRate/SelectionRate) stay, since a formula may reference
- * either name, but they will always show the same number.
+ * Selected / Interviews Taken, as a percentage — how many of this row's interviews ultimately
+ * resulted in a final SELECTED outcome. Also backs the Ratio Guide's `SelectionRate` formula
+ * variable, `SRMean` (the interview-weighted benchmark below), and Verdict's calibration
+ * sub-score, so all four stay consistent with what the Selection Rate column shows.
  */
 function selectionRatePct(row: AggregatedRowResponse): number | null {
-  return row.passRatePct;
+  return row.interviews === 0 ? null : (100 * row.selectedCount) / row.interviews;
 }
 
 /** Maps a table row (plus the current SR Mean benchmark) onto the variable names custom formulas can reference. */
@@ -106,12 +106,15 @@ function rowToFormulaVars(row: AggregatedRowResponse, srMean: number | null): Cu
 
 const ROUND_LABEL: Record<string, string> = { R1: 'R1', R2: 'R2', TECHED: 'TechEd' };
 
-/** "R1" / "R2" / "TechEd" when Round is the active Group By, else the row spans all three combined. */
+/** Every round this row's interviews actually span (AggregatedRowResponse.rounds) — "R1" when
+ *  Round is the active Group By, "R1, TechEd" for a panelist who's only ever done those two, etc.
+ *  Never the full "R1, R2, TechEd" unless this row genuinely touched all three. */
 function roundTakenLabel(row: AggregatedRowResponse): string {
-  return row.round ? (ROUND_LABEL[row.round] ?? row.round) : 'R1, R2, TechEd';
+  if (row.rounds.length === 0) return '—';
+  return row.rounds.map((r) => ROUND_LABEL[r] ?? r).join(', ');
 }
 
-/** How far this row's Selection rate sits from the SR Mean benchmark, in percentage points. Signed: positive = above the mean. */
+/** How far this row's Selection Rate sits from the SR Mean benchmark, in percentage points. Signed: positive = above the mean. */
 function deviationFromMean(row: AggregatedRowResponse, srMean: number | null): number | null {
   const selectionRate = selectionRatePct(row);
   return selectionRate === null || srMean === null ? null : selectionRate - srMean;
@@ -127,9 +130,8 @@ type VerdictBand = 'good' | 'ok' | 'bad' | 'insufficient';
  * The four inputs behind the composite verdict score (VERDICT_TABLE_SPEC.md §3 / "Panel Verdict Table
  * Design" canvas), each rescaled to 0-100:
  *  - hitRatio: this row's own hitRatioPct — did round-level passes convert to a final select?
- *  - calibration: closeness of Selection % to the SR Mean, using *absolute* deviation — over- and
- *    under-selecting are both calibration problems, which is also why the Deviation bar colors by
- *    magnitude, not by sign.
+ *  - calibration: closeness of Selection Rate to the SR Mean, using *absolute* deviation — over- and
+ *    under-selecting are both calibration problems.
  *  - downstreamSurvival: of this row's passes, how many cleared the immediately-next gate
  *    (R1→clearedR2, R2→clearedTechEd). TechEd has no next round, so the final-select count substitutes
  *    as the downstream event there — deliberately a different population from hitRatio everywhere else,
@@ -268,26 +270,6 @@ function VerdictIcon({ band }: { band: VerdictBand }) {
   );
 }
 
-/** Signed diverging mark (fixed ±40pt half-range) — a 0-100 fill would misstate a signed value, per VERDICT_TABLE_SPEC.md §7. */
-function DeviationBar({ deviation }: { deviation: number | null }) {
-  if (deviation === null) return null;
-  const magnitudePct = Math.min(Math.abs(deviation) / 40, 1) * 50;
-  const bandClass =
-    Math.abs(deviation) > 20
-      ? styles.deviationFillPoor
-      : Math.abs(deviation) > 10
-        ? styles.deviationFillWatch
-        : styles.deviationFillGood;
-  const fillStyle: CSSProperties =
-    deviation >= 0 ? { left: '50%', width: `${magnitudePct}%` } : { right: '50%', width: `${magnitudePct}%` };
-  return (
-    <div className={styles.deviationTrack} aria-hidden="true">
-      <div className={styles.deviationCenterLine} />
-      <div className={`${styles.deviationFill} ${bandClass}`} style={fillStyle} />
-    </div>
-  );
-}
-
 function ThresholdBar({ score }: { score: number }) {
   const clamped = Math.max(0, Math.min(100, score));
   return (
@@ -312,7 +294,7 @@ function ThresholdBar({ score }: { score: number }) {
 
 const VERDICT_BAR_ROWS: Array<[string, keyof VerdictBreakdown]> = [
   ['Hit Ratio (40%)', 'hitRatio'],
-  ['Selection-% calibration (25%)', 'calibration'],
+  ['Selection Rate calibration (25%)', 'calibration'],
   ['Downstream: cleared next round (25%)', 'downstreamSurvival'],
   ['Sample size (10%)', 'sampleConfidence'],
 ];
@@ -372,7 +354,8 @@ function VerdictPopover({
     >
       <div className={styles.verdictPopoverName}>{rowLabel(row)}</div>
       <div className={styles.verdictPopoverSub}>
-        {row.skill ?? 'All skills'} &middot; {roundTakenLabel(row)} &middot; {row.interviews} interviews
+        {row.skills.length > 0 ? row.skills.join(', ') : 'All skills'} &middot; {roundTakenLabel(row)} &middot;{' '}
+        {row.interviews} interviews
       </div>
       <div className={styles.verdictPopoverScore}>
         <div className={`${styles.scoreRing} ${BAND_RING_CLASS[band]}`}>{score === null ? '—' : score}</div>
@@ -509,30 +492,20 @@ function getSortValue(
   customColumns: CustomRatioColumn[]
 ): string | number | null {
   switch (key) {
-    case 'label':
-      return rowLabel(row);
+    case 'name':
+      return row.name;
+    case 'email':
+      return row.email;
+    case 'skills':
+      return row.skills.length > 0 ? row.skills.join(', ') : null;
     case 'round':
       return roundTakenLabel(row);
     case 'interviews':
       return row.interviews;
-    case 'skill':
-      return row.skill ?? 'All skills';
-    case 'deviation':
-      return deviationFromMean(row, srMean);
-    case 'r1cleared':
-      return row.round === 'R1' ? row.passes : null;
-    case 'r2cleared':
-      return row.clearedR2;
-    case 'techedcleared':
-      return row.clearedTechEd;
     case 'hitratio':
       return row.hitRatioPct;
-    case 'passrate':
-      return row.passRatePct;
     case 'selectionrate':
       return selectionRatePct(row);
-    case 'passes':
-      return row.passes;
     case 'selected':
       return row.selectedCount;
     case 'rejected':
@@ -619,35 +592,47 @@ function ExpanderCellRenderer(props: CustomCellRendererProps<GridRow>) {
   );
 }
 
-function LabelCellRenderer(props: CustomCellRendererProps<GridRow>) {
+function PanelistNameCellRenderer(props: CustomCellRendererProps<GridRow>) {
   const row = dataRowOf(props);
   if (!row) return null;
-  return <span className={styles.panelistName}>{rowLabel(row)}</span>;
+  return <span className={styles.panelistName}>{row.name ?? '—'}</span>;
 }
 
-function DeviationCellRenderer(props: CustomCellRendererProps<GridRow>) {
+function PanelistEmailCellRenderer(props: CustomCellRendererProps<GridRow>) {
   const row = dataRowOf(props);
   if (!row) return null;
-  const deviation = deviationFromMean(row, contextOf(props).srMean);
+  return <span className={styles.mono}>{row.email ?? '—'}</span>;
+}
+
+/** Interviewer skills — a wrapped list of pills, since one row can span more than one (see AggregatedRowResponse.skills). */
+function SkillsCellRenderer(props: CustomCellRendererProps<GridRow>) {
+  const row = dataRowOf(props);
+  if (!row) return null;
+  if (row.skills.length === 0) return <span>—</span>;
   return (
-    <div className={styles.deviationCell}>
-      <span className={styles.deviationValue}>
-        {deviation !== null ? `${deviation > 0 ? '+' : ''}${deviation.toFixed(1)}pp` : '—'}
-      </span>
-      <DeviationBar deviation={deviation} />
+    <div className={gridStyles.skillsCell}>
+      {row.skills.map((skill) => (
+        <span key={skill} className={gridStyles.skillTag}>
+          {skill}
+        </span>
+      ))}
     </div>
   );
 }
 
-function HitRatioCellRenderer(props: CustomCellRendererProps<GridRow>) {
+/** Shared by Hit Ratio and Selection Rate — value + an inline 0-100% progress bar. */
+function PercentBarCellRenderer(
+  props: CustomCellRendererProps<GridRow> & { getValue: (row: AggregatedRowResponse) => number | null }
+) {
   const row = dataRowOf(props);
   if (!row) return null;
+  const value = props.getValue(row);
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-      <span style={{ fontWeight: 600 }}>{row.hitRatioPct !== null ? `${row.hitRatioPct.toFixed(1)}%` : '—'}</span>
-      {row.hitRatioPct !== null && (
+      <span style={{ fontWeight: 600 }}>{value !== null ? `${value.toFixed(1)}%` : '—'}</span>
+      {value !== null && (
         <div className={styles.progressTrack}>
-          <div className={styles.progressBar} style={{ width: `${Math.min(row.hitRatioPct, 100)}%` }} />
+          <div className={styles.progressBar} style={{ width: `${Math.min(Math.max(value, 0), 100)}%` }} />
         </div>
       )}
     </div>
@@ -685,7 +670,7 @@ function DetailFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
         <div className={styles.detailLabel}>
           <span>
             Interviews — {rowLabel(row)}
-            {row.skill ? ` · ${row.skill}` : ''}
+            {row.skills.length > 0 ? ` · ${row.skills.join(', ')}` : ''}
             {row.round ? ` · ${ROUND_LABEL[row.round] ?? row.round}` : ''}
           </span>
           {details?.status === 'success' && (
@@ -854,7 +839,13 @@ export function ResultsGrid({
       setRowDetailsCache((prev) => ({ ...prev, [rowKey]: { status: 'loading' } }));
       try {
         const { from, to } = periodToRange(period);
-        const data = await fetchRowDetails({ from, to, panelist: row.panelist, skill: row.skill, round: row.round });
+        const data = await fetchRowDetails({
+          from,
+          to,
+          panelist: row.email,
+          interviewSets: row.interviewSets,
+          round: row.round,
+        });
         setRowDetailsCache((prev) => ({ ...prev, [rowKey]: { status: 'success', data } }));
       } catch (err) {
         setRowDetailsCache((prev) => ({
@@ -948,7 +939,7 @@ export function ResultsGrid({
   const rowData = useMemo<GridRow[]>(() => {
     const out: GridRow[] = [];
     pagedRows.forEach((row, index) => {
-      const rowKey = `${rowLabel(row)}-${row.skill ?? ''}-${row.round ?? ''}-${rangeStart + index}`;
+      const rowKey = `${rowLabel(row)}-${row.interviewSets.join(',')}-${row.round ?? ''}-${rangeStart + index}`;
       out.push({ kind: 'data', rowKey, row });
       if (expandedRowKeys.has(rowKey)) {
         out.push({ kind: 'detail', rowKey, parentRow: row, details: rowDetailsCache[rowKey] });
@@ -1021,15 +1012,28 @@ export function ResultsGrid({
         cellRenderer: ExpanderCellRenderer,
       },
       {
-        colId: 'label',
-        ...sortableHeader(GROUP_LABEL[groupBy], 'label'),
-        minWidth: 180,
-        cellRenderer: LabelCellRenderer,
+        colId: 'name',
+        ...sortableHeader('Panelist', 'name'),
+        minWidth: 170,
+        cellRenderer: PanelistNameCellRenderer,
+      },
+      {
+        colId: 'email',
+        ...sortableHeader('Panelist Email', 'email'),
+        minWidth: 210,
+        cellRenderer: PanelistEmailCellRenderer,
+      },
+      {
+        colId: 'skills',
+        ...sortableHeader('Skills', 'skills'),
+        minWidth: 200,
+        cellRenderer: SkillsCellRenderer,
       },
       {
         colId: 'round',
         ...sortableHeader('Round Taken', 'round'),
-        minWidth: 140,
+        width: 160,
+        minWidth: 160,
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? roundTakenLabel(row) : '';
@@ -1037,7 +1041,8 @@ export function ResultsGrid({
       },
       {
         colId: 'interviews',
-        ...sortableHeader('Interviews Taken', 'interviews'),
+        ...sortableHeader('Interview Taken', 'interviews'),
+        width: 150,
         minWidth: 150,
         valueGetter: (p) => {
           const row = dataRowOf(p);
@@ -1045,87 +1050,20 @@ export function ResultsGrid({
         },
       },
       {
-        colId: 'skill',
-        ...sortableHeader('Skill', 'skill'),
-        minWidth: 150,
+        colId: 'pending',
+        ...sortableHeader('Pending', 'pending'),
+        width: 95,
+        minWidth: 95,
         valueGetter: (p) => {
           const row = dataRowOf(p);
-          return row ? (row.skill ?? 'All skills') : '';
-        },
-      },
-      {
-        colId: 'deviation',
-        ...sortableHeader('Deviation from SR Mean', 'deviation'),
-        minWidth: 190,
-        cellRenderer: DeviationCellRenderer,
-      },
-      {
-        colId: 'r1cleared',
-        ...sortableHeader('R1 Cleared', 'r1cleared'),
-        minWidth: 120,
-        valueGetter: (p) => {
-          const row = dataRowOf(p);
-          if (!row) return '';
-          return row.round === 'R1' ? row.passes : '—';
-        },
-      },
-      {
-        colId: 'r2cleared',
-        ...sortableHeader('R2 Cleared', 'r2cleared'),
-        minWidth: 120,
-        valueGetter: (p) => {
-          const row = dataRowOf(p);
-          return row ? (row.clearedR2 ?? '—') : '';
-        },
-      },
-      {
-        colId: 'techedcleared',
-        ...sortableHeader('TechEd Cleared', 'techedcleared'),
-        minWidth: 140,
-        valueGetter: (p) => {
-          const row = dataRowOf(p);
-          return row ? (row.clearedTechEd ?? '—') : '';
-        },
-      },
-      {
-        colId: 'hitratio',
-        ...sortableHeader('Hit Ratio', 'hitratio'),
-        minWidth: 170,
-        cellRenderer: HitRatioCellRenderer,
-      },
-      {
-        colId: 'passrate',
-        ...sortableHeader('Pass Rate', 'passrate'),
-        minWidth: 120,
-        valueGetter: (p) => {
-          const row = dataRowOf(p);
-          return row ? `${row.passRatePct.toFixed(1)}%` : '';
-        },
-      },
-      {
-        colId: 'selectionrate',
-        ...sortableHeader('Selection Rate', 'selectionrate'),
-        minWidth: 140,
-        valueGetter: (p) => {
-          const row = dataRowOf(p);
-          if (!row) return '';
-          const sr = selectionRatePct(row);
-          return sr !== null ? `${sr.toFixed(1)}%` : '—';
-        },
-      },
-      {
-        colId: 'passes',
-        ...sortableHeader('Passes', 'passes'),
-        minWidth: 100,
-        valueGetter: (p) => {
-          const row = dataRowOf(p);
-          return row ? row.passes : '';
+          return row ? row.pendingCount : '';
         },
       },
       {
         colId: 'selected',
         ...sortableHeader('Selected', 'selected'),
-        minWidth: 100,
+        width: 95,
+        minWidth: 95,
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? row.selectedCount : '';
@@ -1134,20 +1072,26 @@ export function ResultsGrid({
       {
         colId: 'rejected',
         ...sortableHeader('Rejected', 'rejected'),
-        minWidth: 100,
+        width: 95,
+        minWidth: 95,
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? row.rejectedCount : '';
         },
       },
       {
-        colId: 'pending',
-        ...sortableHeader('Pending', 'pending'),
-        minWidth: 100,
-        valueGetter: (p) => {
-          const row = dataRowOf(p);
-          return row ? row.pendingCount : '';
-        },
+        colId: 'selectionrate',
+        ...sortableHeader('Selection Rate', 'selectionrate'),
+        minWidth: 160,
+        cellRenderer: PercentBarCellRenderer,
+        cellRendererParams: { getValue: selectionRatePct },
+      },
+      {
+        colId: 'hitratio',
+        ...sortableHeader('Hit Ratio', 'hitratio'),
+        minWidth: 160,
+        cellRenderer: PercentBarCellRenderer,
+        cellRendererParams: { getValue: (row: AggregatedRowResponse) => row.hitRatioPct },
       },
     ];
 
@@ -1176,7 +1120,7 @@ export function ResultsGrid({
 
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groupBy, customColumns, sortKey, sortDir, handleSort, srMean]);
+  }, [customColumns, sortKey, sortDir, handleSort, srMean]);
 
   return (
     <section className={styles.tableContainer}>

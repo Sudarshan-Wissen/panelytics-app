@@ -6,9 +6,11 @@ import com.wissen.panelytics.domain.model.FinalOutcomeResult;
 import com.wissen.panelytics.domain.model.GroupDimension;
 import com.wissen.panelytics.domain.model.InterviewRow;
 import com.wissen.panelytics.domain.model.Round;
+import com.wissen.panelytics.domain.model.RoundBreakdown;
 import com.wissen.panelytics.domain.model.RowOutcome;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -89,7 +91,16 @@ public final class StatsAggregator {
 
             bucket.total++;
             bucket.skills.add(skill);
+            bucket.rounds.add(r.round());
             if (r.outcome() == RowOutcome.PASS) bucket.passRows.add(r.candidate());
+
+            RoundAccumulator acc = bucket.roundBreakdown.computeIfAbsent(r.round(), k -> new RoundAccumulator());
+            acc.interviews++;
+            if (r.outcome() == RowOutcome.PASS) acc.selected++;
+            else acc.rejected++;
+            if (r.resultLabel() != null) {
+                acc.statusCounts.merge(r.resultLabel(), 1, Integer::sum);
+            }
         }
 
         List<AggregatedRow> out = new ArrayList<>();
@@ -127,10 +138,13 @@ public final class StatsAggregator {
             Double hitPct = denom == 0 ? null : round1(100.0 * selected / denom);
 
             out.add(new AggregatedRow(
-                    b.panelist, b.skill, List.copyOf(b.skills), b.round, b.director,
+                    b.panelist, b.skill, List.copyOf(b.skills), b.round, List.copyOf(b.rounds), b.director,
                     b.total, passCount, clearedR2, clearedTechEd,
                     passRate, downstreamPct, hitPct,
-                    selected, rejected, pending
+                    selected, rejected, pending,
+                    toBreakdown(b.roundBreakdown.get(Round.R1)),
+                    toBreakdown(b.roundBreakdown.get(Round.R2)),
+                    toBreakdown(b.roundBreakdown.get(Round.TECHED))
             ));
         }
 
@@ -141,12 +155,19 @@ public final class StatsAggregator {
         return Math.round(n * 10) / 10.0;
     }
 
+    private static RoundBreakdown toBreakdown(RoundAccumulator acc) {
+        if (acc == null) return RoundBreakdown.EMPTY;
+        return new RoundBreakdown(acc.interviews, acc.selected, acc.rejected, Map.copyOf(acc.statusCounts));
+    }
+
     private static final class Bucket {
         final String panelist, skill, director;
         final Round round;
         int total = 0;
         final List<String> passRows = new ArrayList<>();
         final Set<String> skills = new LinkedHashSet<>();
+        final Set<Round> rounds = new LinkedHashSet<>();
+        final Map<Round, RoundAccumulator> roundBreakdown = new EnumMap<>(Round.class);
 
         Bucket(String panelist, String skill, Round round, String director) {
             this.panelist = panelist;
@@ -154,5 +175,13 @@ public final class StatsAggregator {
             this.round = round;
             this.director = director;
         }
+    }
+
+    /** Per-round tally within one bucket — see AggregatedRow's r1/r2/techEd. */
+    private static final class RoundAccumulator {
+        int interviews = 0;
+        int selected = 0;
+        int rejected = 0;
+        final Map<String, Integer> statusCounts = new LinkedHashMap<>();
     }
 }

@@ -18,6 +18,10 @@ import java.time.LocalDate;
  *                          "Unassigned TechEd panelist" bucket (no R1/R2
  *                          row's Teched column pointed to a recognizable
  *                          panelist for this candidate)
+ * @param resultLabel       the fine-grained raw status behind {@code outcome} — see
+ *                          {@link com.wissen.panelytics.domain.ResultStatusLabeler} — e.g. "HIRE"
+ *                          vs "MUST_HIRE" (both PASS), "REJECT" vs "KNOWLEDGE_GAP" (both FAIL) for
+ *                          R1/R2, or "SELECTED"/"REJECTED"/"KNOWLEDGE_GAP" for TechEd
  */
 public record InterviewRow(
         String panelist,
@@ -29,6 +33,7 @@ public record InterviewRow(
         LocalDate interviewDate,
         String rawInterviewSetName,
         String finalStatusRaw,
-        boolean techEdUnassigned
+        boolean techEdUnassigned,
+        String resultLabel
 ) {
 }

@@ -78,8 +78,8 @@ export interface RowDetailsQuery {
   from?: string; // ISO date
   to?: string; // ISO date
   /** Pass exactly the dimensions that are non-null on the row being expanded — omit any dimension not part of the current Group By. */
-  panelist?: string | null;
-  skill?: string | null;
+  panelist?: string | null; // the row's `email`, not `name` — see AggregatedRowResponse
+  interviewSets?: string[] | null; // the row's `interviewSets` (raw values) — replaces the old single `skill` filter
   round?: string | null;
 }
 
@@ -89,7 +89,9 @@ export async function fetchRowDetails(query: RowDetailsQuery): Promise<Interview
   if (query.from) params.set('from', query.from);
   if (query.to) params.set('to', query.to);
   if (query.panelist) params.set('panelist', query.panelist);
-  if (query.skill) params.set('skill', query.skill);
+  if (query.interviewSets) {
+    for (const s of query.interviewSets) params.append('interviewSet', s);
+  }
   if (query.round) params.set('round', query.round);
 
   let response: Response;

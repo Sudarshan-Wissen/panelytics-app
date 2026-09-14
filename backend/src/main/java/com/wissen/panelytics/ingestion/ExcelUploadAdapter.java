@@ -1,6 +1,7 @@
 package com.wissen.panelytics.ingestion;
 
 import com.wissen.panelytics.domain.ResultMapper;
+import com.wissen.panelytics.domain.ResultStatusLabeler;
 import com.wissen.panelytics.domain.RoundDetector;
 import com.wissen.panelytics.domain.SkillExtractor;
 import com.wissen.panelytics.domain.model.InterviewRow;
@@ -103,7 +104,7 @@ public class ExcelUploadAdapter implements DataSourceAdapter {
 
                 LocalDate date = parseDate(row, r1r2Header.get("Interview"));
                 rows.add(new InterviewRow(interviewer.trim(), candidateEmail, "", skill, round, outcome,
-                        date, rawSetName, "", false));
+                        date, rawSetName, "", false, ResultStatusLabeler.r1r2Label(rawResult)));
             }
 
             if (techEdSheetName != null && !techEdSheetName.isBlank()) {
@@ -133,7 +134,7 @@ public class ExcelUploadAdapter implements DataSourceAdapter {
 
                     rows.add(new InterviewRow(panelist, candidateEmail, candidateName == null ? "" : candidateName,
                             skill, Round.TECHED, outcome, date, "TechEd", finalStatus == null ? "" : finalStatus,
-                            unassigned));
+                            unassigned, ResultStatusLabeler.techEdLabel(rawDecision)));
                 }
             }
 

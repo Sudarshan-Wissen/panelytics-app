@@ -21,6 +21,13 @@ class PanelistIdentityResolverTest {
     }
 
     @Test
+    void stripsDigitsFromEachNamePart() {
+        var identity = PanelistIdentityResolver.resolve("abhishek.kumar3@wissen.com");
+        assertEquals("Abhishek Kumar", identity.name());
+        assertEquals("abhishek.kumar3@wissen.com", identity.email());
+    }
+
+    @Test
     void treatsANonEmailValueAsAnAlreadyPlainNameWithNoEmail() {
         var identity = PanelistIdentityResolver.resolve("Unassigned TechEd panelist");
         assertEquals("Unassigned TechEd panelist", identity.name());
