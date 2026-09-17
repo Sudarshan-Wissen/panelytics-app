@@ -443,24 +443,25 @@
 /* KPI Cards Grid */
 .kpiGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
 }
 
 .kpiCard {
   background-color: var(--card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  gap: 0.4rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .kpiCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  transform: translateY(-1px);
+  border-color: var(--muted-foreground);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
 }
 
 .kpiHeader {
@@ -470,7 +471,7 @@
 }
 
 .kpiTitle {
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--muted-foreground);
   text-transform: uppercase;
@@ -478,14 +479,15 @@
 }
 
 .kpiIconWrapper {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-md);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: var(--muted);
   color: var(--brand-navy);
+  flex-shrink: 0;
 }
 
 [data-theme='dark'] .kpiIconWrapper {
@@ -493,9 +495,9 @@
 }
 
 .kpiValue {
-  font-size: 2rem;
+  font-size: 1.6rem;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--foreground);
   line-height: 1.1;
 }
@@ -504,7 +506,7 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.8rem;
+  font-size: 0.74rem;
 }
 
 .trendPositive {
@@ -626,6 +628,86 @@
 
 [data-theme='dark'] .ratioGuideBtn:hover {
   border-color: var(--brand-orange);
+  color: var(--brand-orange-text);
+}
+
+.tableHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.searchInputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 0.6rem;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.searchInput {
+  padding: 0.5rem 1.9rem 0.5rem 2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  color: var(--foreground);
+  font-size: 0.825rem;
+  width: 210px;
+  transition: border-color 0.15s ease, width 0.15s ease;
+}
+
+.searchInput::placeholder {
+  color: var(--muted-foreground);
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--brand-navy);
+  width: 250px;
+}
+
+[data-theme='dark'] .searchInput:focus {
+  border-color: var(--brand-orange);
+}
+
+.searchClearBtn {
+  position: absolute;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+}
+
+.searchClearBtn:hover {
+  color: var(--foreground);
+  background-color: var(--muted);
+}
+
+.searchClearInline {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--brand-navy);
+  font-weight: 600;
+  font-size: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+[data-theme='dark'] .searchClearInline {
   color: var(--brand-orange-text);
 }
 
@@ -1166,18 +1248,58 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: 700;
-  color: var(--muted-foreground);
   margin-bottom: 0.6rem;
 }
 
+/* Groups the label's own pieces (kicker/name/meta) so they wrap together as a unit, separately
+   from .detailLabelMore on the far right (the interview/selected count). */
+.detailLabelParts {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+/* "Round breakdown" / "Interviews" — a section tag, so it reads as a category rather than part of
+   the sentence that follows it. */
+.detailLabelKicker {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--brand-orange-text);
+  white-space: nowrap;
+}
+
+/* The panelist's name — the one piece of this label a reader actually scans for, so it gets full
+   foreground contrast and weight instead of blending into the surrounding metadata. */
+.detailLabelName {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+/* Secondary metadata (email, skills, round) — each one bullet-prefixed instead of run together
+   with em-dashes, so multiple distinct facts don't read as one long clause. */
+.detailLabelMeta {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.detailLabelMeta::before {
+  content: '•';
+  margin-right: 0.6rem;
+  color: var(--border);
+}
+
 .detailLabelMore {
-  text-transform: none;
-  font-weight: 400;
-  letter-spacing: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
   white-space: nowrap;
 }
 

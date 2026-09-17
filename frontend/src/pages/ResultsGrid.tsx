@@ -15,7 +15,7 @@ import {
   type RowHeightParams,
 } from 'ag-grid-community';
 import { ApiError, fetchRowDetails } from '../api/client';
-import type { AggregatedRowResponse, InterviewDetailResponse, NextGateStatus } from '../api/types';
+import type { AggregatedRowResponse, InterviewDetailResponse, NextGateStatus, RoundStats } from '../api/types';
 import {
   evaluateFormula,
   formulaReferencesNullVar,
@@ -85,6 +85,11 @@ function selectionRatePct(row: AggregatedRowResponse): number | null {
   return row.interviews === 0 ? null : (100 * row.selectedCount) / row.interviews;
 }
 
+/** Same idea as selectionRatePct, but for one round's own RoundStats (r1/r2/techEd) rather than the whole row. */
+function roundSelectionRatePct(stats: RoundStats): number | null {
+  return stats.interviews === 0 ? null : (100 * stats.selectedCount) / stats.interviews;
+}
+
 /** Maps a table row (plus the current SR Mean benchmark) onto the variable names custom formulas can reference. */
 function rowToFormulaVars(row: AggregatedRowResponse, srMean: number | null): CustomRatioVars {
   return {
@@ -112,6 +117,20 @@ const ROUND_LABEL: Record<string, string> = { R1: 'R1', R2: 'R2', TECHED: 'TechE
 function roundTakenLabel(row: AggregatedRowResponse): string {
   if (row.rounds.length === 0) return '—';
   return row.rounds.map((r) => ROUND_LABEL[r] ?? r).join(', ');
+}
+
+const ROUND_ORDER = ['R1', 'R2', 'TECHED'];
+
+/** row.rounds (AggregatedRowResponse), in pipeline order — 1-3 entries, only the rounds this row actually has data for. */
+function orderedRounds(row: AggregatedRowResponse): string[] {
+  return ROUND_ORDER.filter((r) => row.rounds.includes(r));
+}
+
+/** The RoundStats object matching one of row.rounds — see AggregatedRowResponse's r1/r2/techEd. */
+function roundStatsFor(row: AggregatedRowResponse, round: string): RoundStats {
+  if (round === 'R1') return row.r1;
+  if (round === 'R2') return row.r2;
+  return row.techEd;
 }
 
 /** How far this row's Selection Rate sits from the SR Mean benchmark, in percentage points. Signed: positive = above the mean. */
@@ -494,8 +513,6 @@ function getSortValue(
   switch (key) {
     case 'name':
       return row.name;
-    case 'email':
-      return row.email;
     case 'skills':
       return row.skills.length > 0 ? row.skills.join(', ') : null;
     case 'round':
@@ -534,10 +551,14 @@ function compareSortValues(a: string | number | null, b: string | number | null,
 }
 
 // ---------------------------------------------------------------------------------------------
-// ag-Grid row shape: a flat union of "real" aggregated rows and synthetic "detail" rows spliced
-// in directly after their parent when expanded. This is the standard Community-tier workaround
-// for an expandable detail panel without Enterprise Master/Detail: ag-Grid Full Width Rows
-// (isFullWidthRow + fullWidthCellRenderer below) render the synthetic rows spanning every column.
+// ag-Grid row shape: a flat union of the "real" aggregated row and two full-width synthetic rows
+// shown once it's expanded — a small per-round breakdown table (its own header: Round/Interview
+// Taken/Selected/Rejected/Selection Rate, one line per round from r1/r2/techEd — data already on
+// the row, no fetch needed) and the full interview-list detail table (fetched once, all rounds
+// combined). This is the standard Community-tier workaround for an expandable panel without
+// Enterprise Master/Detail: ag-Grid Full Width Rows (isFullWidthRow + fullWidthCellRenderer
+// below) render both spanning every column, each with its own small internal <table>, rather
+// than trying to force round-level data into the main row's own (mostly inapplicable) columns.
 // ---------------------------------------------------------------------------------------------
 interface DataGridRow {
   kind: 'data';
@@ -545,6 +566,18 @@ interface DataGridRow {
   row: AggregatedRowResponse;
 }
 
+/** The per-round breakdown table — one row (not one per round; the whole mini-table is a single
+ *  full-width grid row) under an expanded panelist row, sourced entirely from the Group By
+ *  Panelist API response's r1/r2/techEd (AggregatedRowResponse) — no separate fetch. */
+interface RoundBreakdownGridRow {
+  kind: 'roundBreakdown';
+  rowKey: string;
+  parentRow: AggregatedRowResponse;
+}
+
+/** The full (all-rounds) interview list — fetched once, when the panelist row itself is expanded,
+ *  from the row-expansion drill-down API, and always shown alongside the round breakdown table
+ *  (not a further expansion step). */
 interface DetailGridRow {
   kind: 'detail';
   rowKey: string;
@@ -552,7 +585,7 @@ interface DetailGridRow {
   details: RowDetailsState | undefined;
 }
 
-type GridRow = DataGridRow | DetailGridRow;
+type GridRow = DataGridRow | RoundBreakdownGridRow | DetailGridRow;
 
 function dataRowOf(params: { data?: GridRow }): AggregatedRowResponse | null {
   return params.data && params.data.kind === 'data' ? params.data.row : null;
@@ -568,7 +601,9 @@ function contextOf(params: { context?: unknown }): GridContext {
   return params.context as GridContext;
 }
 
-/** Narrow expander-arrow column — purely decorative, the whole row (see onRowClicked) toggles expansion. */
+/** Narrow expander-arrow column — purely decorative, the whole row (see onRowClicked) toggles expansion.
+ *  Only the main panelist ('data') row is expandable, so this renders nothing for any other row kind —
+ *  that's what makes the round summary sub-rows read as non-expandable. */
 function ExpanderCellRenderer(props: CustomCellRendererProps<GridRow>) {
   if (!props.data || props.data.kind !== 'data') return null;
   const isExpanded = contextOf(props).expandedRowKeys.has(props.data.rowKey);
@@ -598,12 +633,6 @@ function PanelistNameCellRenderer(props: CustomCellRendererProps<GridRow>) {
   return <span className={styles.panelistName}>{row.name ?? '—'}</span>;
 }
 
-function PanelistEmailCellRenderer(props: CustomCellRendererProps<GridRow>) {
-  const row = dataRowOf(props);
-  if (!row) return null;
-  return <span className={styles.mono}>{row.email ?? '—'}</span>;
-}
-
 /** Interviewer skills — a wrapped list of pills, since one row can span more than one (see AggregatedRowResponse.skills). */
 function SkillsCellRenderer(props: CustomCellRendererProps<GridRow>) {
   const row = dataRowOf(props);
@@ -616,25 +645,6 @@ function SkillsCellRenderer(props: CustomCellRendererProps<GridRow>) {
           {skill}
         </span>
       ))}
-    </div>
-  );
-}
-
-/** Shared by Hit Ratio and Selection Rate — value + an inline 0-100% progress bar. */
-function PercentBarCellRenderer(
-  props: CustomCellRendererProps<GridRow> & { getValue: (row: AggregatedRowResponse) => number | null }
-) {
-  const row = dataRowOf(props);
-  if (!row) return null;
-  const value = props.getValue(row);
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-      <span style={{ fontWeight: 600 }}>{value !== null ? `${value.toFixed(1)}%` : '—'}</span>
-      {value !== null && (
-        <div className={styles.progressTrack}>
-          <div className={styles.progressBar} style={{ width: `${Math.min(Math.max(value, 0), 100)}%` }} />
-        </div>
-      )}
     </div>
   );
 }
@@ -660,7 +670,66 @@ function VerdictCellRenderer(props: CustomCellRendererProps<GridRow>) {
   );
 }
 
-/** Full-width detail row — the row-expansion's nested interview list (VERDICT_TABLE_SPEC.md §2). */
+/** Full-width round breakdown table — its own small header (Round / Interviews / Selected /
+ *  Rejected / Selection Rate) with one line per round the panelist has data for, straight off
+ *  AggregatedRowResponse's r1/r2/techEd (the Group By Panelist API response — no extra fetch).
+ *  Deliberately a separate mini-table rather than reusing the main columns, since most of those
+ *  (Panelist Email, Skills, Pending, Hit Ratio, Verdict) don't apply at a single-round level. */
+function RoundBreakdownFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
+  if (!props.data || props.data.kind !== 'roundBreakdown') return null;
+  const { parentRow: row } = props.data;
+  const rounds = orderedRounds(row);
+  return (
+    <div className={gridStyles.detailFullWidth}>
+      <div className={styles.detailInner}>
+        <div className={styles.detailLabel}>
+          <span className={styles.detailLabelParts}>
+            <span className={styles.detailLabelKicker}>Round breakdown</span>
+            <span className={styles.detailLabelName}>{rowLabel(row)}</span>
+            {row.name && row.email && <span className={styles.detailLabelMeta}>{row.email}</span>}
+          </span>
+        </div>
+        {rounds.length === 0 ? (
+          <p className={styles.detailEmpty}>No round data for this row in the selected period.</p>
+        ) : (
+          <div className={gridStyles.roundBreakdownCard}>
+            <table className={styles.detailTable}>
+              <thead>
+                <tr>
+                  <th>Round</th>
+                  <th>Interviews</th>
+                  <th>Selected</th>
+                  <th>Rejected</th>
+                  <th>Selection Rate</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rounds.map((round) => {
+                  const stats = roundStatsFor(row, round);
+                  const rate = roundSelectionRatePct(stats);
+                  return (
+                    <tr key={round}>
+                      <td>
+                      <span className={gridStyles.roundBreakdownRoundCell}>{ROUND_LABEL[round] ?? round}</span>
+                    </td>
+                      <td className={styles.mono}>{stats.interviews}</td>
+                      <td className={styles.mono}>{stats.selectedCount}</td>
+                      <td className={styles.mono}>{stats.rejectedCount}</td>
+                      <td className={styles.mono}>{rate !== null ? `${rate.toFixed(1)}%` : '—'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Full-width detail row — the always-visible (once the panelist row is expanded) full interview
+ *  list across every round, fetched once per panelist (VERDICT_TABLE_SPEC.md §2). */
 function DetailFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
   if (!props.data || props.data.kind !== 'detail') return null;
   const { parentRow: row, details } = props.data;
@@ -668,10 +737,11 @@ function DetailFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
     <div className={gridStyles.detailFullWidth}>
       <div className={styles.detailInner}>
         <div className={styles.detailLabel}>
-          <span>
-            Interviews — {rowLabel(row)}
-            {row.skills.length > 0 ? ` · ${row.skills.join(', ')}` : ''}
-            {row.round ? ` · ${ROUND_LABEL[row.round] ?? row.round}` : ''}
+          <span className={styles.detailLabelParts}>
+            <span className={styles.detailLabelKicker}>Interviews</span>
+            <span className={styles.detailLabelName}>{rowLabel(row)}</span>
+            {row.skills.length > 0 && <span className={styles.detailLabelMeta}>{row.skills.join(', ')}</span>}
+            <span className={styles.detailLabelMeta}>{roundTakenLabel(row)}</span>
           </span>
           {details?.status === 'success' && (
             <span className={styles.detailLabelMore}>
@@ -725,6 +795,14 @@ function DetailFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
   );
 }
 
+/** Dispatches ag-Grid's single fullWidthCellRenderer prop to the right renderer per synthetic row kind. */
+function FullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
+  if (!props.data) return null;
+  if (props.data.kind === 'roundBreakdown') return <RoundBreakdownFullWidthRenderer {...props} />;
+  if (props.data.kind === 'detail') return <DetailFullWidthRenderer {...props} />;
+  return null;
+}
+
 /**
  * ag-Grid Community has no per-row content-measured auto-height for full-width rows (that's an
  * Enterprise/`domLayout='autoHeight'`-per-cell feature), so the detail row's height is estimated
@@ -744,11 +822,26 @@ function estimateDetailRowHeight(details: RowDetailsState | undefined): number {
   return CHROME + Math.min(220, TABLE_HEADER + count * ROW_H) + 2;
 }
 
+/** Same idea as estimateDetailRowHeight, but for the round breakdown table — always 1-3 rows, no
+ *  scrolling, so this is exact rather than an approximation. */
+function estimateRoundBreakdownHeight(row: AggregatedRowResponse): number {
+  const CHROME = 64;
+  const roundCount = orderedRounds(row).length;
+  if (roundCount === 0) return CHROME + 22;
+  const TABLE_HEADER = 30;
+  const ROW_H = 33;
+  return CHROME + TABLE_HEADER + roundCount * ROW_H + 2;
+}
+
 interface SortableHeaderExtraParams {
   sortKeyName: string;
   activeSortKey: string | null;
   sortDir: SortDirection;
   onSort: (key: string) => void;
+  /** Interview Taken/Pending/Selected/Rejected are plain counts — centering both the header and
+   *  its data cell (see the `numericCell` cellClass below) reads as one aligned column of numbers
+   *  instead of the ragged left edge a mix of text/number columns otherwise produces. */
+  align?: 'left' | 'center';
 }
 
 /** Custom header cell — reuses `.sortableHeader`/`.sortHeaderInner`/`.sortArrow`/`.sortArrowActive`
@@ -756,12 +849,18 @@ interface SortableHeaderExtraParams {
  *  single-column sort state instead of ag-Grid's native column sorting (see ResultsGrid's
  *  `handleSort` for why: it's the same toggle logic the table already had, just relocated). */
 function SortableHeaderRenderer(props: CustomHeaderProps<GridRow> & SortableHeaderExtraParams) {
-  const { displayName, sortKeyName, activeSortKey, sortDir, onSort } = props;
+  const { displayName, sortKeyName, activeSortKey, sortDir, onSort, align = 'left' } = props;
   const isActive = activeSortKey === sortKeyName;
   return (
     <div
       className={styles.sortableHeader}
-      style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: align === 'center' ? 'center' : 'flex-start',
+      }}
       onClick={() => onSort(sortKeyName)}
       role="button"
       aria-sort={isActive ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}
@@ -802,14 +901,17 @@ export function ResultsGrid({
   customColumns,
   onOpenRatioGuide,
 }: ResultsGridProps) {
-  // Row-expansion (VERDICT_TABLE_SPEC.md §2): which rows are open, and the fetched interview
-  // list per row, keyed the same way as the row's own key so it survives re-sorts within a page.
+  // Row-expansion (VERDICT_TABLE_SPEC.md §2): only the panelist row itself is expandable.
+  // Expanding it reveals the round breakdown table (R1/R2/TechEd, straight off this row's own
+  // r1/r2/techEd — no fetch) plus the full (all-rounds) interview list, fetched once from the
+  // row-expansion drill-down API and cached by the panelist row's own key.
   const [expandedRowKeys, setExpandedRowKeys] = useState<Set<string>>(new Set());
   const [rowDetailsCache, setRowDetailsCache] = useState<Record<string, RowDetailsState>>({});
   const [verdictPopover, setVerdictPopover] = useState<VerdictPopoverState | null>(null);
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<SortDirection>('asc');
   const [page, setPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const gridApiRef = useRef<GridApi<GridRow> | null>(null);
 
@@ -833,6 +935,14 @@ export function ResultsGrid({
     setRowDetailsCache({});
     setVerdictPopover(null);
   }, [statsRows]);
+
+  // Search narrows which rows are visible without touching statsRows/srMean itself (the benchmark
+  // stays computed against the whole current view, not just the search results — see srMean
+  // below) — deliberately kept separate from the reset above so the query survives a Group By
+  // switch; only paging needs to snap back to page 1 when the result set changes size.
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery]);
 
   const loadRowDetails = useCallback(
     async (rowKey: string, row: AggregatedRowResponse) => {
@@ -913,14 +1023,30 @@ export function ResultsGrid({
   // (VERDICT_TABLE_SPEC.md §4) — named accordingly.
   const srMean = statsRows ? weightedAverage(statsRows, selectionRatePct) : null;
 
-  const sortedRows = useMemo(() => {
+  // Matches against every field a row could plausibly be searched by, regardless of which
+  // dimension is currently grouped (name/email are null outside Group By Panelist, director null
+  // outside Group By Director, etc.) — so the same search box works across all four Group By modes.
+  const filteredRows = useMemo(() => {
     if (!statsRows) return null;
-    if (!sortKey) return statsRows;
-    return [...statsRows].sort((a, b) =>
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return statsRows;
+    return statsRows.filter((row) => {
+      const haystack = [row.name, row.email, row.director, roundTakenLabel(row), ...row.skills]
+        .filter((v): v is string => Boolean(v))
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(query);
+    });
+  }, [statsRows, searchQuery]);
+
+  const sortedRows = useMemo(() => {
+    if (!filteredRows) return null;
+    if (!sortKey) return filteredRows;
+    return [...filteredRows].sort((a, b) =>
       compareSortValues(getSortValue(a, sortKey, srMean, customColumns), getSortValue(b, sortKey, srMean, customColumns), sortDir)
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statsRows, sortKey, sortDir, srMean, customColumns]);
+  }, [filteredRows, sortKey, sortDir, srMean, customColumns]);
 
   const totalPages = sortedRows ? Math.max(1, Math.ceil(sortedRows.length / PAGE_SIZE)) : 1;
   const rangeStart = sortedRows && sortedRows.length > 0 ? (page - 1) * PAGE_SIZE + 1 : 0;
@@ -933,8 +1059,8 @@ export function ResultsGrid({
   // Only the current page's rows (plus any of *those* that are expanded) ever reach the grid's
   // rowData — pagination stays entirely our own client-side slicing rather than ag-Grid's built-in
   // pagination feature. That's a deliberate choice: ag-Grid's pagination counts every row in
-  // rowData, including the synthetic full-width detail rows spliced in below, which would either
-  // throw off the "Showing X–Y of N" count or (worse) split a detail row from its parent onto a
+  // rowData, including the synthetic round-breakdown/detail rows spliced in below, which would
+  // either throw off the "Showing X–Y of N" count or (worse) split a panelist's sub-rows onto a
   // different grid page if the parent landed on a page boundary. Pre-slicing avoids both.
   const rowData = useMemo<GridRow[]>(() => {
     const out: GridRow[] = [];
@@ -942,7 +1068,8 @@ export function ResultsGrid({
       const rowKey = `${rowLabel(row)}-${row.interviewSets.join(',')}-${row.round ?? ''}-${rangeStart + index}`;
       out.push({ kind: 'data', rowKey, row });
       if (expandedRowKeys.has(rowKey)) {
-        out.push({ kind: 'detail', rowKey, parentRow: row, details: rowDetailsCache[rowKey] });
+        out.push({ kind: 'roundBreakdown', rowKey: `${rowKey}::roundBreakdown`, parentRow: row });
+        out.push({ kind: 'detail', rowKey: `${rowKey}::detail`, parentRow: row, details: rowDetailsCache[rowKey] });
       }
     });
     return out;
@@ -952,22 +1079,27 @@ export function ResultsGrid({
     gridApiRef.current?.resetRowHeights();
   }, [rowData]);
 
-  const getRowId = useCallback(
-    (params: GetRowIdParams<GridRow>) => (params.data.kind === 'detail' ? `detail:${params.data.rowKey}` : `data:${params.data.rowKey}`),
-    []
-  );
+  const getRowId = useCallback((params: GetRowIdParams<GridRow>) => {
+    const d = params.data;
+    if (d.kind === 'roundBreakdown' || d.kind === 'detail') return d.rowKey;
+    return `data:${d.rowKey}`;
+  }, []);
 
-  const isFullWidthRow = useCallback(
-    (params: IsFullWidthRowParams<GridRow>) => params.rowNode.data?.kind === 'detail',
-    []
-  );
+  const isFullWidthRow = useCallback((params: IsFullWidthRowParams<GridRow>) => {
+    const kind = params.rowNode.data?.kind;
+    return kind === 'roundBreakdown' || kind === 'detail';
+  }, []);
 
   const getRowHeight = useCallback((params: RowHeightParams<GridRow>) => {
     const data = params.data;
-    if (!data || data.kind !== 'detail') return undefined;
-    return estimateDetailRowHeight(data.details);
+    if (!data) return undefined;
+    if (data.kind === 'roundBreakdown') return estimateRoundBreakdownHeight(data.parentRow);
+    if (data.kind === 'detail') return estimateDetailRowHeight(data.details);
+    return undefined;
   }, []);
 
+  // Only the main panelist ('data') row responds to a click — the round breakdown and detail
+  // rows are full-width blocks with no row-level click behavior of their own.
   const onRowClicked = (event: RowClickedEvent<GridRow>) => {
     const data = event.data;
     if (!data || data.kind !== 'data') return;
@@ -984,7 +1116,11 @@ export function ResultsGrid({
   );
 
   const columnDefs = useMemo<ColDef<GridRow>[]>(() => {
-    const sortableHeader = (label: string, sortKeyName: string): Partial<ColDef<GridRow>> => ({
+    const sortableHeader = (
+      label: string,
+      sortKeyName: string,
+      align: 'left' | 'center' = 'left'
+    ): Partial<ColDef<GridRow>> => ({
       headerName: label,
       headerComponent: SortableHeaderRenderer,
       headerComponentParams: {
@@ -992,7 +1128,9 @@ export function ResultsGrid({
         activeSortKey: sortKey,
         sortDir,
         onSort: handleSort,
+        align,
       } satisfies SortableHeaderExtraParams,
+      ...(align === 'center' ? { cellClass: gridStyles.numericCell } : {}),
     });
 
     const cols: ColDef<GridRow>[] = [
@@ -1018,12 +1156,6 @@ export function ResultsGrid({
         cellRenderer: PanelistNameCellRenderer,
       },
       {
-        colId: 'email',
-        ...sortableHeader('Panelist Email', 'email'),
-        minWidth: 210,
-        cellRenderer: PanelistEmailCellRenderer,
-      },
-      {
         colId: 'skills',
         ...sortableHeader('Skills', 'skills'),
         minWidth: 200,
@@ -1031,9 +1163,9 @@ export function ResultsGrid({
       },
       {
         colId: 'round',
-        ...sortableHeader('Round Taken', 'round'),
-        width: 160,
-        minWidth: 160,
+        ...sortableHeader('Rounds', 'round', 'center'),
+        width: 120,
+        minWidth: 120,
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? roundTakenLabel(row) : '';
@@ -1041,9 +1173,9 @@ export function ResultsGrid({
       },
       {
         colId: 'interviews',
-        ...sortableHeader('Interview Taken', 'interviews'),
-        width: 150,
-        minWidth: 150,
+        ...sortableHeader('Interviews', 'interviews', 'center'),
+        width: 120,
+        minWidth: 120,
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? row.interviews : '';
@@ -1051,9 +1183,9 @@ export function ResultsGrid({
       },
       {
         colId: 'pending',
-        ...sortableHeader('Pending', 'pending'),
-        width: 95,
-        minWidth: 95,
+        ...sortableHeader('Pending', 'pending', 'center'),
+        width: 120,
+        minWidth: 120,
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? row.pendingCount : '';
@@ -1061,9 +1193,9 @@ export function ResultsGrid({
       },
       {
         colId: 'selected',
-        ...sortableHeader('Selected', 'selected'),
-        width: 95,
-        minWidth: 95,
+        ...sortableHeader('Selected', 'selected', 'center'),
+        width: 120,
+        minWidth: 120,
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? row.selectedCount : '';
@@ -1071,9 +1203,9 @@ export function ResultsGrid({
       },
       {
         colId: 'rejected',
-        ...sortableHeader('Rejected', 'rejected'),
-        width: 95,
-        minWidth: 95,
+        ...sortableHeader('Rejected', 'rejected', 'center'),
+        width: 120,
+        minWidth: 120,
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? row.rejectedCount : '';
@@ -1081,17 +1213,26 @@ export function ResultsGrid({
       },
       {
         colId: 'selectionrate',
-        ...sortableHeader('Selection Rate', 'selectionrate'),
-        minWidth: 160,
-        cellRenderer: PercentBarCellRenderer,
-        cellRendererParams: { getValue: selectionRatePct },
+        ...sortableHeader('Selection Rate', 'selectionrate', 'center'),
+        width: 140,
+        minWidth: 140,
+        valueGetter: (p) => {
+          const row = dataRowOf(p);
+          if (!row) return '';
+          const rate = selectionRatePct(row);
+          return rate !== null ? `${rate.toFixed(1)}%` : '—';
+        },
       },
       {
         colId: 'hitratio',
-        ...sortableHeader('Hit Ratio', 'hitratio'),
-        minWidth: 160,
-        cellRenderer: PercentBarCellRenderer,
-        cellRendererParams: { getValue: (row: AggregatedRowResponse) => row.hitRatioPct },
+        ...sortableHeader('Hit Ratio', 'hitratio', 'center'),
+        width: 140,
+        minWidth: 140,
+        valueGetter: (p) => {
+          const row = dataRowOf(p);
+          if (!row) return '';
+          return row.hitRatioPct !== null ? `${row.hitRatioPct.toFixed(1)}%` : '—';
+        },
       },
     ];
 
@@ -1129,17 +1270,60 @@ export function ResultsGrid({
           <h2 className={styles.tableTitle}>Interviewer Hit Ratio & Calibration</h2>
           <p className={styles.tableSubtitle}>
             {statsRows
-              ? `Showing ${statsRows.length} ${GROUP_LABEL[groupBy].toLowerCase()}${statsRows.length === 1 ? '' : 's'}, grouped by ${GROUP_LABEL[groupBy].toLowerCase()}, ${PERIOD_LABEL[period].toLowerCase()}.`
+              ? searchQuery.trim()
+                ? `Showing ${filteredRows?.length ?? 0} of ${statsRows.length} ${GROUP_LABEL[groupBy].toLowerCase()}${statsRows.length === 1 ? '' : 's'} matching "${searchQuery.trim()}".`
+                : `Showing ${statsRows.length} ${GROUP_LABEL[groupBy].toLowerCase()}${statsRows.length === 1 ? '' : 's'}, grouped by ${GROUP_LABEL[groupBy].toLowerCase()}, ${PERIOD_LABEL[period].toLowerCase()}.`
               : 'Upload an Excel workbook above and ingest it to see real analytics here.'}
           </p>
         </div>
-        <button className={styles.ratioGuideBtn} onClick={onOpenRatioGuide}>
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="9" />
-            <path d="M12 11v5M12 8v.01" />
-          </svg>
-          Ratio Guide
-        </button>
+        <div className={styles.tableHeaderActions}>
+          {statsRows && statsRows.length > 0 && (
+            <div className={styles.searchInputWrapper}>
+              <svg
+                className={styles.searchIcon}
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="text"
+                className={styles.searchInput}
+                placeholder="Search panelist, skill, director…"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search results table"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className={styles.searchClearBtn}
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          )}
+          <button className={styles.ratioGuideBtn} onClick={onOpenRatioGuide}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5M12 8v.01" />
+            </svg>
+            Ratio Guide
+          </button>
+        </div>
       </div>
 
       <div className={styles.tableWrapper}>
@@ -1155,7 +1339,15 @@ export function ResultsGrid({
         {!statsLoading && !statsError && statsRows && statsRows.length === 0 && (
           <p className={styles.tableEmptyState}>No rows match the selected group-by and time period.</p>
         )}
-        {!statsLoading && !statsError && statsRows && statsRows.length > 0 && (
+        {!statsLoading && !statsError && statsRows && statsRows.length > 0 && filteredRows && filteredRows.length === 0 && (
+          <p className={styles.tableEmptyState}>
+            No rows match "{searchQuery.trim()}".{' '}
+            <button type="button" className={styles.searchClearInline} onClick={() => setSearchQuery('')}>
+              Clear search
+            </button>
+          </p>
+        )}
+        {!statsLoading && !statsError && filteredRows && filteredRows.length > 0 && (
           <div className={gridStyles.gridShell}>
             <AgGridReact<GridRow>
               theme={gridTheme}
@@ -1164,7 +1356,7 @@ export function ResultsGrid({
               rowData={rowData}
               getRowId={getRowId}
               isFullWidthRow={isFullWidthRow}
-              fullWidthCellRenderer={DetailFullWidthRenderer}
+              fullWidthCellRenderer={FullWidthRenderer}
               getRowHeight={getRowHeight}
               domLayout="autoHeight"
               suppressCellFocus
@@ -1178,10 +1370,10 @@ export function ResultsGrid({
         )}
       </div>
 
-      {statsRows && statsRows.length > PAGE_SIZE && (
+      {filteredRows && filteredRows.length > PAGE_SIZE && (
         <div className={styles.paginationBar}>
           <span className={styles.paginationSummary}>
-            Showing {rangeStart}–{rangeEnd} of {statsRows.length}
+            Showing {rangeStart}–{rangeEnd} of {filteredRows.length}
           </span>
           <div className={styles.paginationControls}>
             <button

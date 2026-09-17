@@ -18,9 +18,45 @@
   white-space: nowrap;
 }
 
+/* Recessed relative to both the grid's row background (--card) and its header (--muted), so the
+   expanded area reads as a drawer pulled out from underneath the panelist row rather than a flat
+   continuation of it — the round-breakdown/interview tables inside then sit on top of this as
+   their own --card-colored insets (see .roundBreakdownCard / DashboardPage.module.css's
+   .detailScroll), giving the whole expansion a clear background/card/table-header depth order. */
 .detailFullWidth {
   width: 100%;
-  background-color: var(--muted);
+  background-color: var(--background);
+  border-top: 1px solid var(--border);
+}
+
+.roundBreakdownCard {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+/* The Round cell (R1/R2/TechEd) in the round breakdown mini-table — a small accent pill (same
+   language as .skillTag/.skillMini) rather than plain bold text, so the round is easy to pick out
+   at a glance instead of blending into the surrounding .mono numeric cells. */
+.roundBreakdownRoundCell {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--accent-soft);
+  color: var(--accent-foreground);
+  border-radius: var(--radius-sm);
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Interview Taken/Pending/Selected/Rejected — plain counts read better centered under their
+   header than left-aligned, especially next to text columns (Panelist/Skills) and bar-chart
+   columns (Selection Rate/Hit Ratio) of very different widths; left alignment made the whole
+   row of numbers look ragged. Applied to the ag-Grid cell itself via colDef.cellClass. */
+.numericCell {
+  display: flex;
+  justify-content: center;
 }
 
 /* Panelist Skills cell — a wrapped list of .skillTag pills, since one row can span more than one
