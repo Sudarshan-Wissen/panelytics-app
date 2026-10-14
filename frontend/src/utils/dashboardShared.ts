@@ -5,7 +5,6 @@ import type { AggregatedRowResponse, GroupDimension } from '../api/types';
  * table) so neither has to re-derive the other's Group By / Time Period vocabulary.
  */
 export type GroupByOption = 'panelist' | 'skill' | 'round' | 'director';
-export type PeriodOption = '30d' | '90d' | 'all';
 
 export const GROUP_DIMENSION: Record<GroupByOption, GroupDimension> = {
   panelist: 'PANELIST',
@@ -21,18 +20,106 @@ export const GROUP_LABEL: Record<GroupByOption, string> = {
   director: 'Director',
 };
 
-export const PERIOD_LABEL: Record<PeriodOption, string> = {
+/**
+ * Time Period options from docs/FUNCTIONAL_SPEC.md (Dashboard behaviour → Controls): Last 30 Days
+ * (default), a calendar Month, a calendar Quarter (Q1 = Jan–Mar), or a Custom from/to range.
+ */
+export type PeriodKind = '30d' | 'month' | 'quarter' | 'custom';
+
+export const PERIOD_KIND_LABEL: Record<PeriodKind, string> = {
   '30d': 'Last 30 Days',
-  '90d': 'Last Quarter',
-  all: 'All Time',
+  month: 'Month',
+  quarter: 'Quarter',
+  custom: 'Custom',
 };
 
-export function periodToRange(period: PeriodOption): { from?: string; to?: string } {
-  if (period === 'all') return {};
-  const to = new Date();
-  const from = new Date();
-  from.setDate(from.getDate() - (period === '30d' ? 30 : 90));
-  return { from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10) };
+export interface PeriodSelection {
+  kind: PeriodKind;
+  /** 'YYYY-MM' — used when kind is 'month'. */
+  month: string;
+  /** 'YYYY-Qn' — used when kind is 'quarter'. */
+  quarter: string;
+  /** 'YYYY-MM-DD' — used when kind is 'custom'. */
+  from: string;
+  to: string;
+}
+
+/** Local calendar date as 'YYYY-MM-DD' — not toISOString(), which shifts to UTC and can land on the wrong day. */
+export function isoDate(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export function defaultPeriod(today: Date = new Date()): PeriodSelection {
+  const from = new Date(today);
+  from.setDate(from.getDate() - 30);
+  return {
+    kind: '30d',
+    month: isoDate(today).slice(0, 7),
+    quarter: `${today.getFullYear()}-Q${Math.floor(today.getMonth() / 3) + 1}`,
+    from: isoDate(from),
+    to: isoDate(today),
+  };
+}
+
+export function periodToRange(period: PeriodSelection, today: Date = new Date()): { from?: string; to?: string } {
+  switch (period.kind) {
+    case '30d': {
+      const from = new Date(today);
+      from.setDate(from.getDate() - 30);
+      return { from: isoDate(from), to: isoDate(today) };
+    }
+    case 'month': {
+      const [y, m] = period.month.split('-').map(Number);
+      return { from: isoDate(new Date(y, m - 1, 1)), to: isoDate(new Date(y, m, 0)) };
+    }
+    case 'quarter': {
+      const [y, q] = period.quarter.split('-Q').map(Number);
+      return { from: isoDate(new Date(y, (q - 1) * 3, 1)), to: isoDate(new Date(y, q * 3, 0)) };
+    }
+    case 'custom':
+      return { from: period.from || undefined, to: period.to || undefined };
+  }
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Human label for the selected period, e.g. "Last 30 Days", "Sep 2026", "Q3 2026", "1 Jan 2026 – 30 Jun 2026". */
+export function periodLabel(period: PeriodSelection): string {
+  const day = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return `${d} ${MONTHS[m - 1]} ${y}`;
+  };
+  switch (period.kind) {
+    case '30d':
+      return 'Last 30 Days';
+    case 'month': {
+      const [y, m] = period.month.split('-').map(Number);
+      return `${MONTHS[m - 1]} ${y}`;
+    }
+    case 'quarter': {
+      const [y, q] = period.quarter.split('-Q');
+      return `Q${q} ${y}`;
+    }
+    case 'custom':
+      return period.from && period.to ? `${day(period.from)} – ${day(period.to)}` : 'Custom range';
+  }
+}
+
+/** The last `count` calendar quarters, newest first, as 'YYYY-Qn'. */
+export function recentQuarters(count: number, today: Date = new Date()): string[] {
+  const out: string[] = [];
+  let y = today.getFullYear();
+  let q = Math.floor(today.getMonth() / 3) + 1;
+  for (let i = 0; i < count; i++) {
+    out.push(`${y}-Q${q}`);
+    q -= 1;
+    if (q === 0) {
+      q = 4;
+      y -= 1;
+    }
+  }
+  return out;
 }
 
 /** Interview-weighted average of `pick(row)` across `rows`, ignoring rows with no interviews or a null value. */

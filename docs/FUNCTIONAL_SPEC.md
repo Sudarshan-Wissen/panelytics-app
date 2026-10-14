@@ -1,0 +1,463 @@
+# Panelytics — Functional Specification
+
+Oct 7, 2026 · Sudarshan Garg
+
+Live version: [Panelytics — Functional Specification](https://claude.ai/code/artifact/6bbec02d-d732-4bfd-9448-995c6f444b8a). This file is a copy of it; if the two differ, the live version wins.
+
+## Purpose and audience
+
+Panelytics shows senior management which interview panels and skills need attention. It does this by turning raw R1, R2 and TechEd interview records into pass rates, hit ratios, funnel counts and a per-row verdict.
+
+It is an internal Wissen tool. Its readers are delivery and talent leaders, panel coordinators and directors who look after a group of panelists.
+
+It supports three decisions:
+
+- **Calibration.** Is a panelist passing candidates that later fail downstream, or rejecting far more than their peers?
+- **Capacity.** Which skills and rounds lose the most candidates, and where should panel time go?
+- **Rollup.** How does each director's bench of panelists perform as a group?
+
+This document describes the **target behaviour** of Panelytics. Where it differs from the current build, the change is listed under Known gaps and open product decisions.
+
+## Data sources and ingestion
+
+Panelytics has two ways to bring data in: **Excel Upload**, which works today, and **API mode**, which is planned. Both feed the same rules and the same dashboard.
+
+| Mode | Status | What it does |
+| --- | --- | --- |
+| Excel Upload | Working, no change planned | The user drops a .xlsx file and names its two sheets (defaults `R1_R2` and `TechEd`). The backend parses it and holds the rows in memory. Nothing is written to the database. A new upload replaces the previous one. |
+| API mode | To build | Data arrives on its own from the sources below and is stored, so history builds up over time. |
+
+### API mode sources
+
+| Data | Source | How it arrives |
+| --- | --- | --- |
+| R1 and R2 interviews | Interview Ninja weekly report | Interview Ninja emails a weekly Excel report to a distribution list, and a dedicated Panelytics mailbox is on that list. Panelytics picks up each new email, takes the attached Excel file and ingests it using the same R1/R2 column rules as Excel Upload. |
+| TechEd decisions | Zoho | Pulled through the Zoho API (Phase 4) |
+| Panelist-to-director mapping | Director API | Gives each panelist's current director. Details of this API have not been received yet. |
+
+### Weekly report handling
+
+- Each report contains only that week's interviews, so Panelytics **adds** its rows to the stored history.
+- A row already stored (same candidate, interviewer, round and interview date) is skipped. Receiving the same report twice therefore changes nothing.
+- The ingestion log records each report's email date, file name, rows added and rows skipped.
+- R1 and R2 figures can be up to a week old. A missed or late report leaves a gap until it arrives; see Open decisions.
+
+How Panelytics will connect to the mailbox has not been decided yet; see Open decisions.
+
+### Expected workbook columns
+
+Columns are matched by header text, so their order does not matter.
+
+| Sheet | Column | Used for |
+| --- | --- | --- |
+| R1/R2 | Interviewer | Panelist (an email; the display name is derived from it) |
+| R1/R2 | Candidate | Candidate email, the key that joins rounds together |
+| R1/R2 | Interview Set Name | Round and skill, e.g. "R1 Java Revamped" |
+| R1/R2 | Result | Pass or fail outcome |
+| R1/R2 | Teched | The panelist who ran this candidate's TechEd round |
+| R1/R2 | Interview | Interview date |
+| TechEd | CandidateEmail | Join key back to R1/R2 |
+| TechEd | TechED Decision | Pass or fail outcome |
+| TechEd | Candidate Name | Display name |
+| TechEd | Final Status | "Joined" marks a final select |
+| TechEd | Profile Shared Date | Date used for TechEd rows |
+
+### Rows that are skipped
+
+- R1/R2 rows with no candidate or no interviewer.
+- R1/R2 rows whose set name has no recognisable round marker.
+- Results of NA or any value not listed under Core domain rules, and TechEd decisions such as "Scheduled". These are treated as if the interview never happened.
+- When a time period is selected, rows with no interview date.
+
+TechEd rows have no interviewer column of their own. They take the panelist from the R1/R2 sheet's `Teched` column and the skill from the candidate's R1/R2 rows. If no panelist is found, the row is credited to "Unassigned TechEd panelist" and flagged.
+
+## Core domain rules
+
+Every metric is built from three facts per interview: its round, its pass or fail, and the candidate's final outcome. These rules live in the backend `domain/` package and have no framework dependencies.
+
+### Round detection
+
+The round comes from the Interview Set Name and is case-insensitive. TechEd is checked first, then R2, then R1, so a TechEd set that also mentions "R2" is never read as R2.
+
+| Round | Matches |
+| --- | --- |
+| TechEd | "teched" anywhere |
+| R2 | R2, R-2, Round 2, 2nd Round, Second Round |
+| R1 | R1, R-1, Round 1, 1st Round, First Round |
+
+The skill is the set name with the round marker removed from either end. For example, "R1 Java Revamped" becomes "Java Revamped". A blank skill is shown as "Unspecified".
+
+### Pass and fail mapping
+
+| Source | Pass | Fail | Excluded |
+| --- | --- | --- | --- |
+| R1/R2 Result (exact match) | HIRE, MUST\_HIRE | REJECT, KNOWLEDGE\_GAP | NA, blank, anything else |
+| TechEd Decision (contains) | contains SELECT | contains REJECT, KG or KNOWLEDGE | Scheduled, blank, anything else |
+
+The finer label (for example MUST\_HIRE as opposed to HIRE) is kept for the per-round breakdown in the grid. The ratios only use pass or fail.
+
+### Candidate profile
+
+All rows for one candidate email are folded into one outcome per round. If any row for a round is a fail, the candidate failed that round, even when another row says pass. Two different TechEd decisions for one candidate are flagged as a conflict.
+
+### Final outcome
+
+Each candidate resolves to Selected, Rejected or Pending. The first rule that applies wins:
+
+1. Final Status contains "Joined" → **Selected**.
+2. A TechEd decision exists → TechEd is final: Selected if it passed, otherwise **Rejected**. This applies whether or not R2 data exists. A candidate with a TechEd result but no R2 record still resolves on TechEd.
+3. R2 fallback (**off by default**): if switched on and there is no TechEd decision, the R2 result is final.
+4. R2 failed → **Rejected**.
+5. R2 passed, no TechEd decision yet → **Pending** (awaiting TechEd).
+6. R1 failed → **Rejected**.
+7. R1 passed, no R2 or TechEd yet → **Pending**.
+8. No round data → **Pending**.
+
+With the R2 fallback off, a pass in R2 is not treated as a final select. The candidate stays Pending until TechEd decides. The "Joined" rule can be switched off with the `finalStatusJoined` flag, and the TechEd rule is always on.
+
+Rules 5 and 7 keep in-flight candidates from being counted as rejections.
+
+### Next gate (row expansion)
+
+For each interview in an expanded row, the grid shows whether the candidate cleared the next gate.
+
+| Interview round | Next gate | Shown as |
+| --- | --- | --- |
+| R1 | R2 outcome | Cleared, Rejected, or … if R2 has not happened |
+| R2 | TechEd outcome | Cleared, Rejected, or … |
+| TechEd | Final outcome | Offered, No offer, or … |
+| Any round the panelist failed | None | — (the candidate never advanced) |
+
+## Ratios and metrics
+
+The main question Panelytics answers is **how many candidates each panel passes, compared with its peers**. A panel that rejects 9 of 10 candidates (10% Pass Rate) while most panels reject about 5 of 10 (50%) is likely turning away good candidates. Pass Rate, PRMedian and Deviation exist to make that gap visible.
+
+Each grid row is one bucket of interviews for the active Group By. Every ratio below is computed per row from that row's counts, and percentages are rounded to one decimal place.
+
+### Base counts per row
+
+| Count | Definition |
+| --- | --- |
+| Interviews | Interviews in the row that were not excluded |
+| Passes | Interviews in the row that the panelist passed. A candidate passed twice by the same panelist counts twice. |
+| Rejects | Interviews minus Passes |
+| Selected, Rejected, Pending | Final outcomes of the candidates behind the row's **passes** |
+| Cleared R2, Cleared TechEd | Of the row's passes, how many candidates passed the next round |
+
+Selected, Rejected and Pending only count candidates this panelist passed. A candidate the panelist rejected is counted as a reject, not as a final outcome for that panelist.
+
+### Pass Rate
+
+Share of interviews that the panelist passed, at their own round. This is the panelist's own bar, with nothing downstream mixed in.
+
+```latex
+\text{Pass Rate} = \frac{\text{Passes}}{\text{Interviews}} \times 100
+```
+
+### PRMedian (benchmark)
+
+The benchmark is the **median** Pass Rate of all panelists **in the same round**, across all skills, for the selected period. There is one PRMedian for R1, one for R2 and one for TechEd. Rounds are kept apart because R1 normally passes far more candidates than TechEd, and mixing them would make TechEd panelists look harsh.
+
+To compute it, take each panelist's Pass Rate in that round, sort them, and take the middle value. With an even count, take the average of the two middle values. Panelists with fewer than 5 interviews in that round (Low sample) are left out, so a panelist with 2 interviews at 0% or 100% cannot pull the benchmark.
+
+A median is used rather than a mean so that one very strict or very lenient panel does not move the benchmark, and high-volume panels do not set the norm for everyone else.
+
+### Deviation from PRMedian
+
+How far a panelist's Pass Rate in a round sits from that round's PRMedian, in percentage points.
+
+```latex
+\text{Deviation}_{round} = \text{Pass Rate}_{round} - \text{PRMedian}_{round}
+```
+
+A panelist who takes more than one round has a deviation for each round, and these are shown in the Round breakdown. Their main row shows the interview-weighted average of those per-round deviations:
+
+```latex
+\text{Deviation}_{row} = \frac{\sum_{r} \text{Deviation}_r \times \text{Interviews}_r}{\sum_{r} \text{Interviews}_r}
+```
+
+Rounds where the panelist is Low sample still count towards their own row deviation. They are only left out of the median itself.
+
+A large negative value means the panel rejects far more than its peers and may be losing good candidates. A large positive value means it passes far more, and its Hit Ratio shows whether those passes hold up downstream.
+
+### Hit Ratio
+
+Of the candidates this panelist passed, the share that ended in a final select.
+
+```latex
+\text{Hit Ratio} = \frac{\text{Selected}}{\text{Selected} + \text{Rejected} + [\text{Pending}]} \times 100
+```
+
+Pending candidates are **excluded by default**, so in-flight candidates are not counted as losses. A dashboard toggle, "Include pending in Hit Ratio", adds them to the denominator as not selected; with it on, Hit Ratio becomes Selected ÷ Passes.
+
+Together, Pass Rate and Hit Ratio tell the full story. A low Pass Rate with a high Hit Ratio is a strict panel whose passes are sound. A high Pass Rate with a low Hit Ratio is a lenient panel whose passes fail later.
+
+### Downstream Reject Rate
+
+Of this panelist's passes, the share later rejected. It always equals 100 − Hit Ratio, and it is available to custom formulas but not shown as a column.
+
+### Dashboard KPI cards
+
+| Card | Value | Label rule |
+| --- | --- | --- |
+| Total Interviews | Sum of Interviews over all rows | — |
+| Overall Pass Rate | Total Passes ÷ Total Interviews | Shows "X of Y passed" |
+| Overall Hit Ratio | Total Selected ÷ total resolved passes (pending added when the toggle is on), so it reads the same in every Group By view | 50% or more: Strong; 30–49.9%: Watch; under 30%: Miscalibrated |
+| Panelists, Skills, Rounds or Directors | Number of rows | — |
+
+### Worked example
+
+Five R1 panelists, each with at least 5 R1 interviews, have R1 Pass Rates of 10%, 40%, 50%, 55% and 60%. The R1 PRMedian is the middle value, **50%**.
+
+| Panelist | Interviews | Passes | Pass Rate | Deviation | Reading |
+| --- | --- | --- | --- | --- | --- |
+| A | 10 | 1 | 10% | −40 pp | Rejects 9 of 10 while peers reject about 5: review this panel |
+| B | 10 | 4 | 40% | −10 pp | Slightly stricter than peers |
+| C | 12 | 6 | 50% | 0 pp | At the benchmark |
+
+For panelist C, whose 6 passes resolved to 3 Selected, 2 Rejected and 1 Pending, Hit Ratio is 3 ÷ 6 = 50% with pending included, or 3 ÷ 5 = 60% with pending excluded.
+
+## Verdict
+
+Each row gets a Verdict: a 0–100 composite score shown as **Good** (75–100), **OK** (50–74) or **Bad** (0–49). Rows under 5 interviews show **Low sample**, and rows the score cannot be computed for show **Insufficient data**. The score replaced the earlier rule-based Efficiency bands (Very Good, Good, Needs Improvement), which are no longer in the code.
+
+### Composite score
+
+```latex
+\text{Score} = \operatorname{round}\big(0.40\,\text{HitRatio} + 0.25\,\text{Calibration} + 0.25\,\text{Downstream} + 0.10\,\text{Sample}\big)
+```
+
+Each input is on a 0–100 scale.
+
+| Input | Weight | Definition | Measures |
+| --- | --- | --- | --- |
+| Hit Ratio | 40% | The row's Hit Ratio, as defined above | Whether passes turn into final selects |
+| Calibration | 25% | max(0, 100 − \|Deviation\| ÷ PRMedian × 100), using the row's deviation and its interview-weighted PRMedian across the rounds it covers | How close the Pass Rate is to peers in the same round. Rejecting far more and passing far more than peers both lower it. |
+| Downstream | 25% | min(100, Cleared next ÷ Passes × 100) | Whether this panelist's passes survive the very next gate |
+| Sample | 10% | min(100, Interviews ÷ 10 × 100) | Interview volume; full marks at 10 interviews or more |
+
+Hit Ratio has the highest weight on purpose. A panel that passes more than its peers is penalised through Calibration, but only lightly unless its passes then fail downstream, which Hit Ratio and Downstream capture.
+
+"Cleared next" is counted round by round over the row's passes, then summed:
+
+- An R1 pass counts if the candidate passed R2.
+- An R2 pass counts if the candidate passed TechEd.
+- A TechEd pass counts if the candidate was finally Selected.
+
+This keeps Downstream about the very next gate, so it measures something different from Hit Ratio, which looks at the final outcome.
+
+### Label rules
+
+The checks run in this order:
+
+| Condition | Label | Score shown |
+| --- | --- | --- |
+| Interviews < 5 | Low sample (grey, dashed circle) | Shown in the popover as provisional |
+| Hit Ratio, Calibration or Downstream cannot be computed | Insufficient data (grey) | — |
+| Score ≥ 75 | Good (green, check) | Yes |
+| 50 ≤ Score < 75 | OK (amber, dash) | Yes |
+| Score < 50 | Bad (red, warning triangle) | Yes |
+
+An input cannot be computed when the row has no passes, no final outcomes, or a PRMedian of 0. Each band has its own icon as well as a colour, so the label never depends on colour alone.
+
+Clicking a Verdict opens a popover with the score, where it falls on the 0 / 50 / 75 / 100 bands, and a bar for each of the four inputs. Sorting the Verdict column sorts by score, with blank scores always last.
+
+### Worked example (continued)
+
+Panelist C from the ratios example takes R1 only: 12 interviews, 6 passes, Pass Rate 50%, against an R1 PRMedian of 50%, so Deviation is 0 pp. Of the 6 candidates C passed, 4 passed R2. Their final outcomes are 3 Selected, 2 Rejected and 1 Pending, with pending excluded.
+
+| Input | Calculation | Value | Weighted |
+| --- | --- | --- | --- |
+| Hit Ratio | 3 ÷ (3 + 2) | 60 | 24.0 |
+| Calibration | 100 − (0 ÷ 50 × 100) | 100 | 25.0 |
+| Downstream | 4 ÷ 6 × 100 | 66.7 | 16.7 |
+| Sample | 12 ÷ 10, capped at 100 | 100 | 10.0 |
+| **Score** | | | **76 → Good** |
+
+Panelist A (10% against the same 50% median, Deviation −40 pp) scores 100 − (40 ÷ 50 × 100) = 20 on Calibration. With everything else equal to C, that takes 20 points off, and A's score drops to 56 (OK). A's Hit Ratio and Downstream then decide whether A falls further.
+
+The weights and thresholds are a proposal from VERDICT\_TABLE\_SPEC.md §3 and have not been validated against outcomes. Someone who knows the bench should review a verdict before it drives a scheduling or feedback decision.
+
+## Custom ratio formulas
+
+Users can add their own ratio columns from the Ratio Guide by giving each one a name, an arithmetic formula, a number of decimals and a suffix. These columns are computed in the browser from the row's values, and they sort like any other column.
+
+| Variable | Value per row |
+| --- | --- |
+| Interviews | Interviews |
+| Passes | Passes |
+| Rejects | Interviews − Passes |
+| ClearedR2, ClearedTechEd | Funnel counts (blank where a round does not apply) |
+| Selected, Rejected, Pending | Final outcome counts |
+| PassRate | Pass Rate % |
+| PRMedian | The current PRMedian benchmark % |
+| Deviation | Pass Rate − PRMedian, in percentage points |
+| HitRatio | Hit Ratio % |
+| DownstreamRejectRate | Downstream Reject Rate % |
+
+Example: `Rejects / Interviews * 100` gives a Reject Rate, and `PassRate / PRMedian` shows how many times the benchmark a panel passes (0.2 means it passes a fifth as many as a typical panel).
+
+A formula is accepted only if it passes three checks:
+
+1. It uses only numbers, variable names, arithmetic and comparison operators, brackets, and `?:`.
+2. It contains none of the blocked words, such as `window`, `eval`, `constructor` or `=>`.
+3. It evaluates to a finite number against sample values.
+
+If a formula uses a variable that is blank for a row, such as ClearedR2 when Round is not grouped, the cell shows a placeholder. The blank is not treated as 0.
+
+## Dashboard behaviour
+
+The dashboard at `/dashboard` has a filter bar, four KPI cards and a results grid. Each Group By option answers a different question, so each has its own rows, columns and expansion.
+
+### Controls
+
+| Control | Options | Effect |
+| --- | --- | --- |
+| Group By | Panelist (default), Skill, Round, Director | Picks one of the four views below |
+| Time Period | Last 30 Days (default), Month, Quarter, Custom range | Month is a calendar-month picker. Quarter is a calendar quarter (Q1 = Jan–Mar). Custom range takes a from and a to date. After a new Excel upload the period widens to cover the file's dates, so the data is not hidden. |
+| Include pending in Hit Ratio | Off (default) or On | When on, pending candidates count as not selected in Hit Ratio and in the Verdict |
+| Search | Free text | Filters the visible rows. It does not change PRMedian, which is always computed over all panelists in each round for the selected period. |
+
+### Group By Panelist
+
+**Question:** how is each panel performing against its peers? One row per panelist.
+
+| Column | Shows |
+| --- | --- |
+| Panelist | Name, derived from the panelist's email |
+| Skills | Skills the panelist interviewed for |
+| Rounds | Rounds the panelist took, such as "R1, TechEd" |
+| Interviews | Interview count |
+| Pass Rate | Passes ÷ Interviews |
+| Deviation from PRMedian | Pass Rate − PRMedian, signed, in pp |
+| Selected | Final selects among the panelist's passes |
+| Hit Ratio | Selected ÷ the panelist's resolved passes |
+| Verdict | Good, OK, Bad, Low sample or Insufficient data |
+
+Expanding a row shows the **Round breakdown**, one line per round the panelist took:
+
+| Round | Interviews | Pass | Reject | Pass Rate | Deviation from PRMedian | Selected |
+| --- | --- | --- | --- | --- | --- | --- |
+| R1, R2 or TechEd | Count at this round | Passes | Rejects | Pass ÷ Interviews | This round's Pass Rate − this round's PRMedian | Final selects among this round's passes |
+
+The Deviation column shows the per-round values behind the weighted Deviation on the panelist's main row.
+
+Below it, the interview list shows each interview with candidate, skill, round, date, outcome and the next-gate status.
+
+### Group By Skill
+
+**Question:** do we have enough panels for each skill, and is interviewing for it going smoothly? One row per skill.
+
+| Column | Shows |
+| --- | --- |
+| Skill | Skill name |
+| Panels | Number of distinct panelists who interviewed for this skill |
+| Interviews | Interview count |
+| Interviews per Panel | Interviews ÷ Panels: the load on each panel |
+| Pass Rate | Passes ÷ Interviews for the skill |
+| Selected | Final selects |
+| Hit Ratio | Selected ÷ resolved passes |
+
+Expanding a skill lists its panelists with Interviews, Pass Rate, Deviation from PRMedian, Hit Ratio and Verdict. A high Interviews per Panel figure, or a skill that depends on one or two panels, suggests adding panels for it.
+
+### Group By Round
+
+**Question:** how many candidates pass each round overall, and for each skill within it? Rows are grouped by Round, with one sub-row per skill.
+
+| Round / Skill | Interviews | Pass | Reject | Pass Rate | Selected |
+| --- | --- | --- | --- | --- | --- |
+| R1 (all skills) | Total | Total | Total | Overall | Total |
+|  Java | Count | Passes | Rejects | Pass ÷ Interviews | Final selects |
+|  Python | … | … | … | … | … |
+| R2 (all skills) | … | … | … | … | … |
+| TechEd (all skills) | … | … | … | … | … |
+
+The round rows give the overall funnel: how many interviews each round takes and how many candidates pass it. The skill sub-rows show which skills pass well below or above the round's overall Pass Rate.
+
+### Group By Director
+
+**Question:** how is each director's bench of panels performing? One row per director.
+
+| Column | Shows |
+| --- | --- |
+| Director | Director name |
+| Panels | Number of panelists under this director |
+| Panels by skill | Panel count per skill, for example "Java 4 · Python 2 · DevOps 1" |
+| Interviews | Interview count across the director's panels |
+| Pass Rate | Passes ÷ Interviews |
+| Hit Ratio | Selected ÷ resolved passes |
+
+Expanding a director lists each of their panelists with Skills, Interviews, Pass Rate, Deviation from PRMedian, Hit Ratio and Verdict.
+
+The mapping from panelist to director comes from the director API, whose details are still awaited. Until that API exists, every panelist rolls up under "Unassigned" in both Excel and API mode. Excel uploads do not carry a director mapping.
+
+### Pending tab
+
+A separate Pending tab lists every candidate whose final outcome is still Pending, so in-flight candidates can be followed up.
+
+| Column | Shows |
+| --- | --- |
+| Candidate | Name and email |
+| Skill | Skill interviewed for |
+| Last round passed | R1 or R2 |
+| Panelist | Who passed them in that round |
+| Days waiting | Days since that interview |
+| Reason | For example "R1 Select — awaiting R2" or "R2 Select — awaiting TechEd" |
+
+It follows the same Time Period filter and sorts by Days waiting, longest first. The backend already has `GET /api/pending`.
+
+## Known gaps and open product decisions
+
+The product decisions in this document are settled. Items 1–14 and 16 were built and verified on 7 Oct 2026 (see docs/IMPLEMENTATION\_PLAN.md). Item 15 waits on the open decisions below.
+
+### Changes built
+
+| # | Area | Before | Now | Status |
+| --- | --- | --- | --- | --- |
+| 1 | R2 fallback | On by default | Off by default | Built |
+| 2 | R2 passed, no TechEd, fallback off | Rejected, marked "(not used)" | Pending, awaiting TechEd | Built |
+| 3 | TechEd without R2 data | Ignored when the TechEd toggle is off | TechEd is always final when it exists | Built |
+| 4 | Benchmark metric | Selection Rate (Selected ÷ Interviews) | Pass Rate (Passes ÷ Interviews) | Built |
+| 5 | Benchmark | SR Mean: one interview-weighted mean over every row | PRMedian: a true median per round, leaving out Low sample panelists | Built |
+| 6 | Row deviation | Against one benchmark | Interview-weighted average of per-round deviations | Built |
+| 7 | Verdict Calibration | Distance from SR Mean | Distance from PRMedian | Built |
+| 8 | Verdict Downstream | Uses Selected when the row is not split by round, which duplicates Hit Ratio | Cleared-next counted round by round | Built |
+| 9 | Pending in Hit Ratio | Always included by the dashboard | Excluded by default, with a user toggle | Built |
+| 10 | Panelist grid columns | Panelist, Skills, Rounds, Interviews, Pending, Selected, Rejected, Selection Rate, Hit Ratio, Verdict | Panelist, Skills, Rounds, Interviews, Pass Rate, Deviation from PRMedian, Selected, Hit Ratio, Verdict | Built |
+| 11 | Round breakdown columns | Interviews, Selected, Rejected, Selection Rate, result labels | Round, Interviews, Pass, Reject, Pass Rate, Deviation from PRMedian, Selected | Built |
+| 12 | Group By Skill, Round, Director | The same grid as Panelist | Their own columns and expansions, with Round grouped by round and then skill | Built |
+| 13 | Time Period | Last 30 Days, Last Quarter (90 days), All Time | Last 30 Days, Month, calendar Quarter, Custom range | Built |
+| 14 | Pending candidates | Backend endpoint only | A Pending tab | Built |
+| 15 | API mode ingestion | Stub adapters | R1/R2 from the weekly Interview Ninja email, added with duplicate checks; TechEd from the Zoho API | Waiting on open decisions |
+| 16 | Director mapping | From the database table, empty for Excel data | Current director from the director API | Shows "Unassigned" until the API exists |
+
+### Open decisions
+
+| # | Question | Owner |
+| --- | --- | --- |
+| 1 | How will Panelytics connect to the Panelytics mailbox (for example Microsoft Graph or IMAP), and what is the mailbox address? | IT and Security |
+| 2 | What are the director API's endpoint, fields and authentication? | Team that owns the director data |
+| 3 | What is the exact weekly report format (sheet and column names), what day does it arrive, and who is alerted if it does not? | Interview Ninja team |
+
+This document is the source of truth for product behaviour. It is kept in the repository as docs/FUNCTIONAL\_SPEC.md, and the PRD, design documents, CLAUDE.md and VERDICT\_TABLE\_SPEC.md point to it. The code matches this document except for item 15.
+
+## Glossary
+
+| Term | Meaning |
+| --- | --- |
+| R1, R2 | First and second technical interview rounds, from Interview Ninja |
+| TechEd | Final technical round, from Zoho |
+| Panelist, Panel | The interviewer, identified by email. The display name is derived from the email. |
+| Pass, Reject | A panelist's decision on one interview |
+| Selected, Rejected, Pending | A candidate's final outcome across all rounds |
+| Pass Rate | Passes ÷ Interviews |
+| PRMedian | Median Pass Rate of panelists in the same round, leaving out Low sample panelists |
+| Deviation | Pass Rate − PRMedian, in percentage points |
+| Hit Ratio | Of a panelist's passes, the share that ended Selected |
+| Interviews per Panel | A skill's interviews ÷ its distinct panelists |
+| Next gate | The round after this one: R2 after R1, TechEd after R2, the final outcome after TechEd |
+| R2 fallback | Optional rule that treats R2 as final when there is no TechEd decision; off by default |
+| Verdict | The 0–100 composite score and its Good, OK or Bad band |
+| Low sample | A row with fewer than 5 interviews; its band is withheld |
+
+Sources: `backend/.../domain/` (RoundDetector, ResultMapper, FinalOutcomeResolver, StatsAggregator, NextGateResolver), `frontend/src/pages/ResultsGrid.tsx`, `frontend/src/pages/DashboardPage.tsx`, `frontend/src/utils/customRatio.ts`, VERDICT\_TABLE\_SPEC.md, branch feature-grid-ui-changes. This document was drafted with AI help from the code; a Wissen reviewer should validate it before it is shared.

@@ -1,6 +1,8 @@
 package com.wissen.panelytics.domain.model;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * One row of the results table/API response, at whatever grouping
@@ -23,6 +25,10 @@ import java.util.List;
  *
  * <p>{@code r1}/{@code r2}/{@code techEd} break this row's interviews down per round regardless of
  * grouping — see {@link RoundBreakdown}.
+ *
+ * <p>{@code panelCount} is the number of distinct panelists behind this row, and
+ * {@code panelistsBySkill} the distinct panelists per raw skill — the capacity figures for Group By
+ * Skill and Group By Director in docs/FUNCTIONAL_SPEC.md.
  */
 public record AggregatedRow(
         String panelist,
@@ -43,6 +49,8 @@ public record AggregatedRow(
         int pendingCount,
         RoundBreakdown r1,
         RoundBreakdown r2,
-        RoundBreakdown techEd
+        RoundBreakdown techEd,
+        int panelCount,
+        Map<String, Set<String>> panelistsBySkill
 ) {
 }

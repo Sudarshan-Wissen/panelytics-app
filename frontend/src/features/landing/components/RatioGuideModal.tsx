@@ -93,47 +93,47 @@ export function RatioGuideModal({
               </div>
 
               <div className={styles.formulaCard}>
-                <span className={styles.formulaName}>Downstream reject rate</span>
-                <code className={styles.formulaExpr}>DownstreamRejected ÷ Passes × 100</code>
+                <span className={styles.formulaName}>PRMedian (benchmark)</span>
+                <code className={styles.formulaExpr}>Median Pass rate of panelists in the same round</code>
                 <p className={styles.formulaNote}>
-                  Of the candidates this panelist passed, the share who were later rejected in a subsequent round. Only computed once the full file has finished parsing, since it depends on rounds a candidate may not have reached yet.
+                  One benchmark each for R1, R2 and TechEd, over the selected period. Panelists with fewer than 5
+                  interviews in that round are left out, so a thin sample can't pull it. Search doesn't change it.
+                </p>
+              </div>
+
+              <div className={styles.formulaCard}>
+                <span className={styles.formulaName}>Deviation from PRMedian</span>
+                <code className={styles.formulaExpr}>Pass rate − PRMedian (percentage points)</code>
+                <p className={styles.formulaNote}>
+                  Worked out per round, then averaged by interviews for the row. A large negative value means the
+                  panel rejects far more than its peers and may be losing good candidates.
                 </p>
               </div>
 
               <div className={styles.formulaCard}>
                 <span className={styles.formulaName}>Hit ratio</span>
-                <code className={styles.formulaExpr}>Selected ÷ Passes × 100 (= 100 − Downstream reject rate)</code>
+                <code className={styles.formulaExpr}>Selected ÷ (Selected + Rejected) × 100</code>
                 <p className={styles.formulaNote}>
-                  Of the candidates this panelist passed, the share who were ultimately selected: the core efficiency signal, tying a panelist's decision to a real hiring outcome.
+                  Of the candidates this panelist passed, the share who were finally selected. Pending candidates are
+                  left out unless "Include pending in Hit Ratio" is on.
                 </p>
               </div>
 
               <div className={styles.formulaCard}>
-                <span className={styles.formulaName}>Selection rate</span>
-                <code className={styles.formulaExpr}>Selected ÷ Interviews × 100</code>
+                <span className={styles.formulaName}>Downstream reject rate</span>
+                <code className={styles.formulaExpr}>100 − Hit ratio</code>
                 <p className={styles.formulaNote}>
-                  Of everyone this row interviewed, the share who ultimately received a final Selected outcome —
-                  the full-funnel conversion rate, distinct from Pass rate (which only measures this round).
-                </p>
-              </div>
-
-              <div className={styles.formulaCard}>
-                <span className={styles.formulaName}>SR Mean</span>
-                <code className={styles.formulaExpr}>Σ Selected ÷ Σ Interviews × 100 (all rows in view)</code>
-                <p className={styles.formulaNote}>
-                  The Selection rate benchmark for the current Group By and Time Period, weighted across every
-                  interview in view — an interview-weighted average, not a true median. A row's Selection rate should
-                  sit close to this — a large gap either way is a calibration signal worth a closer look.
+                  Of the candidates this panelist passed, the share who were later rejected.
                 </p>
               </div>
 
               <div className={styles.formulaCard}>
                 <span className={styles.formulaName}>Final outcome (per candidate)</span>
                 <code className={styles.formulaExpr}>
-                  TechEd Select → Selected · else R2 Select (no TechEd data) → Selected · else Rejected
+                  Joined → Selected · else TechEd decision is final · else R2/R1 pass → Pending · R2/R1 fail → Rejected
                 </code>
                 <p className={styles.formulaNote}>
-                  Configurable in the "Final select criteria" settings panel.
+                  A TechEd decision is always final, even with no R2 data. Passing R2 alone is not a final select.
                 </p>
               </div>
             </div>
@@ -153,7 +153,7 @@ export function RatioGuideModal({
                   <td className={styles.varDesc}>Count marked Select (HIRE / MUST_HIRE)</td>
                 </tr>
                 <tr>
-                  <td><code className={styles.varCode}>Fails</code></td>
+                  <td><code className={styles.varCode}>Rejects</code></td>
                   <td className={styles.varDesc}>Count marked Reject (REJECT / KNOWLEDGE_GAP)</td>
                 </tr>
                 <tr>
@@ -181,20 +181,20 @@ export function RatioGuideModal({
                   <td className={styles.varDesc}>Pass rate, as a number (e.g. 62.5)</td>
                 </tr>
                 <tr>
-                  <td><code className={styles.varCode}>DownstreamRejectRate</code></td>
-                  <td className={styles.varDesc}>Downstream reject rate, as a number *</td>
+                  <td><code className={styles.varCode}>PRMedian</code></td>
+                  <td className={styles.varDesc}>The PRMedian this row is measured against, as a number *</td>
+                </tr>
+                <tr>
+                  <td><code className={styles.varCode}>Deviation</code></td>
+                  <td className={styles.varDesc}>Pass rate − PRMedian, in percentage points *</td>
                 </tr>
                 <tr>
                   <td><code className={styles.varCode}>HitRatio</code></td>
                   <td className={styles.varDesc}>Hit ratio, as a number *</td>
                 </tr>
                 <tr>
-                  <td><code className={styles.varCode}>SelectionRate</code></td>
-                  <td className={styles.varDesc}>Selection rate, as a number *</td>
-                </tr>
-                <tr>
-                  <td><code className={styles.varCode}>SRMean</code></td>
-                  <td className={styles.varDesc}>Selection rate benchmark across all rows in the current view (a weighted mean, not a median)</td>
+                  <td><code className={styles.varCode}>DownstreamRejectRate</code></td>
+                  <td className={styles.varDesc}>Downstream reject rate, as a number *</td>
                 </tr>
               </tbody>
             </table>

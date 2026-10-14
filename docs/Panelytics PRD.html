@@ -1,0 +1,339 @@
+<title>Panelytics PRD</title>
+<style>
+  :root{
+    --bg:#F7F8FA; --card:#FFFFFF; --border:#E2E5EB; --border-strong:#C9CEDA;
+    --fg:#1A2233; --fg-muted:#5B6478; --fg-faint:#8992A3;
+    --primary:#1A2D58; --primary-fg:#FFFFFF; --accent:#FF7E3E;
+    --good:#0F766E; --good-bg:#E1F6F1; --good-border:#B6E3D8;
+    --watch:#BE3F00; --watch-bg:#FFF1E6; --watch-border:#FAD2AE;
+    --poor:#B91C1C; --poor-bg:#FDEAEA; --poor-border:#F4C2C2;
+    --neutral:#5B6478; --neutral-bg:#EEF0F4; --neutral-border:#D8DCE5;
+    --code-bg:#F0F2F6; --shadow: 0 1px 2px rgba(20,26,45,.04), 0 8px 24px rgba(20,26,45,.06);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#12151F; --card:#181C29; --border:#2A2F40; --border-strong:#3A4055;
+      --fg:#E7E9F0; --fg-muted:#A6ADC0; --fg-faint:#767E93;
+      --primary:#4C63A6; --primary-fg:#FFFFFF; --accent:#FF9760;
+      --good:#34D399; --good-bg:#0F2B27; --good-border:#1D4B41;
+      --watch:#FB923C; --watch-bg:#33220F; --watch-border:#5A3A17;
+      --poor:#F87171; --poor-bg:#3A1717; --poor-border:#5C2323;
+      --neutral:#A6ADC0; --neutral-bg:#1F2434; --neutral-border:#333A4E;
+      --code-bg:#1F2433; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151F; --card:#181C29; --border:#2A2F40; --border-strong:#3A4055;
+    --fg:#E7E9F0; --fg-muted:#A6ADC0; --fg-faint:#767E93;
+    --primary:#4C63A6; --primary-fg:#FFFFFF; --accent:#FF9760;
+    --good:#34D399; --good-bg:#0F2B27; --good-border:#1D4B41;
+    --watch:#FB923C; --watch-bg:#33220F; --watch-border:#5A3A17;
+    --poor:#F87171; --poor-bg:#3A1717; --poor-border:#5C2323;
+    --neutral:#A6ADC0; --neutral-bg:#1F2434; --neutral-border:#333A4E;
+    --code-bg:#1F2433; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family: -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+    line-height:1.55; font-size:15px;
+  }
+  .shell{ display:flex; max-width:1180px; margin:0 auto; padding: 28px 16px 80px; gap:32px; align-items:flex-start; }
+  nav.toc{
+    position: sticky; top: 20px; flex: 0 0 240px; align-self:flex-start;
+    max-height: calc(100vh - 40px); overflow-y:auto;
+    border-right:1px solid var(--border); padding-right:16px;
+  }
+  nav.toc .kicker{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--fg-faint); font-weight:700; margin-bottom:10px; }
+  nav.toc a{ display:block; color:var(--fg-muted); text-decoration:none; font-size:13px; padding:5px 0; border-left:2px solid transparent; padding-left:10px; margin-left:-1px; }
+  nav.toc a:hover{ color:var(--fg); }
+  nav.toc a.sub{ padding-left:22px; font-size:12.5px; }
+  main{ flex:1 1 auto; min-width:0; }
+
+  header.doc-head{
+    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 70%, black 15%));
+    color:var(--primary-fg); border-radius:16px; padding:32px clamp(18px,4vw,40px); margin-bottom:28px; box-shadow:var(--shadow);
+  }
+  header.doc-head .eyebrow{ font-size:12px; text-transform:uppercase; letter-spacing:.1em; opacity:.75; font-weight:700; }
+  header.doc-head h1{ font-size:clamp(24px,3.4vw,34px); margin:8px 0 6px; line-height:1.15; }
+  header.doc-head p.sub{ opacity:.88; max-width:60ch; margin:0 0 18px; font-size:14.5px; }
+  .meta-row{ display:flex; flex-wrap:wrap; gap:10px 22px; font-size:12.5px; opacity:.85; border-top:1px solid rgba(255,255,255,.22); padding-top:14px; }
+  .meta-row b{ opacity:1; font-weight:700; }
+
+  section.card{
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding: 26px clamp(16px,3.5vw,34px); margin-bottom:20px; box-shadow:var(--shadow);
+    scroll-margin-top: 20px;
+  }
+  section.card h2{ font-size:19px; margin:0 0 4px; font-weight:700; }
+  section.card > .desc{ color:var(--fg-muted); font-size:13.5px; margin: 4px 0 18px; }
+  h3{ font-size:15px; margin: 22px 0 8px; }
+  h3:first-child{ margin-top:4px; }
+  p{ margin:0 0 12px; }
+  ul,ol{ margin:0 0 14px; padding-left:22px; }
+  li{ margin-bottom:6px; }
+  strong{ color:var(--fg); }
+  code{ background:var(--code-bg); border-radius:4px; padding:1px 6px; font-size:.88em; font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; }
+
+  table{ width:100%; border-collapse:collapse; margin: 6px 0 18px; font-size:13.5px; }
+  th,td{ text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ color:var(--fg-muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  tr:last-child td{ border-bottom:none; }
+  .tw{ overflow-x:auto; }
+
+  .pill{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:99px; border:1px solid; white-space:nowrap; }
+  .pill.shipped{ color:var(--good); background:var(--good-bg); border-color:var(--good-border); }
+  .pill.progress{ color:var(--watch); background:var(--watch-bg); border-color:var(--watch-border); }
+  .pill.planned{ color:var(--neutral); background:var(--neutral-bg); border-color:var(--neutral-border); }
+  .pill.blocked{ color:var(--poor); background:var(--poor-bg); border-color:var(--poor-border); }
+
+  .callout{ border:1px solid var(--border-strong); background: var(--code-bg); border-radius:10px; padding:14px 16px; margin: 6px 0 18px; font-size:13.5px; }
+  .callout.warn{ border-color:var(--poor-border); background: var(--poor-bg); }
+  .callout .label{ display:flex; align-items:center; gap:7px; margin-bottom:6px; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--fg-muted); }
+  .callout.warn .label{ color:var(--poor); }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .minicard{ border:1px solid var(--border); border-radius:10px; padding:14px 16px; background: color-mix(in srgb, var(--bg) 40%, var(--card)); }
+  .minicard h4{ margin:0 0 6px; font-size:13px; }
+  .minicard p{ margin:0; font-size:13px; color:var(--fg-muted); }
+
+  @media (max-width:900px){
+    .shell{ flex-direction:column; }
+    nav.toc{ position:static; width:100%; max-height:none; border-right:none; border-bottom:1px solid var(--border); padding-right:0; padding-bottom:14px; }
+    .grid2{ grid-template-columns:1fr; }
+  }
+</style>
+
+<div class="shell">
+  <nav class="toc">
+    <div class="kicker">Contents</div>
+    <a href="#summary">1. Executive summary</a>
+    <a href="#problem">2. Problem and background</a>
+    <a href="#goals">3. Goals and non-goals</a>
+    <a href="#users">4. Users and personas</a>
+    <a href="#current">5. Current product (what's live)</a>
+    <a href="#current" class="sub">Ingestion</a>
+    <a href="#current" class="sub">Dashboard and grid</a>
+    <a href="#current" class="sub">Verdict scoring</a>
+    <a href="#changes" class="sub">Agreed changes (Oct 2026)</a>
+    <a href="#glossary">6. Metrics glossary</a>
+    <a href="#stories">7. User stories</a>
+    <a href="#roadmap">8. Roadmap and phasing</a>
+    <a href="#outofscope">9. Out of scope today</a>
+    <a href="#decisions">10. Open product decisions</a>
+    <a href="#risks">11. Risks and dependencies</a>
+    <a href="#metrics">12. Success metrics</a>
+    <a href="#refs">13. References</a>
+  </nav>
+
+  <main>
+    <header class="doc-head">
+      <div class="eyebrow">Product Requirements Document, Internal Wissen tool</div>
+      <h1>Panelytics: Interview Panel Performance Analytics</h1>
+      <p class="sub">A single system of record for how Wissen's interview panels are performing (hit ratios, funnel drop-off, panel/director rollups), so senior management can see which panels and skills need attention before it shows up in hiring outcomes.</p>
+      <div class="meta-row">
+        <span><b>Status:</b> Active development (Phase 0 to 2 of 5)</span>
+        <span><b>Branch:</b> feature-grid-ui-changes</span>
+        <span><b>Prepared:</b> 24 Sep 2026 · <b>Updated:</b> 7 Oct 2026</span>
+        <span><b>Owner:</b> Sudarshan Garg</span>
+        <span><b>Doc type:</b> Living document; section 5 reflects shipped code, target behaviour is in the Functional Specification</span>
+      </div>
+    </header>
+
+    <section class="card" id="summary">
+      <h2>1. Executive summary</h2>
+      <p>Panelytics replaces an ad-hoc, single-file HTML tool that Wissen panel leads used to manually eyeball interviewer hit ratios from an uploaded spreadsheet. It is being rebuilt as a proper client/server application (Java/Spring Boot plus React) so the same trusted domain logic, round detection, pass/fail mapping, final-outcome resolution, weighted aggregation, gains a real backend, a real data model, and room to grow into scheduled reporting and live ingestion from Wissen's actual hiring systems (Interview Ninja, Zoho Recruit).</p>
+      <p>Today, the product lets a panel lead or manager <strong>upload the standard R1/R2 + TechEd workbook</strong> and immediately see per-panelist (or per-skill, per-round, per-director) pass rates and hit ratios, a weighted <strong>Verdict score</strong> that flags miscalibrated panelists, and a drill-down into the individual interviews behind any row. The agreed next step centres the product on <strong>Pass Rate compared with the median Pass Rate of peers in the same round (PRMedian)</strong>, so a panel that rejects 9 of 10 candidates while most reject about 5 stands out as likely to be losing good candidates. Live API ingestion, scheduled email reports, and authentication are explicitly out of scope for this stage; they are staged for later phases, and the architecture is already shaped around them (see section 8).</p>
+      <div class="callout"><div class="label">Companion reading</div><strong><code>docs/FUNCTIONAL_SPEC.md</code> is the source of truth for product behaviour</strong> (ratios, benchmark, verdict, Group By views, ingestion); where this PRD and the functional spec disagree, the functional spec wins. Also <code>panelytics_production_architecture_plan.md</code> (the phased build plan this PRD tracks) and <code>VERDICT_TABLE_SPEC.md</code> (the earlier results-table spec, whose product decisions the functional spec supersedes).</div>
+    </section>
+
+    <section class="card" id="problem">
+      <h2>2. Problem and background</h2>
+      <p>Wissen runs a multi-round technical interview pipeline (R1 to R2 to TechEd) staffed by internal panelists. Two structural problems motivated this rebuild:</p>
+      <ol>
+        <li><strong>No memory between uploads.</strong> The original tool (<code>panel_hit_ratio_tool.html</code>) computed everything client-side from one uploaded file, with zero persistence by design; re-uploading reset all state. That was right-sized for "scan one file," but it cannot support month-over-month trends, scheduled reports, or a Pending-candidates view that survives a page refresh.</li>
+        <li><strong>No accountable, comparable signal per panelist.</strong> Hit ratio alone doesn't say whether a panelist is miscalibrated (too strict or too lenient versus the bench), whether their sample size is even large enough to trust, or what happens to the candidates they pass in the next round. Management needed one comparable, explainable number per panelist, skill, or director, not a raw percentage.</li>
+      </ol>
+      <p>The fix requires a real backend and database, not a UI polish pass, which is why this is a ground-up Java/Spring Boot plus React rebuild rather than an extension of the HTML prototype (full reasoning in the architecture plan, section 1).</p>
+    </section>
+
+    <section class="card" id="goals">
+      <h2>3. Goals and non-goals</h2>
+      <div class="grid2">
+        <div class="minicard">
+          <h4>Goals</h4>
+          <p>Port the existing, trusted domain rules to a tested Java core. Give the tool memory (persistence). Show which panels pass far fewer (or far more) candidates than their peers in the same round. Support Group By Panelist (panel performance), Skill (panel capacity per skill), Round (pass funnel by round, then skill) and Director (each director's bench). Surface a defensible, explainable per-row verdict. Let a lead drill from an aggregate row into the underlying interviews. Keep the ingestion source swappable (Excel today, live APIs later) without touching downstream logic.</p>
+        </div>
+        <div class="minicard">
+          <h4>Non-goals (this stage)</h4>
+          <p>Live Interview Ninja / Zoho ingestion. Scheduled email reports. PDF/Excel report generation. Authentication and RBAC. Multi-tenant or cross-company use. A validated statistical model behind the verdict weights (see section 10). A mobile-native app.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="users">
+      <h2>4. Users and personas</h2>
+      <div class="tw"><table>
+        <tr><th>Persona</th><th>What they need from Panelytics</th></tr>
+        <tr><td><strong>Panel lead / hiring manager</strong></td><td>See how each panelist under them is calibrated (too strict or too lenient), spot who needs coaching, and drill into specific interviews when a number looks off.</td></tr>
+        <tr><td><strong>Senior management / delivery leadership</strong></td><td>Roll the same numbers up by Director or Skill to see which practice areas or reporting lines have a hiring-quality problem, without reading raw spreadsheets.</td></tr>
+        <tr><td><strong>Recruitment ops (uploader)</strong></td><td>Upload the latest R1/R2 + TechEd workbook and get immediate, correct numbers without a manual VLOOKUP exercise.</td></tr>
+        <tr><td><strong>Engineering (future)</strong></td><td>Extend the adapter interface to real Interview Ninja / Zoho APIs and build the reporting/scheduling layer on top of the same domain core, without relitigating the business rules.</td></tr>
+      </table></div>
+    </section>
+
+    <section class="card" id="current">
+      <h2>5. Current product: what's actually live</h2>
+      <p class="desc">This reflects the code on <code>feature-grid-ui-changes</code> as of this document's date, including work that has shipped since the backend/frontend READMEs and <code>VERDICT_TABLE_SPEC.md</code> were last written. Where this section corrects those docs, that's called out.</p>
+
+      <h3>5.1 Data ingestion <span class="pill shipped">Shipped</span> <span class="pill progress">Partially real</span></h3>
+      <ul>
+        <li><strong>Excel upload (real, working path).</strong> A user uploads the standard two-sheet workbook (R1/R2 plus optional TechEd); the backend parses it with Apache POI and holds the parsed rows in an in-memory store for the session. The dashboard's KPIs and table are then driven by real <code>/api/stats</code> calls against that data.</li>
+        <li><strong>"Live API Mode" toggle, presentation only, not functional yet.</strong> The dashboard has a Live API Mode / Excel Upload switch and an "API Connection Unavailable, Simulate API Error" control. Selecting Live API Mode shows a banner claiming an active auto-syncing connection, but it does not call a real Interview Ninja/Zoho endpoint; those adapters are stubs that throw <code>UnsupportedOperationException</code> server-side. <strong>This is a UI preview of the Phase 4 experience</strong>, not a working integration, and should not be represented to stakeholders as live today.</li>
+        <li>Uploaded data is <strong>session-based, not persisted</strong>: a new upload replaces the previous one outright, and a backend restart clears it. This is a deliberate product decision for now (see section 11), not a bug.</li>
+      </ul>
+
+      <h3>5.2 Analytics dashboard and results grid <span class="pill shipped">Shipped</span></h3>
+      <ul>
+        <li><strong>KPI strip:</strong> total interviews, overall hit ratio, overall pass rate, and count of rows in the current Group By, all recomputed live from the current filtered view.</li>
+        <li><strong>Group By</strong> Panelist, Skill, Round, or Director, and <strong>Time Period</strong> (Last 30 Days, Last Quarter, All Time), both driving the same <code>/api/stats</code> query so every view stays consistent with the underlying data.</li>
+        <li><strong>ag-Grid powered results table</strong> (replacing the earlier hand-built table) with sortable columns, pagination, and a live search box that filters across panelist, skill, and director fields regardless of the active Group By.</li>
+        <li><strong>Row expansion / drill-down:</strong> clicking a panelist row reveals a per-round breakdown (R1/R2/TechEd counts) and the individual interviews behind that row, each showing whether the candidate cleared the next gate (R2, TechEd, or final offer, as appropriate), served by a new <code>GET /api/stats/rows</code> endpoint. <em>This was the single largest unbuilt item called out in <code>VERDICT_TABLE_SPEC.md</code> section 2; it has since shipped on this branch.</em></li>
+        <li><strong>Custom ratio formulas:</strong> a user can define their own derived metric (referencing Interviews, Passes, HitRatio, SelectionRate, SRMean, and so on) and add it as an extra column, via the same formula engine ported from the original HTML tool.</li>
+        <li>Full light/dark theming, persisted per browser.</li>
+      </ul>
+
+      <h3>5.3 Verdict scoring <span class="pill shipped">Shipped (composite)</span></h3>
+      <p>Each row now gets a single <strong>Verdict</strong>, one of Good, OK, Bad, Low sample, or Insufficient data, computed as a weighted 0-100 composite of four sub-scores (Hit Ratio, Calibration against the bench, Downstream Survival, Sample Confidence), shown with its full breakdown in a popover so a panel lead can see <em>why</em> a panelist scored the way they did. This supersedes the simpler rule-based "Efficiency" bands described in the architecture spec and answers one of that spec's central open questions (rules versus composite) in favor of the composite. See section 6 for the exact formula and section 10 for what's still unvalidated about it.</p>
+
+      <h3>5.4 Pending candidates</h3>
+      <p>A candidate who passed R1 but has no R2/TechEd result yet is tracked as a genuine third state, <strong>Pending</strong>, not silently counted as a reject. This was a deliberate correction made when porting the original tool's logic (<code>FinalOutcomeResolver</code>), because the original quietly inflated downstream-reject-rate with still-in-flight candidates.</p>
+
+      <h3 id="changes">5.5 Agreed changes not yet built (Oct 2026) <span class="pill planned">Not started</span></h3>
+      <p>The Functional Specification settles the open product decisions and changes several shipped behaviours. Its "Changes to build" table is the full list; the main ones are:</p>
+      <ul>
+        <li><strong>Benchmark:</strong> Pass Rate (Passes ÷ Interviews) replaces Selection Rate, and <strong>PRMedian</strong>, a true median per round that leaves out panelists with fewer than 5 interviews in that round, replaces the interview-weighted SR Mean. A panelist's row deviation is the interview-weighted average of their per-round deviations.</li>
+        <li><strong>Final outcome:</strong> the R2 fallback is off by default; a TechEd decision is always final when it exists, even with no R2 data; an R2 pass with no TechEd yet is Pending.</li>
+        <li><strong>Hit Ratio:</strong> pending candidates excluded by default, with a user toggle.</li>
+        <li><strong>Verdict:</strong> same 40/25/25/10 weights and Good/OK/Bad bands; Calibration now measures distance from PRMedian, and Downstream counts the next gate round by round so it no longer duplicates Hit Ratio.</li>
+        <li><strong>Grid:</strong> Panelist columns become Panelist, Skills, Rounds, Interviews, Pass Rate, Deviation from PRMedian, Selected, Hit Ratio, Verdict. The Round breakdown becomes Round, Interviews, Pass, Reject, Pass Rate, Deviation from PRMedian, Selected. Skill, Round and Director each get their own view.</li>
+        <li><strong>Time Period:</strong> Last 30 Days, Month, calendar Quarter, Custom range.</li>
+        <li><strong>Pending tab:</strong> a screen listing in-flight candidates and days waiting.</li>
+        <li><strong>API mode:</strong> R1/R2 from the weekly Interview Ninja Excel report emailed to a Panelytics mailbox; TechEd from the Zoho API; director mapping from a director API (until it exists, every panelist is "Unassigned").</li>
+      </ul>
+    </section>
+
+    <section class="card" id="glossary">
+      <h2>6. Metrics glossary</h2>
+      <p class="desc">Target definitions from the Functional Specification, which has the formulas and worked examples.</p>
+      <div class="tw"><table>
+        <tr><th>Metric</th><th>Definition</th></tr>
+        <tr><td><strong>Pass Rate</strong></td><td><code>Passes / Interviews</code>: the share of interviews a panelist passed at their own round. The headline measure of how strict a panel is.</td></tr>
+        <tr><td><strong>PRMedian</strong></td><td>The median Pass Rate of all panelists in the same round (R1, R2, TechEd) for the selected period, leaving out panelists with fewer than 5 interviews in that round. Replaces the interview-weighted SR Mean.</td></tr>
+        <tr><td><strong>Deviation from PRMedian</strong></td><td><code>Pass Rate − PRMedian</code> per round, in percentage points. A panelist's row shows the interview-weighted average of their per-round deviations. Large negative means the panel rejects far more than its peers.</td></tr>
+        <tr><td><strong>Hit Ratio</strong></td><td>Of the candidates a panelist passed, the share that ended Selected: <code>Selected / (Selected + Rejected)</code>, with Pending added to the denominator only when the user turns on the toggle.</td></tr>
+        <tr><td><strong>Selected</strong></td><td>Final selects among the panelist's passes.</td></tr>
+        <tr><td><strong>Verdict score</strong></td><td><code>0.40 × HitRatio + 0.25 × Calibration + 0.25 × Downstream + 0.10 × Sample</code>, banded Bad (0–49), OK (50–74), Good (75–100); rows under 5 interviews show "Low sample". Calibration = <code>max(0, 100 − |Deviation| / PRMedian × 100)</code>.</td></tr>
+        <tr><td><strong>Pending</strong></td><td>A candidate with no final outcome yet (passed R1 with no R2, or passed R2 with no TechEd). Excluded from Hit Ratio by default.</td></tr>
+        <tr><td><strong>Cleared next gate</strong></td><td>Did this candidate clear R2 (after an R1 pass), TechEd (after an R2 pass), or the final decision (after a TechEd pass)? A candidate rejected at this round has no next gate (shown as a dash).</td></tr>
+        <tr><td><strong>Interviews per Panel</strong></td><td>A skill's interviews ÷ its distinct panelists; the capacity measure in Group By Skill.</td></tr>
+      </table></div>
+    </section>
+
+    <section class="card" id="stories">
+      <h2>7. Representative user stories</h2>
+      <ul>
+        <li>As a <strong>panel lead</strong>, I upload this month's workbook and immediately see which of my panelists are outliers on hit ratio, without opening Excel.</li>
+        <li>As a <strong>panel lead</strong>, when a panelist's Verdict reads "Bad," I open the breakdown popover to see whether it's a Hit Ratio problem, a calibration problem, or just a thin sample.</li>
+        <li>As a <strong>panel lead</strong>, I click into a flagged row to see the actual candidates behind it and whether they cleared the next round, before raising it with the panelist.</li>
+        <li>As a <strong>delivery leader</strong>, I switch Group By to Director to see which reporting line has a hiring-quality issue, not just which individual.</li>
+        <li>As a <strong>panel lead</strong>, I sort by Deviation from PRMedian to find panels that reject far more candidates than their peers in the same round.</li>
+        <li>As a <strong>talent leader</strong>, I group by Skill to see how many panels each skill has and how many interviews each panel carries, to decide where to add panels.</li>
+        <li>As a <strong>talent leader</strong>, I group by Round to see how many candidates pass each round, and which skills pass well below the round's overall rate.</li>
+        <li>As a <strong>director</strong>, I expand my row in Group By Director to see each of my panelists' Pass Rate, Hit Ratio and Verdict.</li>
+        <li>As a <strong>manager</strong>, I check the Pending tab so I know which candidates are still mid-pipeline before drawing conclusions from this month's numbers.</li>
+        <li><em>(Phase 3, not yet built)</em> As a <strong>delivery leader</strong>, I receive a monthly emailed summary automatically, and can download any past month's report on demand.</li>
+        <li><em>(Phase 4, not yet built)</em> As <strong>recruitment ops</strong>, I no longer upload a workbook at all; R1/R2 data arrives from the weekly Interview Ninja email report and TechEd data syncs from Zoho.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="roadmap">
+      <h2>8. Roadmap and phasing</h2>
+      <p class="desc">Full detail in <code>panelytics_production_architecture_plan.md</code>; status column reflects the actual repo, not the plan's original estimate.</p>
+      <div class="tw"><table>
+        <tr><th>Phase</th><th>Scope</th><th>Status</th></tr>
+        <tr><td><strong>0</strong></td><td>Domain core ported to framework-free, tested Java (round detection, outcome resolution, aggregation).</td><td><span class="pill shipped">Done</span></td></tr>
+        <tr><td><strong>1</strong></td><td>Backend and database stood up; Excel ingestion moved server-side.</td><td><span class="pill progress">Mostly done</span><br>API/service/persistence layers written but not yet compiled with Maven in this environment (see Application Design Doc, section 8)</td></tr>
+        <tr><td><strong>2</strong></td><td>Group By Director/Skill, Pending view plus toggle, YTD/QTD/YTY, results-grid rework, verdict scoring, row drill-down.</td><td><span class="pill shipped">Shipped</span></td></tr>
+        <tr><td><strong>2.1</strong></td><td>Functional Specification changes: Pass Rate and PRMedian, final-outcome rule changes, new grid columns, Skill/Round/Director views, Pending tab, new time periods.</td><td><span class="pill planned">Not started</span></td></tr>
+        <tr><td><strong>3</strong></td><td>Report engine (PDF/Excel), DL admin screen, scheduled monthly email, on-demand past-month download.</td><td><span class="pill planned">Not started</span></td></tr>
+        <tr><td><strong>4</strong></td><td>R1/R2 ingestion from the weekly Interview Ninja email report (Panelytics mailbox, append with duplicate checks); live <code>ZohoAdapter</code> for TechEd; director API for panelist-to-director mapping.</td><td><span class="pill planned">Stubbed only</span><br>throws <code>UnsupportedOperationException</code>; UI has a presentational preview toggle only</td></tr>
+        <tr><td><strong>5</strong></td><td>Azure AD auth and RBAC, observability, CI/CD, secrets management, data-retention review.</td><td><span class="pill planned">Not started</span></td></tr>
+      </table></div>
+    </section>
+
+    <section class="card" id="outofscope">
+      <h2>9. Explicitly out of scope right now</h2>
+      <ul>
+        <li>Anyone outside the app can currently reach every endpoint: there is <strong>no authentication or access control</strong>. Not acceptable once this shows real candidate/panelist data (see section 11).</li>
+        <li>No scheduled or on-demand report generation (PDF/Excel) or email delivery.</li>
+        <li>No live ingestion from Interview Ninja or Zoho; Excel upload is the only real data path.</li>
+        <li>No cross-session persistence of an uploaded workbook; a restart or a new upload discards the previous one.</li>
+        <li>No chart/trend visualization yet (Recharts is installed but unused).</li>
+        <li>No director mapping: it will come from a director API whose details are awaited. Until then every panelist rolls up under "Unassigned", in both Excel and API mode.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="decisions">
+      <h2>10. Open product decisions</h2>
+      <p class="desc">The product decisions previously listed here (benchmark definition and scope, sample-size gate, verdict weights, pending handling) were settled in October 2026 and are recorded in the Functional Specification.</p>
+      <p>In short: the benchmark is a true median Pass Rate per round (PRMedian); panelists under 5 interviews in a round are left out of it; the 40/25/25/10 verdict weights and the 5-interview Low sample gate stay; and pending candidates are excluded from Hit Ratio by default.</p>
+      <p>Still open, all waiting on other teams:</p>
+      <ul>
+        <li><strong>Mailbox access:</strong> how Panelytics connects to its mailbox (for example Microsoft Graph or IMAP) and the mailbox address. Owner: IT and Security.</li>
+        <li><strong>Director API:</strong> endpoint, fields and authentication. Owner: the team that owns director data.</li>
+        <li><strong>Weekly report:</strong> exact format, arrival day, and who is alerted when a report does not arrive. Owner: Interview Ninja team.</li>
+      </ul>
+      <p>The verdict weights remain a proposal that has not been validated against historical outcomes; a verdict should be reviewed by someone who knows the bench before it drives a scheduling or coaching decision.</p>
+    </section>
+
+    <section class="card" id="risks">
+      <h2>11. Risks and dependencies</h2>
+      <div class="callout warn">
+        <div class="label">Data governance</div>
+        Once this stores real candidate or panelist names and emails with any persistence, it is handling regulated personal data about individuals inside a Wissen product. Per firm policy, this needs a data-governance and retention conversation with IT/Security before any real (non-sample) data is loaded, and before Phase 1 persistence goes live for real. Today's Excel-upload path is in-memory and session-only, which limits but does not eliminate this exposure whenever a real workbook is used against a running instance.
+      </div>
+      <ul>
+        <li><strong>No auth yet.</strong> Anyone with network access to the backend can call every endpoint and see panelist-level performance data. This must land before any wider rollout, not just before "production."</li>
+        <li><strong>Backend build not yet verified end-to-end.</strong> The domain core is tested; the Spring/POI layers above it (ingestion, persistence, REST API) are written and reviewed but have not been compiled with Maven in this environment (no route to Maven Central at build time). See the Application Design Document, section 8, before trusting anything above <code>domain/</code>.</li>
+        <li><strong>External dependencies for Phase 4.</strong> The weekly Interview Ninja email report, the Panelytics mailbox, Zoho API access and the director API are not yet confirmed; Phase 4 timing depends on all four.</li>
+        <li><strong>Mailbox handles candidate data.</strong> The weekly report attachment contains candidate and panelist details, so the mailbox, its credentials and the stored attachments need the same data-governance review as the database.</li>
+        <li><strong>Verdict weights</strong> could be over-trusted by a reader if presented without the "not yet validated" caveat. Recommend the UI keep the breakdown popover visible by default rather than only the single score.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="metrics">
+      <h2>12. Success metrics (for the product itself)</h2>
+      <ul>
+        <li><strong>Adoption:</strong> panel leads use Panelytics instead of manually reading the raw workbook; measurable once usage telemetry exists (Phase 5).</li>
+        <li><strong>Trust:</strong> Verdict scores are referenced in real coaching and scheduling conversations without a panel lead needing to independently recompute the numbers by hand.</li>
+        <li><strong>Time-to-insight:</strong> time from "workbook received" to "director-level rollup available" drops from a manual spreadsheet exercise to a single upload.</li>
+        <li><strong>Phase 3 outcome:</strong> the monthly report reaches its distribution list automatically, with zero silent failures (requires the alerting called out in the architecture plan, section 8).</li>
+      </ul>
+    </section>
+
+    <section class="card" id="refs">
+      <h2>13. References</h2>
+      <ul>
+        <li><code>docs/FUNCTIONAL_SPEC.md</code>: source of truth for product behaviour (ratios, benchmark, verdict, Group By views, ingestion, changes to build).</li>
+        <li><code>panelytics_production_architecture_plan.md</code>: full phased architecture and delivery plan.</li>
+        <li><code>VERDICT_TABLE_SPEC.md</code>: earlier design spec for the results table; its product decisions are superseded by the Functional Specification.</li>
+        <li><code>backend/README.md</code>, <code>frontend/README.md</code>: per-project build and verification status.</li>
+        <li><code>CLAUDE.md</code>: repo map and working conventions.</li>
+        <li>Companion document: <strong>Panelytics: Application and Technical Design Document</strong> (architecture, API reference, data model, non-functional status).</li>
+      </ul>
+    </section>
+  </main>
+</div>

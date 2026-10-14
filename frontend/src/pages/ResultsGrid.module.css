@@ -84,3 +84,13 @@
   line-height: 1.5;
   white-space: nowrap;
 }
+
+/* Long text in an expansion child table (a panelist's skill list) — one line, full text on hover,
+   so the Verdict column stays in view instead of being pushed into horizontal scroll. */
+.truncateCell {
+  display: block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

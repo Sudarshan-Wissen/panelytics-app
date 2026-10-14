@@ -1,4 +1,10 @@
-import type { AggregatedRowResponse, GroupDimension, InterviewDetailResponse, UploadResponse } from './types';
+import type {
+  AggregatedRowResponse,
+  GroupDimension,
+  InterviewDetailResponse,
+  PendingCandidateResponse,
+  UploadResponse,
+} from './types';
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8080';
 
@@ -44,7 +50,8 @@ export async function uploadWorkbook(
 }
 
 export interface StatsQuery {
-  groupBy: GroupDimension;
+  /** One dimension, or several (e.g. ['PANELIST', 'SKILL']) — sent comma-separated. */
+  groupBy: GroupDimension | GroupDimension[];
   from?: string; // ISO date
   to?: string; // ISO date
   includePending?: boolean;
@@ -52,7 +59,9 @@ export interface StatsQuery {
 
 /** GETs /api/stats — the funnel table / Group By view, at whatever grouping granularity is requested. */
 export async function fetchStats(query: StatsQuery): Promise<AggregatedRowResponse[]> {
-  const params = new URLSearchParams({ groupBy: query.groupBy });
+  const params = new URLSearchParams({
+    groupBy: Array.isArray(query.groupBy) ? query.groupBy.join(',') : query.groupBy,
+  });
   if (query.from) params.set('from', query.from);
   if (query.to) params.set('to', query.to);
   if (query.includePending !== undefined) params.set('includePending', String(query.includePending));
@@ -109,4 +118,32 @@ export async function fetchRowDetails(query: RowDetailsQuery): Promise<Interview
   }
 
   return (await response.json()) as InterviewDetailResponse[];
+}
+
+export interface PendingQuery {
+  from?: string; // ISO date
+  to?: string; // ISO date
+}
+
+/** GETs /api/pending — candidates with no final outcome yet, longest wait first (the Pending tab). */
+export async function fetchPending(query: PendingQuery): Promise<PendingCandidateResponse[]> {
+  const params = new URLSearchParams();
+  if (query.from) params.set('from', query.from);
+  if (query.to) params.set('to', query.to);
+
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}/api/pending?${params.toString()}`);
+  } catch {
+    throw new ApiError(
+      `Could not reach the Panelytics API at ${API_BASE}. Is the backend running (mvn spring-boot:run)?`
+    );
+  }
+
+  if (!response.ok) {
+    const text = await response.text().catch(() => '');
+    throw new ApiError(text || `Fetching pending candidates failed with status ${response.status}`);
+  }
+
+  return (await response.json()) as PendingCandidateResponse[];
 }

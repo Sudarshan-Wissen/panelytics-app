@@ -7,20 +7,26 @@ import com.wissen.panelytics.domain.model.FinalSelectSettings;
 import com.wissen.panelytics.domain.model.RowOutcome;
 
 /**
- * Port of the original tool's decideCandidateOutcome() (verbatim read from
- * panel_hit_ratio_tool.html, lines ~1908-1949), with ONE deliberate
- * behavior change — flagged in panelytics_production_architecture_plan.md
- * §5 — everything else preserved exactly:
+ * Resolves each candidate to Selected, Rejected or Pending — the rule chain in
+ * docs/FUNCTIONAL_SPEC.md (Final outcome). The first rule that applies wins:
  *
- * <p>A candidate who passed R1 with no R2/TechEd data at all yet is now
- * {@code PENDING}, not {@code REJECTED}. The original returned
- * {@code selected=false} for that case, which quietly counted still-in-
- * flight candidates as losses in each panelist's downstream-reject-rate.
- * Every other branch keeps its original terminal classification: an actual
- * R1/R2 Fail is still Rejected, and the "(not used)" settings branches
- * (real terminal data exists but current settings don't honor it as the
- * final signal) are still Rejected, not Pending, because the data itself
- * is terminal even if the current view doesn't use it.
+ * <ol>
+ *   <li>Final Status contains "Joined" (if enabled) → Selected.</li>
+ *   <li>A TechEd decision exists → TechEd is final, whether or not R2 data exists.</li>
+ *   <li>R2 fallback (off by default): no TechEd decision → the R2 result is final.</li>
+ *   <li>R2 failed → Rejected.</li>
+ *   <li>R2 passed, no TechEd decision yet → Pending.</li>
+ *   <li>R1 failed → Rejected.</li>
+ *   <li>R1 passed, no R2 or TechEd yet → Pending.</li>
+ *   <li>No round data → Pending.</li>
+ * </ol>
+ *
+ * <p>Started as a port of the original tool's decideCandidateOutcome()
+ * (panel_hit_ratio_tool.html, lines ~1908-1949). Two behaviours differ from that
+ * original, both product decisions: an in-flight candidate (R1 or R2 pass with no
+ * later decision yet) is Pending rather than Rejected, so it doesn't count as a loss
+ * against the panelist who passed them; and a TechEd decision is always honored, so
+ * the original's "TechEd toggled off, no R2 data" edge case no longer exists.
  */
 public final class FinalOutcomeResolver {
 
@@ -30,42 +36,39 @@ public final class FinalOutcomeResolver {
     public static FinalOutcomeResult resolve(CandidateProfile profile, FinalSelectSettings settings) {
         FinalOutcome outcome;
         String basis;
+        boolean r2UsedAsFinal = false;
 
         if (settings.finalStatusJoined() && profile.finalStatusJoined) {
             outcome = FinalOutcome.SELECTED;
             basis = "Final Status: Joined";
 
-        } else if (settings.techEdSelect() && profile.techEdOutcome != null) {
+        } else if (profile.techEdOutcome != null) {
             boolean pass = profile.techEdOutcome == RowOutcome.PASS;
             outcome = pass ? FinalOutcome.SELECTED : FinalOutcome.REJECTED;
             basis = "TechEd " + (pass ? "Select" : "Reject");
 
-        } else if (settings.r2Fallback() && profile.techEdOutcome == null && profile.r2Outcome != null) {
+        } else if (settings.r2Fallback() && profile.r2Outcome != null) {
             boolean pass = profile.r2Outcome == RowOutcome.PASS;
             outcome = pass ? FinalOutcome.SELECTED : FinalOutcome.REJECTED;
             basis = "R2 " + (pass ? "Select" : "Reject");
+            r2UsedAsFinal = true;
 
         } else if (profile.r2Outcome != null) {
-            // R2 (or TechEd) data exists but isn't being honored as the
-            // final signal under the current settings toggles. Real
-            // terminal data, just not the one in effect right now — still
-            // Rejected, not Pending. Matches the original exactly,
-            // including the fact that it doesn't examine profile.techEdOutcome
-            // here even if it exists but techEdSelect is off and r2Outcome
-            // is also null — a pre-existing edge case in the original tool,
-            // not something introduced or silently fixed by this port; see
-            // the architecture plan before changing it.
-            boolean pass = profile.r2Outcome == RowOutcome.PASS;
-            outcome = FinalOutcome.REJECTED;
-            basis = "R2 " + (pass ? "Select" : "Reject") + " (not used)";
+            if (profile.r2Outcome == RowOutcome.FAIL) {
+                outcome = FinalOutcome.REJECTED;
+                basis = "R2 Reject";
+            } else {
+                outcome = FinalOutcome.PENDING;
+                basis = "R2 Select — awaiting TechEd";
+            }
 
         } else if (profile.r1Outcome != null) {
             if (profile.r1Outcome == RowOutcome.FAIL) {
                 outcome = FinalOutcome.REJECTED;
                 basis = "R1 Reject";
             } else {
-                outcome = FinalOutcome.PENDING; // <-- the one intentional change; see class javadoc
-                basis = "R1 Select — awaiting R2/TechEd";
+                outcome = FinalOutcome.PENDING;
+                basis = "R1 Select — awaiting R2";
             }
 
         } else {
@@ -77,11 +80,14 @@ public final class FinalOutcomeResolver {
         if (profile.techEdRowExists && profile.techEdUnassigned) {
             append(comments, "TechEd interviewer name mismatch or not found");
         }
-        if (!profile.techEdRowExists && profile.r2Outcome == RowOutcome.PASS) {
+        if (r2UsedAsFinal && profile.r2Outcome == RowOutcome.PASS) {
             append(comments, "TechEd data not available; R2 result used as final");
         }
         if (profile.techEdConflict) {
             append(comments, "Multiple conflicting TechEd decisions found for this candidate");
+        }
+        if (!profile.techEdRowExists && profile.r2Outcome == RowOutcome.PASS && !r2UsedAsFinal) {
+            append(comments, "No TechEd data available yet");
         }
         if (!profile.techEdRowExists && profile.r2Outcome == null && profile.r1Outcome == RowOutcome.PASS) {
             append(comments, "No R2 or TechEd data available yet");

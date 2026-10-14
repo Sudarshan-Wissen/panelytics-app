@@ -43,8 +43,7 @@ public class StatsController {
             @RequestParam(defaultValue = "PANELIST,SKILL,ROUND") String groupBy,
             @RequestParam(required = false) String period, // YTD | QTD | YTY — overrides from/to when set
             @RequestParam(defaultValue = "false") boolean includePending,
-            @RequestParam(defaultValue = "true") boolean techEdSelect,
-            @RequestParam(defaultValue = "true") boolean r2Fallback,
+            @RequestParam(defaultValue = "false") boolean r2Fallback,
             @RequestParam(defaultValue = "true") boolean finalStatusJoined
     ) {
         LocalDate[] range = resolveRange(from, to, period);
@@ -53,14 +52,14 @@ public class StatsController {
                 .map(String::trim).map(String::toUpperCase).map(GroupDimension::valueOf)
                 .collect(Collectors.toSet());
 
-        FinalSelectSettings settings = new FinalSelectSettings(techEdSelect, r2Fallback, finalStatusJoined);
+        FinalSelectSettings settings = new FinalSelectSettings(r2Fallback, finalStatusJoined);
 
         // Alphabetical by name (derived from email — see PanelistIdentityResolver). Rows with no
         // name (PANELIST isn't part of this groupBy, e.g. Group By Skill/Round/Director) sort last
         // rather than dropping to the top on a null comparison.
-        return statsService.computeStats(range[0], range[1], dimensions, settings, includePending)
-                .rows().stream()
-                .map(AggregatedRowResponse::from)
+        StatsService.ComputedStats stats = statsService.computeStats(range[0], range[1], dimensions, settings, includePending);
+        return stats.rows().stream()
+                .map(row -> AggregatedRowResponse.from(row, stats.benchmark()))
                 .sorted(Comparator.comparing(AggregatedRowResponse::name, Comparator.nullsLast(String::compareToIgnoreCase)))
                 .collect(Collectors.toList());
     }
@@ -81,13 +80,12 @@ public class StatsController {
             @RequestParam(required = false) String panelist,
             @RequestParam(required = false) List<String> interviewSet,
             @RequestParam(required = false) String round,
-            @RequestParam(defaultValue = "true") boolean techEdSelect,
-            @RequestParam(defaultValue = "true") boolean r2Fallback,
+            @RequestParam(defaultValue = "false") boolean r2Fallback,
             @RequestParam(defaultValue = "true") boolean finalStatusJoined
     ) {
         LocalDate[] range = resolveRange(from, to, period);
         Round roundEnum = round == null ? null : Round.valueOf(round.trim().toUpperCase());
-        FinalSelectSettings settings = new FinalSelectSettings(techEdSelect, r2Fallback, finalStatusJoined);
+        FinalSelectSettings settings = new FinalSelectSettings(r2Fallback, finalStatusJoined);
 
         return statsService.getInterviewDetails(range[0], range[1], panelist, interviewSet, roundEnum, settings)
                 .stream().map(InterviewDetailResponse::from).collect(Collectors.toList());

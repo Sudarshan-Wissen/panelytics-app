@@ -1,0 +1,427 @@
+<title>Panelytics Architecture Diagram</title>
+<style>
+  :root{
+    --bg:#F7F8FA; --card:#FFFFFF; --border:#E2E5EB; --border-strong:#C9CEDA;
+    --fg:#1A2233; --fg-muted:#5B6478; --fg-faint:#8992A3;
+    --primary:#1A2D58; --primary-fg:#FFFFFF; --accent:#FF7E3E;
+    --good:#0F766E; --good-bg:#E1F6F1; --good-border:#B6E3D8;
+    --watch:#BE3F00; --watch-bg:#FFF1E6; --watch-border:#FAD2AE;
+    --poor:#B91C1C; --poor-bg:#FDEAEA; --poor-border:#F4C2C2;
+    --neutral:#5B6478; --neutral-bg:#EEF0F4; --neutral-border:#D8DCE5;
+    --code-bg:#F0F2F6; --shadow: 0 1px 2px rgba(20,26,45,.04), 0 8px 24px rgba(20,26,45,.06);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#12151F; --card:#181C29; --border:#2A2F40; --border-strong:#3A4055;
+      --fg:#E7E9F0; --fg-muted:#A6ADC0; --fg-faint:#767E93;
+      --primary:#4C63A6; --primary-fg:#FFFFFF; --accent:#FF9760;
+      --good:#34D399; --good-bg:#0F2B27; --good-border:#1D4B41;
+      --watch:#FB923C; --watch-bg:#33220F; --watch-border:#5A3A17;
+      --poor:#F87171; --poor-bg:#3A1717; --poor-border:#5C2323;
+      --neutral:#A6ADC0; --neutral-bg:#1F2434; --neutral-border:#333A4E;
+      --code-bg:#1F2433; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151F; --card:#181C29; --border:#2A2F40; --border-strong:#3A4055;
+    --fg:#E7E9F0; --fg-muted:#A6ADC0; --fg-faint:#767E93;
+    --primary:#4C63A6; --primary-fg:#FFFFFF; --accent:#FF9760;
+    --good:#34D399; --good-bg:#0F2B27; --good-border:#1D4B41;
+    --watch:#FB923C; --watch-bg:#33220F; --watch-border:#5A3A17;
+    --poor:#F87171; --poor-bg:#3A1717; --poor-border:#5C2323;
+    --neutral:#A6ADC0; --neutral-bg:#1F2434; --neutral-border:#333A4E;
+    --code-bg:#1F2433; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family: -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+    line-height:1.55; font-size:15px;
+  }
+  .shell{ display:flex; max-width:1220px; margin:0 auto; padding: 28px 16px 80px; gap:32px; align-items:flex-start; }
+  nav.toc{
+    position: sticky; top: 20px; flex: 0 0 220px; align-self:flex-start;
+    max-height: calc(100vh - 40px); overflow-y:auto;
+    border-right:1px solid var(--border); padding-right:16px;
+  }
+  nav.toc .kicker{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--fg-faint); font-weight:700; margin-bottom:10px; }
+  nav.toc a{ display:block; color:var(--fg-muted); text-decoration:none; font-size:13px; padding:5px 0; border-left:2px solid transparent; padding-left:10px; margin-left:-1px; }
+  nav.toc a:hover{ color:var(--fg); }
+  main{ flex:1 1 auto; min-width:0; }
+
+  header.doc-head{
+    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 70%, black 15%));
+    color:var(--primary-fg); border-radius:16px; padding:32px clamp(18px,4vw,40px); margin-bottom:28px; box-shadow:var(--shadow);
+  }
+  header.doc-head .eyebrow{ font-size:12px; text-transform:uppercase; letter-spacing:.1em; opacity:.75; font-weight:700; }
+  header.doc-head h1{ font-size:clamp(22px,3.2vw,32px); margin:8px 0 6px; line-height:1.15; }
+  header.doc-head p.sub{ opacity:.88; max-width:64ch; margin:0 0 18px; font-size:14.5px; }
+  .meta-row{ display:flex; flex-wrap:wrap; gap:10px 22px; font-size:12.5px; opacity:.85; border-top:1px solid rgba(255,255,255,.22); padding-top:14px; }
+  .meta-row b{ opacity:1; font-weight:700; }
+
+  section.card{
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding: 26px clamp(16px,3.5vw,34px); margin-bottom:20px; box-shadow:var(--shadow);
+    scroll-margin-top: 20px;
+  }
+  section.card h2{ font-size:19px; margin:0 0 4px; font-weight:700; }
+  section.card > .desc{ color:var(--fg-muted); font-size:13.5px; margin: 4px 0 18px; }
+  h3{ font-size:14.5px; margin: 18px 0 8px; color:var(--fg-muted); text-transform:uppercase; letter-spacing:.03em; }
+  p{ margin:0 0 12px; }
+  ul,ol{ margin:0 0 14px; padding-left:22px; }
+  li{ margin-bottom:6px; }
+  strong{ color:var(--fg); }
+  code{ background:var(--code-bg); border-radius:4px; padding:1px 6px; font-size:.88em; font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; }
+
+  table{ width:100%; border-collapse:collapse; margin: 6px 0 18px; font-size:13.5px; }
+  th,td{ text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ color:var(--fg-muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  tr:last-child td{ border-bottom:none; }
+  .tw{ overflow-x:auto; }
+
+  .diagram-wrap{ border:1px solid var(--border); border-radius:12px; background:var(--code-bg); padding:18px; overflow-x:auto; margin: 6px 0 8px; }
+  .diagram-wrap pre.mermaid{ margin:0; min-width:640px; }
+  .caption{ color:var(--fg-muted); font-size:12.5px; margin: 0 0 20px; }
+
+  .legend{ display:flex; flex-wrap:wrap; gap:16px; font-size:12.5px; color:var(--fg-muted); margin: 4px 0 18px; }
+  .legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .swatch{ width:12px; height:12px; border-radius:3px; display:inline-block; border:1px solid var(--border-strong); }
+
+  .callout{ border:1px solid var(--border-strong); background: var(--code-bg); border-radius:10px; padding:14px 16px; margin: 6px 0 18px; font-size:13.5px; }
+  .callout .label{ display:flex; align-items:center; gap:7px; margin-bottom:6px; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--fg-muted); }
+
+  @media (max-width:900px){
+    .shell{ flex-direction:column; }
+    nav.toc{ position:static; width:100%; max-height:none; border-right:none; border-bottom:1px solid var(--border); padding-right:0; padding-bottom:14px; }
+  }
+</style>
+
+<div class="shell">
+  <nav class="toc">
+    <div class="kicker">Contents</div>
+    <a href="#howtoread">How to read this</a>
+    <a href="#highlevel">High-level architecture</a>
+    <a href="#backend">Backend component diagram</a>
+    <a href="#frontend">Frontend component diagram</a>
+    <a href="#seq-upload">Sequence: upload to dashboard</a>
+    <a href="#seq-drill">Sequence: row drill-down</a>
+    <a href="#legend">Status key</a>
+    <a href="#refs">References</a>
+  </nav>
+
+  <main>
+    <header class="doc-head">
+      <div class="eyebrow">Low-level architecture diagram, Internal Wissen tool</div>
+      <h1>Panelytics: Architecture Diagrams</h1>
+      <p class="sub">Two levels of the same system: a high-level view of the major building blocks (today's running system and the target state from the production plan), and a low-level, class- and package-level view of what calls what, which paths are real today versus stubbed or dormant, and how a request actually moves through the stack for the two flows that matter most, uploading a workbook and drilling into a row.</p>
+      <div class="meta-row">
+        <span><b>Branch:</b> feature-grid-ui-changes</span>
+        <span><b>Prepared:</b> 24 Sep 2026 · <b>Updated:</b> 7 Oct 2026</span>
+        <span><b>Companion:</b> Functional Specification, Panelytics Application Design Document</span>
+        <span><b>Scope:</b> As-built, not target architecture</span>
+      </div>
+    </header>
+
+    <section class="card" id="howtoread">
+      <h2>How to read this</h2>
+      <p>This page has two levels. The <strong>high-level section</strong> is the system-context view: major building blocks, not individual classes, useful for a first look or a non-engineering audience. Everything after it is <strong>low-level</strong>: every node is a real class, file, or endpoint that exists in the repository today, not a conceptual placeholder. Where a node represents work that is not actually wired up yet, it says so directly in the label rather than being drawn the same way as a live path.</p>
+      <p>The low-level section gives two diagrams for the static structure (what depends on what), and two sequence diagrams for the dynamic behavior (what actually happens, in what order, for the two flows a user triggers most): uploading a workbook through to seeing the dashboard, and expanding a row to see the interviews behind it.</p>
+    </section>
+
+    <section class="card" id="highlevel">
+      <h2>High-level architecture</h2>
+      <p class="desc">The system-context view: major building blocks only. Two states, because they are meaningfully different systems today versus once the production plan's later phases land.</p>
+
+      <h3>Current state, what is actually running</h3>
+      <div class="diagram-wrap">
+<pre class="mermaid">
+flowchart LR
+  User["Panel lead or manager"]
+  FE["Panelytics Web App, React and TypeScript"]
+  BE["Panelytics API, Java, Spring Boot"]
+  Mem["In-memory upload store, session only, cleared on restart"]
+  DB[("H2 database, dev only, empty, resets on restart")]
+
+  User -->|"uploads .xlsx workbook"| FE
+  FE <-->|"REST, JSON"| BE
+  BE --> Mem
+  BE -.->|"fallback path, currently empty"| DB
+</pre>
+      </div>
+      <p class="caption">Three boxes and one dotted, unused fallback path. There is no persistence, no auth, and no live external system integration yet; a workbook upload is the entire data story.</p>
+
+      <h3>Target state, from the production architecture plan</h3>
+      <div class="diagram-wrap">
+<pre class="mermaid">
+flowchart LR
+  subgraph Sources["Data sources"]
+    EX["Excel upload, session preview"]
+    IN["Interview Ninja weekly report email, R1 and R2, future"]
+    MB["Panelytics mailbox on the report distribution list, future"]
+    ZH["Zoho Recruit API, TechEd, future"]
+    DIR["Director API, panelist to current director, future"]
+  end
+
+  subgraph Backend["Panelytics API, Java, Spring Boot"]
+    ADAPT["Data source adapters"]
+    DOMAIN["Domain core"]
+    SCHED["Scheduler, monthly report job"]
+    REPORT["Report engine, PDF and Excel"]
+    AUTH["Auth and RBAC"]
+  end
+
+  DB[("PostgreSQL, interviews, candidates, panelists, directors, reports")]
+  BLOB[("Blob storage, raw uploads, generated reports")]
+  GRAPH["Microsoft Graph, sendMail"]
+  FE["Panelytics Web App, React and TypeScript"]
+
+  EX --> ADAPT
+  IN -.future.-> MB
+  MB -.future, append with duplicate check.-> ADAPT
+  ZH -.future.-> ADAPT
+  DIR -.future.-> ADAPT
+  ADAPT --> DOMAIN
+  DOMAIN --> DB
+  DOMAIN --> BLOB
+  SCHED --> REPORT
+  REPORT --> DB
+  REPORT --> GRAPH
+  FE <--> Backend
+  Backend <--> DB
+</pre>
+      </div>
+      <p class="caption">Adapted from <code>panelytics_production_architecture_plan.md</code>, section 2, and updated for the Functional Specification. The adapter interface is the hinge: Excel upload is the one real implementation today. R1/R2 data will arrive as a weekly Interview Ninja Excel report emailed to a Panelytics mailbox, not through an Interview Ninja API; the email adapter parses the attachment with the Excel column rules and appends rows, skipping duplicates. TechEd comes from the Zoho API and director mapping from a director API, whose details are still awaited; until it exists every panelist is "Unassigned".</p>
+
+      <h4>What the target state adds</h4>
+      <div class="tw"><table>
+        <tr><th>Building block</th><th>Today</th><th>Target</th></tr>
+        <tr><td>Database</td><td>H2, in-memory, empty</td><td>PostgreSQL, durable, actually populated</td></tr>
+        <tr><td>File storage</td><td>None</td><td>Blob storage for raw uploads and generated reports</td></tr>
+        <tr><td>Ingestion</td><td>Excel upload only</td><td>Excel upload, plus the weekly Interview Ninja email report (R1/R2), the Zoho API (TechEd) and the director API</td></tr>
+        <tr><td>Reporting</td><td>None</td><td>Scheduler plus report engine, emailed via Microsoft Graph</td></tr>
+        <tr><td>Auth</td><td>None, every endpoint open</td><td>Azure AD backed auth and role-based access</td></tr>
+      </table></div>
+    </section>
+
+    <section class="card" id="backend">
+      <h2>Backend component diagram</h2>
+      <p class="desc">Spring MVC controllers down through the framework-free domain core, including the ingestion adapters and the persistence layer that exists but is not currently being written to.</p>
+      <div class="diagram-wrap">
+<pre class="mermaid">
+flowchart TB
+  FEClient["Frontend: api/client.ts"]
+
+  subgraph API["API layer, Spring MVC controllers"]
+    UploadCtl["UploadController"]
+    StatsCtl["StatsController"]
+    PendingCtl["PendingController"]
+    DirCtl["DirectorController"]
+  end
+
+  subgraph SVC["Service layer"]
+    StatsSvc["StatsService"]
+    Store["ExcelUploadStore, in-memory, session-scoped"]
+    Period["PeriodResolver"]
+  end
+
+  subgraph DOMAIN["Domain core, zero framework dependencies"]
+    RoundDet["RoundDetector"]
+    ResultMap["ResultMapper"]
+    SkillExt["SkillExtractor"]
+    ProfileBuilder["CandidateProfileBuilder"]
+    OutcomeResolver["FinalOutcomeResolver, tri-state outcome"]
+    Aggregator["StatsAggregator"]
+    IdentityRes["PanelistIdentityResolver"]
+    GateRes["NextGateResolver"]
+    StatusLabeler["ResultStatusLabeler"]
+    SkillMapper["SkillDisplayNameMapper"]
+  end
+
+  subgraph INGEST["Ingestion adapters"]
+    AdapterIf["DataSourceAdapter, interface"]
+    ExcelAdapter["ExcelUploadAdapter, Apache POI, real and working"]
+    NinjaAdapter["InterviewNinjaAdapter, stub, throws UnsupportedOperationException"]
+    ZohoAdapter["ZohoAdapter, stub, throws UnsupportedOperationException"]
+  end
+
+  subgraph PERSIST["Persistence, written but not populated today"]
+    Repos["Interview, Panelist, Director, UploadBatch repositories"]
+    Entities["JPA entities"]
+  end
+
+  DB[("H2 in-memory dev DB / PostgreSQL target")]
+
+  FEClient -->|"POST /api/uploads"| UploadCtl
+  FEClient -->|"GET /api/stats"| StatsCtl
+  FEClient -->|"GET /api/stats/rows"| StatsCtl
+  FEClient -->|"GET /api/pending"| PendingCtl
+  FEClient -->|"GET, POST /api/directors*"| DirCtl
+
+  UploadCtl --> ExcelAdapter
+  ExcelAdapter --> RoundDet
+  ExcelAdapter --> ResultMap
+  ExcelAdapter --> SkillExt
+  ExcelAdapter --> Store
+
+  AdapterIf -.implements.-> ExcelAdapter
+  AdapterIf -.implements.-> NinjaAdapter
+  AdapterIf -.implements.-> ZohoAdapter
+
+  StatsCtl --> StatsSvc
+  PendingCtl --> StatsSvc
+  DirCtl --> Repos
+
+  StatsSvc --> Period
+  StatsSvc -->|"store has rows"| Store
+  StatsSvc -->|"else, fallback"| Repos
+  Repos --> Entities
+  Entities --> DB
+
+  Store --> ProfileBuilder
+  Repos --> ProfileBuilder
+  ProfileBuilder --> OutcomeResolver
+  OutcomeResolver --> Aggregator
+  Aggregator --> StatsSvc
+  StatsSvc --> IdentityRes
+  StatsSvc --> GateRes
+  StatsSvc --> StatusLabeler
+  StatsSvc --> SkillMapper
+</pre>
+      </div>
+      <p class="caption">Read the dotted arrows as "implements." The persistence branch on the right is fully wired but sits dormant: nothing in the current Excel-upload path writes to it, so it only starts mattering once a live adapter (Interview Ninja or Zoho) exists to populate it.</p>
+    </section>
+
+    <section class="card" id="frontend">
+      <h2>Frontend component diagram</h2>
+      <p class="desc">React Router down to the two files that do almost all of the work, <code>DashboardPage.tsx</code> and <code>ResultsGrid.tsx</code>.</p>
+      <div class="diagram-wrap">
+<pre class="mermaid">
+flowchart TB
+  Routes["routes/index.tsx"]
+  Navbar["Navbar, ThemeToggle"]
+  Home["HomePage"]
+  Landing["Hero, HeroVisual, RatioGuideModal"]
+  Dash["DashboardPage.tsx"]
+  Grid["ResultsGrid.tsx, ag-Grid table"]
+  Client["api/client.ts"]
+  Types["api/types.ts, mirrors backend DTOs"]
+  Formula["utils/customRatio.ts"]
+  Shared["utils/dashboardShared.ts"]
+  ThemeProv["providers/theme-provider.tsx"]
+  Backend["Backend API, see backend diagram"]
+
+  Routes --> Navbar
+  Routes --> Home
+  Routes --> Dash
+  Home --> Landing
+  Dash --> Grid
+  Dash --> Client
+  Grid --> Client
+  Client --> Types
+  Grid --> Formula
+  Dash --> Shared
+  Grid --> Shared
+  Navbar --> ThemeProv
+  Client -->|"HTTP, JSON"| Backend
+</pre>
+      </div>
+      <p class="caption">There is no external state-management library anywhere in the frontend; <code>DashboardPage.tsx</code> and <code>ResultsGrid.tsx</code> hold all state locally with <code>useState</code>/<code>useEffect</code>, and pass data down as props.</p>
+    </section>
+
+    <section class="card" id="seq-upload">
+      <h2>Sequence: workbook upload to dashboard render</h2>
+      <p class="desc">The one fully real, end-to-end data path in the system today.</p>
+      <div class="diagram-wrap">
+<pre class="mermaid">
+sequenceDiagram
+  participant U as "User"
+  participant FE as "DashboardPage.tsx"
+  participant API as "api/client.ts"
+  participant UC as "UploadController"
+  participant EA as "ExcelUploadAdapter"
+  participant ST as "ExcelUploadStore"
+  participant SC as "StatsController"
+  participant SS as "StatsService"
+  participant AG as "StatsAggregator"
+  participant GR as "ResultsGrid.tsx"
+
+  U->>FE: drop .xlsx, click Ingest File
+  FE->>API: uploadWorkbook(file, sheet names)
+  API->>UC: POST /api/uploads, multipart
+  UC->>EA: parse workbook
+  EA->>EA: RoundDetector, ResultMapper, SkillExtractor per row
+  EA->>ST: replace(parsedRows)
+  UC-->>API: UploadResponse, rowsExcluded
+  API-->>FE: success
+  FE->>API: fetchStats(groupBy, period, includePending)
+  API->>SC: GET /api/stats
+  SC->>SS: computeStats(range, dimensions, settings)
+  SS->>ST: read rows, store has data
+  SS->>SS: CandidateProfileBuilder, then FinalOutcomeResolver per candidate
+  SS->>AG: aggregate(profiles, dimensions)
+  AG-->>SS: AggregatedRow list
+  SS-->>SC: aggregated result
+  SC-->>API: AggregatedRowResponse list, JSON
+  API-->>FE: rows
+  FE->>GR: render(statsRows)
+  GR->>GR: compute Verdict score per row, client side
+</pre>
+      </div>
+      <p class="caption">The Verdict score shown in the grid is computed entirely in <code>ResultsGrid.tsx</code> after the response lands; the backend never sees or returns it today.</p>
+    </section>
+
+    <section class="card" id="seq-drill">
+      <h2>Sequence: row drill-down</h2>
+      <p class="desc">What happens when a panel lead expands a panelist row to see the interviews behind it.</p>
+      <div class="diagram-wrap">
+<pre class="mermaid">
+sequenceDiagram
+  participant U as "User"
+  participant GR as "ResultsGrid.tsx"
+  participant API as "api/client.ts"
+  participant SC as "StatsController"
+  participant SS as "StatsService"
+  participant NG as "NextGateResolver"
+
+  U->>GR: click a panelist row
+  GR->>GR: toggleRowExpansion(rowKey)
+  GR->>API: request row details
+  API->>SC: GET /api/stats/rows
+  SC->>SS: getInterviewDetails(panelist, interviewSets, round)
+  SS->>SS: filter the matching InterviewRow list
+  SS->>NG: resolve(row, profile, finalDecision) per interview
+  NG-->>SS: NextGateStatus, cleared, not cleared, pending, or NA
+  SS-->>SC: InterviewDetail list
+  SC-->>API: InterviewDetailResponse list, JSON
+  API-->>GR: details
+  GR->>GR: render round breakdown and interview list as a full-width row
+</pre>
+      </div>
+      <p class="caption">A candidate rejected at the current round resolves to <code>NA</code>, not <code>PENDING</code>, which is what lets the UI show a dash instead of implying a next round is still coming.</p>
+    </section>
+
+    <section class="card" id="legend">
+      <h2>Status key</h2>
+      <p>Rather than color-coding the diagrams (which can be lost in export or under color-vision differences), every node that is not a fully live path says so in its own label. Summarized here:</p>
+      <div class="tw"><table>
+        <tr><th>Label wording</th><th>Meaning</th></tr>
+        <tr><td>No qualifier</td><td>Live: this class or endpoint runs in the current data path for an Excel upload.</td></tr>
+        <tr><td>"real and working"</td><td>Explicitly confirmed live, called out where it might otherwise be assumed stubbed (<code>ExcelUploadAdapter</code>).</td></tr>
+        <tr><td>"stub, throws UnsupportedOperationException"</td><td>Present in the codebase, implements the interface, but calling it fails on purpose. Phase 4 work.</td></tr>
+        <tr><td>"written but not populated today"</td><td>Fully implemented (entities, repositories, migrations) but nothing in the current upload path writes to it.</td></tr>
+      </table></div>
+    </section>
+
+    <section class="card" id="refs">
+      <h2>References</h2>
+      <ul>
+        <li><code>docs/FUNCTIONAL_SPEC.md</code>, the source of truth for business rules and the agreed changes to build.</li>
+        <li><strong>Panelytics Application Design Document</strong>, the companion document this diagram set drops one level below (system overview, API reference, data model, build status).</li>
+        <li><strong>Panelytics PRD</strong>, product scope and roadmap this architecture supports.</li>
+        <li><code>panelytics_production_architecture_plan.md</code>, the target-state architecture these diagrams are progressing toward.</li>
+      </ul>
+    </section>
+  </main>
+</div>

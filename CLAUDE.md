@@ -15,6 +15,7 @@ panelytics-app/
 ├── frontend/    React 19 + TypeScript, Vite build
 ├── smoke/       Dependency-free smoke test for the backend domain layer
 ├── vanilla/     Standalone HTML/CSS/JS prototype (not wired to backend/frontend)
+├── docs/        Functional spec (source of truth), PRD, application design, architecture diagrams
 └── data/        Sample dataset extracted from the sample workbooks, for reference
 ```
 
@@ -33,12 +34,22 @@ not built or imported by `backend/` or `frontend/`. `Book 35.xlsx` /
 are sample workbooks/data used to exercise ingestion and are not real
 candidate data.
 
-`VERDICT_TABLE_SPEC.md` (repo root) specs the in-progress results-table
-work — the Verdict/Efficiency column, Selection %, the median benchmark
-and the per-interview row expansion. Read it before touching the
-dashboard table or the metric functions in `DashboardPage.tsx`; its §0
-lists the places the shipped code and the design still disagree, and
-those are unsettled product decisions, not bugs to fix on sight.
+`docs/FUNCTIONAL_SPEC.md` is the **source of truth for product
+behaviour**: final-outcome rules, Pass Rate, the per-round PRMedian
+benchmark and deviation, Hit Ratio, the Verdict score, the four Group By
+views, grid columns, time periods, the Pending tab and API-mode ingestion.
+Read it before touching any business rule, metric, the dashboard table or
+ingestion. Its "Changes to build" table lists where the current code still
+differs from the agreed behaviour; those are settled decisions waiting to
+be implemented, and its "Open decisions" table lists what is still waiting
+on other teams. The rest of `docs/` (PRD, application design, architecture
+diagrams) is kept in line with it.
+
+`VERDICT_TABLE_SPEC.md` (repo root) is the earlier design spec for the
+results table. Its product decisions (Selection % numerator, mean vs.
+median benchmark, rules vs. composite) are superseded by
+`docs/FUNCTIONAL_SPEC.md`; it is still useful for colour tokens, contrast
+and mark specs (§5, §7).
 
 Read `backend/README.md` and `frontend/README.md` before making
 non-trivial changes to either side — they document what's verified vs.
@@ -55,32 +66,21 @@ One rule was deliberately changed in the port (see
 now resolves to `PENDING` instead of silently reading as `REJECTED`. A
 second, adjacent edge case (TechEd data exists but the "use TechEd"
 setting is toggled off, and there's no R2 data either) was **deliberately
-left as-is** — it's flagged in a code comment as a product decision to
-revisit, not something to "fix" opportunistically.
+left as-is** in the port. That decision has since been made in
+`docs/FUNCTIONAL_SPEC.md`: a TechEd decision is always final when it
+exists, the R2 fallback is off by default, and an R2 pass with no TechEd
+yet is `PENDING`. Implemented and tested (`FinalOutcomeResolverTest`).
 
-## First thing to do here
+## Build status
 
-The backend was built in a sandboxed environment with **no route to
-Maven Central** (confirmed via a direct 403 from `repo.maven.apache.org`),
-so only the dependency-free `domain/` package was ever actually compiled
-and run there — via plain `javac`/`java`, not Maven, covered by a
-22-assertion smoke test (`smoke/SmokeTest.java`, all passing). Everything
-else in the backend — ingestion (Apache POI), persistence (Spring Data
-JPA), the service layer, and the REST controllers — is written and
-reviewed but **has never been compiled with Maven**, only read for
-correctness.
+The full backend now compiles and its tests pass with `mvn clean test`
+(60 tests, verified 7 Oct 2026), and the app has been run end to end
+against the sample workbook. `smoke/SmokeTest.java` predates the
+`resultLabel` field on `InterviewRow` and no longer compiles; the JUnit
+suite under `backend/src/test` supersedes it.
 
-If you have real internet access, close that gap first:
-
-```bash
-cd backend
-mvn clean test
-```
-
-If that fails, it's most likely a missing import, a Spring annotation
-typo, or a POI API mismatch — not a business-logic bug, since the logic
-itself was already verified independently. Fix compile errors there
-before trusting anything above the `domain/` package.
+`docs/IMPLEMENTATION_PLAN.md` records the functional-spec build step by
+step, with what each step verified and findings worth a product check.
 
 ## Backend: backend/
 
@@ -88,8 +88,9 @@ Java 21, Spring Boot 3.3, Maven. Key facts:
 
 - `domain/` and `domain/model/` — **zero dependencies outside the JDK**.
   This is the correctness-critical business logic (round detection,
-  pass/fail mapping, final-outcome resolution, weighted aggregation
-  across arbitrary group-by dimensions). If you're asked to change a
+  pass/fail mapping, final-outcome resolution, aggregation across
+  arbitrary group-by dimensions, the per-round PRMedian benchmark in
+  `PassRateBenchmark`, and the Verdict in `VerdictScorer`). If you're asked to change a
   business rule, it almost certainly lives here. Keep it framework-free —
   that's what makes it independently testable and portable.
 - `ingestion/` — `DataSourceAdapter` interface with one real
@@ -145,15 +146,16 @@ Current actual structure:
   longest file in the frontend. Fetches real data via `fetchStats` /
   `uploadWorkbook` from `src/api/client.ts`; Group By and Time Period
   drive the request, and the "Live API Mode" vs. "Excel Upload" toggle
-  switches ingestion path for real. It also holds the whole derived-metric
-  layer as module-level pure functions above the component —
-  `selectionRatePct` (selectedCount / interviews), `deviationFromMedian`,
-  `getEfficiency` (the rule-based Very Good / Good / Needs Improvement
-  band that replaced the old Signal column), `rowToFormulaVars`,
-  `weightedAverage`. Change a metric definition here, not in the JSX.
-  Note `srMedian` (~line 303) is computed with `weightedAverage`, so
-  despite the name it is an interview-weighted mean, not a median — see
-  `VERDICT_TABLE_SPEC.md` §4 before relying on it.
+  switches ingestion path for real. It renders the filter bar and KPI
+  cards and hands the rows to `ResultsGrid`.
+- `src/pages/ResultsGrid.tsx` — the ag-Grid results table (sort, search,
+  pagination, row expansion, verdict popover, custom columns), with its
+  own columns and expansion per Group By view (`viewCols`,
+  `CHILD_DIMENSIONS`). It does **not** compute metrics: Pass Rate,
+  PRMedian, Deviation and the Verdict arrive from the API, computed by
+  `domain/PassRateBenchmark` and `domain/VerdictScorer` on the backend.
+  Change a metric definition there (with its tests), not in the grid.
+- `src/pages/PendingTable.tsx` — the Pending tab.
 - `src/features/navigation/` — `Navbar`, `ThemeToggle`.
 - `src/providers/theme-provider.tsx` + `src/hooks/use-theme.ts` — light/dark
   theme context, persisted to `localStorage` under `panelytics-theme`.
@@ -164,7 +166,7 @@ Current actual structure:
 - `src/utils/customRatio.ts` — the user-defined-formula engine ported from
   `panel_hit_ratio_tool.html`: `evaluateFormula`, `validateFormula`, and
   the variable names a formula may reference (`Interviews`, `Passes`,
-  `HitRatio`, `SelectionRate`, `SRMedian`, …).
+  `HitRatio`, `PassRate`, `PRMedian`, `Deviation`, `Rejects`, …).
 - `src/styles/tokens.css` — design tokens (Wissen Navy `#1A2D58`, Orange
   `#FF7E3E`). Reuse these CSS variables rather than hardcoding colors.
   It follows **Shadcn naming** (`--background`, `--foreground`, `--card`,
@@ -177,9 +179,9 @@ Current actual structure:
   while `--accent-color` is orange.
 - CSS Modules (`*.module.css`) are the styling convention throughout,
   colocated with their component.
-- `recharts` and `ag-grid-react` are both in `package.json` but currently
-  unused (no imports anywhere in `src/`) — don't assume a chart or grid
-  component exists.
+- `ag-grid-react` backs `ResultsGrid.tsx`. `recharts` is in
+  `package.json` but unused (no imports anywhere in `src/`) — don't assume
+  a chart component exists.
 
 The dashboard is already wired to the backend, so it needs the backend
 running to show anything. `VITE_API_BASE` is read in `src/api/client.ts`
@@ -200,10 +202,13 @@ Per the phased plan in `panelytics_production_architecture_plan.md`:
 - **Phase 3** — monthly report generation (PDF/Excel), scheduled email to
   a distribution list, on-demand past-month download. No backend
   endpoint or frontend UI for this yet.
-- **Phase 4** — live Interview Ninja (R1/R2) and Zoho (TechEd) API
-  adapters. Stubbed as described above; Excel upload is the only working
-  ingestion path on the backend today (and even that isn't yet wired to
-  the current frontend — see above).
+- **Phase 4** — API-mode ingestion, as defined in
+  `docs/FUNCTIONAL_SPEC.md`: R1/R2 from the weekly Interview Ninja Excel
+  report emailed to a Panelytics mailbox (appended, skipping duplicates —
+  there is no Interview Ninja API), TechEd from the Zoho API, and
+  panelist-to-director mapping from a director API. Until the director API
+  exists every panelist is "Unassigned". The adapters are stubbed as
+  described above; Excel upload is the only working ingestion path today.
 - **Phase 5** — auth (Azure AD/Entra ID), observability, CI/CD.
 
 Don't build ahead into these phases unless explicitly asked — the plan

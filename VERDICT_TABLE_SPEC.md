@@ -1,5 +1,15 @@
 # Verdict table — implementation spec
 
+> **Superseded for product decisions (7 Oct 2026).** `docs/FUNCTIONAL_SPEC.md`
+> is now the source of truth. It settles the open items below: the
+> benchmark is **Pass Rate** (not Selection Rate) compared with **PRMedian**,
+> a true median per round that leaves out panelists under 5 interviews; the
+> composite verdict stays (40/25/25/10, Good/OK/Bad, 5-interview Low sample
+> gate) with Calibration against PRMedian and Downstream counted round by
+> round; pending candidates are excluded from Hit Ratio by default. §0, §3,
+> §4 and §8 below are kept as history. §5 (colour tokens and contrast) and
+> §7 (mark specs) still apply.
+
 Design canvas: "Panel Verdict Table Design" in Sudarshan's Claude artifacts
 (4 artboards: Main table, Verdict popover, Edge cases, Design notes).
 

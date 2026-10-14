@@ -14,15 +14,22 @@ import {
   type RowClickedEvent,
   type RowHeightParams,
 } from 'ag-grid-community';
-import { ApiError, fetchRowDetails } from '../api/client';
-import type { AggregatedRowResponse, InterviewDetailResponse, NextGateStatus, RoundStats } from '../api/types';
+import { ApiError, fetchRowDetails, fetchStats } from '../api/client';
+import type {
+  AggregatedRowResponse,
+  GroupDimension,
+  InterviewDetailResponse,
+  NextGateStatus,
+  RoundStats,
+  VerdictBand as VerdictBandApi,
+} from '../api/types';
 import {
   evaluateFormula,
   formulaReferencesNullVar,
   type CustomRatioColumn,
   type CustomRatioVars,
 } from '../utils/customRatio';
-import { GROUP_LABEL, PERIOD_LABEL, periodToRange, weightedAverage, type GroupByOption, type PeriodOption } from '../utils/dashboardShared';
+import { GROUP_LABEL, periodLabel, periodToRange, type GroupByOption, type PeriodSelection } from '../utils/dashboardShared';
 import styles from './DashboardPage.module.css';
 import gridStyles from './ResultsGrid.module.css';
 
@@ -70,42 +77,59 @@ const gridTheme = themeQuartz.withParams({
 
 const PAGE_SIZE = 20;
 
+/** Table title per Group By view — each answers a different question (docs/FUNCTIONAL_SPEC.md). */
+const VIEW_TITLE: Record<GroupByOption, string> = {
+  panelist: 'Panel Pass Rate & Calibration',
+  skill: 'Panel Capacity by Skill',
+  round: 'Pass Funnel by Round',
+  director: 'Director Rollup',
+};
+
 /** Row-key/detail-header/popover text — falls back down the chain when Panelist isn't part of the active Group By. */
 function rowLabel(row: AggregatedRowResponse): string {
   return row.name ?? row.email ?? row.skills[0] ?? 'Unassigned';
 }
 
-/**
- * Selected / Interviews Taken, as a percentage — how many of this row's interviews ultimately
- * resulted in a final SELECTED outcome. Also backs the Ratio Guide's `SelectionRate` formula
- * variable, `SRMean` (the interview-weighted benchmark below), and Verdict's calibration
- * sub-score, so all four stay consistent with what the Selection Rate column shows.
- */
-function selectionRatePct(row: AggregatedRowResponse): number | null {
-  return row.interviews === 0 ? null : (100 * row.selectedCount) / row.interviews;
+/** What a row *is* in each Group By view — the label in its first column and in expansion headers. */
+function groupRowLabel(row: AggregatedRowResponse, groupBy: GroupByOption): string {
+  if (groupBy === 'skill') return row.skills.join(', ') || 'Unspecified';
+  if (groupBy === 'round') return row.round ? (ROUND_LABEL[row.round] ?? row.round) : '—';
+  if (groupBy === 'director') return row.director ?? 'Unassigned';
+  return rowLabel(row);
 }
 
-/** Same idea as selectionRatePct, but for one round's own RoundStats (r1/r2/techEd) rather than the whole row. */
-function roundSelectionRatePct(stats: RoundStats): number | null {
-  return stats.interviews === 0 ? null : (100 * stats.selectedCount) / stats.interviews;
+/** "Java 4 · Python 2" — distinct panels per skill, most panels first (Group By Director). */
+function panelsBySkillLabel(row: AggregatedRowResponse): string {
+  return Object.entries(row.panelsBySkill)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([skill, count]) => `${skill} ${count}`)
+    .join(' · ');
 }
 
-/** Maps a table row (plus the current SR Mean benchmark) onto the variable names custom formulas can reference. */
-function rowToFormulaVars(row: AggregatedRowResponse, srMean: number | null): CustomRatioVars {
+function interviewsPerPanel(row: AggregatedRowResponse): number | null {
+  return row.panelCount === 0 ? null : row.interviews / row.panelCount;
+}
+
+function pct(value: number | null): string {
+  return value === null ? '—' : `${value.toFixed(1)}%`;
+}
+
+/** Maps a table row onto the variable names custom formulas can reference (see RatioGuideModal / customRatio.ts). */
+function rowToFormulaVars(row: AggregatedRowResponse): CustomRatioVars {
   return {
     Interviews: row.interviews,
     Passes: row.passes,
-    Fails: row.interviews - row.passes,
+    Rejects: row.interviews - row.passes,
     ClearedR2: row.clearedR2,
     ClearedTechEd: row.clearedTechEd,
     Selected: row.selectedCount,
     Rejected: row.rejectedCount,
     Pending: row.pendingCount,
     PassRate: row.passRatePct,
+    PRMedian: row.prMedianPct,
+    Deviation: row.deviationPp,
     DownstreamRejectRate: row.downstreamRejectRatePct,
     HitRatio: row.hitRatioPct,
-    SelectionRate: selectionRatePct(row),
-    SRMean: srMean,
   };
 }
 
@@ -133,52 +157,16 @@ function roundStatsFor(row: AggregatedRowResponse, round: string): RoundStats {
   return row.techEd;
 }
 
-/** How far this row's Selection Rate sits from the SR Mean benchmark, in percentage points. Signed: positive = above the mean. */
-function deviationFromMean(row: AggregatedRowResponse, srMean: number | null): number | null {
-  const selectionRate = selectionRatePct(row);
-  return selectionRate === null || srMean === null ? null : selectionRate - srMean;
-}
-
-const MIN_SAMPLE_INTERVIEWS = 5; // below this, the band is withheld — badge reads "Low sample" regardless of score
-const TARGET_SAMPLE_INTERVIEWS = 10; // sample-size confidence sub-score saturates here
-const VERDICT_WEIGHTS = { hitRatio: 0.4, calibration: 0.25, downstreamSurvival: 0.25, sampleConfidence: 0.1 };
+const MIN_SAMPLE_INTERVIEWS = 5; // mirrors PassRateBenchmark.MIN_SAMPLE_INTERVIEWS on the backend — popover copy only
 
 type VerdictBand = 'good' | 'ok' | 'bad' | 'insufficient';
 
-/**
- * The four inputs behind the composite verdict score (VERDICT_TABLE_SPEC.md §3 / "Panel Verdict Table
- * Design" canvas), each rescaled to 0-100:
- *  - hitRatio: this row's own hitRatioPct — did round-level passes convert to a final select?
- *  - calibration: closeness of Selection Rate to the SR Mean, using *absolute* deviation — over- and
- *    under-selecting are both calibration problems.
- *  - downstreamSurvival: of this row's passes, how many cleared the immediately-next gate
- *    (R1→clearedR2, R2→clearedTechEd). TechEd has no next round, so the final-select count substitutes
- *    as the downstream event there — deliberately a different population from hitRatio everywhere else,
- *    so the two don't end up weighting one measurement twice.
- *  - sampleConfidence: a light thumb on the scale for interview volume — sample size is handled more
- *    decisively by the MIN_SAMPLE_INTERVIEWS gate below, not by this term alone.
- */
+/** The four 0–100 inputs behind the composite verdict, as computed by the backend's VerdictScorer. */
 interface VerdictBreakdown {
   hitRatio: number | null;
   calibration: number | null;
   downstreamSurvival: number | null;
   sampleConfidence: number;
-}
-
-function getVerdictBreakdown(row: AggregatedRowResponse, srMean: number | null): VerdictBreakdown {
-  const deviation = deviationFromMean(row, srMean);
-  const calibration =
-    deviation === null || srMean === null || srMean === 0
-      ? null
-      : Math.max(0, 100 - (Math.abs(deviation) / srMean) * 100);
-
-  const clearedNext = row.round === 'R1' ? row.clearedR2 : row.round === 'R2' ? row.clearedTechEd : null;
-  const downstreamNumerator = clearedNext ?? row.selectedCount;
-  const downstreamSurvival = row.passes === 0 ? null : Math.min(100, (100 * downstreamNumerator) / row.passes);
-
-  const sampleConfidence = Math.min(100, (row.interviews / TARGET_SAMPLE_INTERVIEWS) * 100);
-
-  return { hitRatio: row.hitRatioPct, calibration, downstreamSurvival, sampleConfidence };
 }
 
 interface Verdict {
@@ -190,35 +178,35 @@ interface Verdict {
   breakdown: VerdictBreakdown;
 }
 
-/**
- * Composite = 0.40×HitRatio + 0.25×Calibration + 0.25×DownstreamSurvival + 0.10×SampleConfidence,
- * banded Bad (0-49) / OK (50-74) / Good (75-100). Below MIN_SAMPLE_INTERVIEWS the badge reads "Low
- * sample" regardless of score — a confident-looking band on 2-3 interviews would be more misleading
- * than useful — but the score still computes and is shown in the popover, marked provisional.
- * Replaces the earlier rule-based Efficiency bands per the "Panel Verdict Table Design" canvas.
- */
-function getVerdict(row: AggregatedRowResponse, srMean: number | null): Verdict {
-  const breakdown = getVerdictBreakdown(row, srMean);
-  const { hitRatio, calibration, downstreamSurvival, sampleConfidence } = breakdown;
-  const score =
-    hitRatio === null || calibration === null || downstreamSurvival === null
-      ? null
-      : Math.round(
-          VERDICT_WEIGHTS.hitRatio * hitRatio +
-            VERDICT_WEIGHTS.calibration * calibration +
-            VERDICT_WEIGHTS.downstreamSurvival * downstreamSurvival +
-            VERDICT_WEIGHTS.sampleConfidence * sampleConfidence
-        );
+const VERDICT_LABEL: Record<VerdictBandApi, string> = {
+  GOOD: 'Good',
+  OK: 'OK',
+  BAD: 'Bad',
+  LOW_SAMPLE: 'Low sample',
+  INSUFFICIENT_DATA: 'Insufficient data',
+};
 
-  if (row.interviews < MIN_SAMPLE_INTERVIEWS) {
-    return { label: 'Low sample', band: 'insufficient', score, provisional: score !== null, breakdown };
-  }
-  if (score === null) {
-    return { label: 'Insufficient data', band: 'insufficient', score: null, provisional: false, breakdown };
-  }
-  if (score >= 75) return { label: 'Good', band: 'good', score, provisional: false, breakdown };
-  if (score >= 50) return { label: 'OK', band: 'ok', score, provisional: false, breakdown };
-  return { label: 'Bad', band: 'bad', score, provisional: false, breakdown };
+/**
+ * The row's Verdict, straight from the API (docs/FUNCTIONAL_SPEC.md, Verdict) — scored server-side
+ * by VerdictScorer so the grid, a future report and the tests all share one definition. This only
+ * maps it onto the popover/pill vocabulary.
+ */
+function getVerdict(row: AggregatedRowResponse): Verdict {
+  const v = row.verdict;
+  const band: VerdictBand =
+    v.band === 'GOOD' ? 'good' : v.band === 'OK' ? 'ok' : v.band === 'BAD' ? 'bad' : 'insufficient';
+  return {
+    label: VERDICT_LABEL[v.band],
+    band,
+    score: v.score,
+    provisional: v.provisional,
+    breakdown: {
+      hitRatio: v.hitRatio,
+      calibration: v.calibration,
+      downstreamSurvival: v.downstream,
+      sampleConfidence: v.sample,
+    },
+  };
 }
 
 const BAND_PILL_CLASS: Record<VerdictBand, string> = {
@@ -313,7 +301,7 @@ function ThresholdBar({ score }: { score: number }) {
 
 const VERDICT_BAR_ROWS: Array<[string, keyof VerdictBreakdown]> = [
   ['Hit Ratio (40%)', 'hitRatio'],
-  ['Selection Rate calibration (25%)', 'calibration'],
+  ['Pass Rate calibration vs PRMedian (25%)', 'calibration'],
   ['Downstream: cleared next round (25%)', 'downstreamSurvival'],
   ['Sample size (10%)', 'sampleConfidence'],
 ];
@@ -385,7 +373,9 @@ function VerdictPopover({
             {label}
           </div>
           {score === null && (
-            <div className={styles.verdictPopoverNote}>No selections in this row — the ratios have no denominator</div>
+            <div className={styles.verdictPopoverNote}>
+              Not enough to score yet: needs passes with a final outcome and a PRMedian for this round
+            </div>
           )}
           {provisional && (
             <div className={styles.verdictPopoverNote}>Under {MIN_SAMPLE_INTERVIEWS} interviews — score is provisional</div>
@@ -507,7 +497,6 @@ type SortDirection = 'asc' | 'desc';
 function getSortValue(
   row: AggregatedRowResponse,
   key: string,
-  srMean: number | null,
   customColumns: CustomRatioColumn[]
 ): string | number | null {
   switch (key) {
@@ -521,21 +510,29 @@ function getSortValue(
       return row.interviews;
     case 'hitratio':
       return row.hitRatioPct;
-    case 'selectionrate':
-      return selectionRatePct(row);
+    case 'passrate':
+      return row.passRatePct;
+    case 'group':
+      return row.skills.join(', ') || row.director || row.round;
+    case 'panels':
+      return row.panelCount;
+    case 'perpanel':
+      return interviewsPerPanel(row);
+    case 'passes':
+      return row.passes;
+    case 'rejects':
+      return row.interviews - row.passes;
+    case 'deviation':
+      return row.deviationPp;
     case 'selected':
       return row.selectedCount;
-    case 'rejected':
-      return row.rejectedCount;
-    case 'pending':
-      return row.pendingCount;
     case 'verdict':
-      return getVerdict(row, srMean).score;
+      return getVerdict(row).score;
     default: {
       if (!key.startsWith('custom:')) return null;
       const col = customColumns.find((c) => `custom:${c.id}` === key);
       if (!col) return null;
-      const vars = rowToFormulaVars(row, srMean);
+      const vars = rowToFormulaVars(row);
       return formulaReferencesNullVar(col.formula, vars) ? null : evaluateFormula(col.formula, vars);
     }
   }
@@ -585,7 +582,45 @@ interface DetailGridRow {
   details: RowDetailsState | undefined;
 }
 
-type GridRow = DataGridRow | RoundBreakdownGridRow | DetailGridRow;
+/** One child dataset per non-panelist Group By view (see CHILD_DIMENSIONS), fetched once on the
+ *  first expansion and filtered per parent row. */
+interface ChildDataState {
+  status: 'loading' | 'success' | 'error';
+  rows?: AggregatedRowResponse[];
+  error?: string;
+}
+
+/** Skill / Round / Director expansion: the parent row's breakdown by a second dimension. */
+interface ChildrenGridRow {
+  kind: 'children';
+  rowKey: string;
+  parentRow: AggregatedRowResponse;
+  groupBy: GroupByOption;
+  state: ChildDataState | undefined;
+}
+
+type GridRow = DataGridRow | RoundBreakdownGridRow | DetailGridRow | ChildrenGridRow;
+
+/**
+ * What each non-panelist view expands into (docs/FUNCTIONAL_SPEC.md, Dashboard behaviour):
+ * Skill → its panelists, Round → its skills, Director → its panelists.
+ */
+const CHILD_DIMENSIONS: Record<Exclude<GroupByOption, 'panelist'>, GroupDimension[]> = {
+  skill: ['PANELIST', 'SKILL'],
+  round: ['ROUND', 'SKILL'],
+  director: ['PANELIST', 'DIRECTOR'],
+};
+
+/** A parent row's children: skills by interview count (Round view), panelists by name (Skill, Director). */
+function childRowsFor(parent: AggregatedRowResponse, groupBy: GroupByOption, all: AggregatedRowResponse[]) {
+  if (groupBy === 'round') {
+    return all.filter((c) => c.round === parent.round).sort((a, b) => b.interviews - a.interviews);
+  }
+  const byName = (a: AggregatedRowResponse, b: AggregatedRowResponse) => (a.name ?? '').localeCompare(b.name ?? '');
+  if (groupBy === 'skill') return all.filter((c) => c.interviewSets[0] === parent.interviewSets[0]).sort(byName);
+  if (groupBy === 'director') return all.filter((c) => c.director === parent.director).sort(byName);
+  return [];
+}
 
 function dataRowOf(params: { data?: GridRow }): AggregatedRowResponse | null {
   return params.data && params.data.kind === 'data' ? params.data.row : null;
@@ -593,7 +628,6 @@ function dataRowOf(params: { data?: GridRow }): AggregatedRowResponse | null {
 
 interface GridContext {
   expandedRowKeys: Set<string>;
-  srMean: number | null;
   onVerdictClick: (rowKey: string, row: AggregatedRowResponse, verdict: Verdict, rect: DOMRect) => void;
 }
 
@@ -649,11 +683,69 @@ function SkillsCellRenderer(props: CustomCellRendererProps<GridRow>) {
   );
 }
 
+const DEVIATION_HALF_RANGE_PP = 40; // fixed so bars stay comparable across rows (VERDICT_TABLE_SPEC.md §7)
+
+/**
+ * Deviation from PRMedian: the signed number in neutral text, plus a diverging bar centred on the
+ * benchmark (left = rejects more than peers, right = passes more). Colour encodes magnitude only:
+ * within ±10 pp good, within ±20 pp watch, beyond that poor.
+ */
+function DeviationMark({ value }: { value: number | null }) {
+  if (value === null) return <span>—</span>;
+  const magnitude = Math.abs(value);
+  const fillClass =
+    magnitude <= 10 ? styles.deviationFillGood : magnitude <= 20 ? styles.deviationFillWatch : styles.deviationFillPoor;
+  const widthPct = (Math.min(magnitude, DEVIATION_HALF_RANGE_PP) / DEVIATION_HALF_RANGE_PP) * 50;
+  const sign = value > 0 ? '+' : value < 0 ? '−' : '';
+  return (
+    <span
+      className={styles.deviationCell}
+      title={
+        value < 0
+          ? 'Passes fewer candidates than peers in the same round'
+          : value > 0
+            ? 'Passes more candidates than peers in the same round'
+            : 'At the benchmark'
+      }
+    >
+      <span className={styles.deviationValue}>
+        {sign}
+        {magnitude.toFixed(1)} pp
+      </span>
+      <span className={styles.deviationTrack} aria-hidden="true">
+        <span className={styles.deviationCenterLine} />
+        <span
+          className={`${styles.deviationFill} ${fillClass}`}
+          style={{ left: value < 0 ? `${50 - widthPct}%` : '50%', width: `${widthPct}%` }}
+        />
+      </span>
+    </span>
+  );
+}
+
+/** The Verdict as a plain pill — for the child tables inside Skill / Director expansions. */
+function VerdictPill({ row }: { row: AggregatedRowResponse }) {
+  const verdict = getVerdict(row);
+  return (
+    <span className={`${styles.statusPill} ${BAND_PILL_CLASS[verdict.band]}`}>
+      <VerdictIcon band={verdict.band} />
+      {verdict.label}
+      {verdict.score !== null && <span className={styles.verdictScore}>{verdict.score}</span>}
+    </span>
+  );
+}
+
+function DeviationCellRenderer(props: CustomCellRendererProps<GridRow>) {
+  const row = dataRowOf(props);
+  if (!row) return null;
+  return <DeviationMark value={row.deviationPp} />;
+}
+
 function VerdictCellRenderer(props: CustomCellRendererProps<GridRow>) {
   if (!props.data || props.data.kind !== 'data') return null;
   const { row, rowKey } = props.data;
-  const { srMean, onVerdictClick } = contextOf(props);
-  const verdict = getVerdict(row, srMean);
+  const { onVerdictClick } = contextOf(props);
+  const verdict = getVerdict(row);
   return (
     <button
       type="button"
@@ -670,8 +762,8 @@ function VerdictCellRenderer(props: CustomCellRendererProps<GridRow>) {
   );
 }
 
-/** Full-width round breakdown table — its own small header (Round / Interviews / Selected /
- *  Rejected / Selection Rate) with one line per round the panelist has data for, straight off
+/** Full-width round breakdown table — its own small header (Round / Interviews / Pass / Reject /
+ *  Pass Rate / Deviation from PRMedian / Selected, docs/FUNCTIONAL_SPEC.md) with one line per round the panelist has data for, straight off
  *  AggregatedRowResponse's r1/r2/techEd (the Group By Panelist API response — no extra fetch).
  *  Deliberately a separate mini-table rather than reusing the main columns, since most of those
  *  (Panelist Email, Skills, Pending, Hit Ratio, Verdict) don't apply at a single-round level. */
@@ -698,24 +790,30 @@ function RoundBreakdownFullWidthRenderer(props: CustomCellRendererProps<GridRow>
                 <tr>
                   <th>Round</th>
                   <th>Interviews</th>
+                  <th>Pass</th>
+                  <th>Reject</th>
+                  <th>Pass Rate</th>
+                  <th>Deviation from PRMedian</th>
                   <th>Selected</th>
-                  <th>Rejected</th>
-                  <th>Selection Rate</th>
                 </tr>
               </thead>
               <tbody>
                 {rounds.map((round) => {
                   const stats = roundStatsFor(row, round);
-                  const rate = roundSelectionRatePct(stats);
+                  const rate = stats.passRatePct;
                   return (
                     <tr key={round}>
                       <td>
                       <span className={gridStyles.roundBreakdownRoundCell}>{ROUND_LABEL[round] ?? round}</span>
                     </td>
                       <td className={styles.mono}>{stats.interviews}</td>
-                      <td className={styles.mono}>{stats.selectedCount}</td>
-                      <td className={styles.mono}>{stats.rejectedCount}</td>
+                      <td className={styles.mono}>{stats.passes}</td>
+                      <td className={styles.mono}>{stats.rejects}</td>
                       <td className={styles.mono}>{rate !== null ? `${rate.toFixed(1)}%` : '—'}</td>
+                      <td title={stats.prMedianPct !== null ? `${ROUND_LABEL[round] ?? round} PRMedian: ${stats.prMedianPct.toFixed(1)}%` : 'No PRMedian for this round yet'}>
+                        <DeviationMark value={stats.deviationPp} />
+                      </td>
+                      <td className={styles.mono}>{stats.selected}</td>
                     </tr>
                   );
                 })}
@@ -745,7 +843,7 @@ function DetailFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
           </span>
           {details?.status === 'success' && (
             <span className={styles.detailLabelMore}>
-              {details.data!.length} interviews &middot; {details.data!.filter((d) => d.outcome === 'PASS').length} selected
+              {details.data!.length} interviews &middot; {details.data!.filter((d) => d.outcome === 'PASS').length} passed
             </span>
           )}
         </div>
@@ -795,11 +893,107 @@ function DetailFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
   );
 }
 
+/** Full-width expansion for the Skill, Round and Director views — a child table per parent row. */
+function ChildrenFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
+  if (!props.data || props.data.kind !== 'children') return null;
+  const { parentRow, groupBy, state } = props.data;
+  const children = state?.status === 'success' ? childRowsFor(parentRow, groupBy, state.rows!) : [];
+  const kicker = groupBy === 'round' ? 'Skills in this round' : 'Panelists';
+  return (
+    <div className={gridStyles.detailFullWidth}>
+      <div className={styles.detailInner}>
+        <div className={styles.detailLabel}>
+          <span className={styles.detailLabelParts}>
+            <span className={styles.detailLabelKicker}>{kicker}</span>
+            <span className={styles.detailLabelName}>{groupRowLabel(parentRow, groupBy)}</span>
+          </span>
+          {state?.status === 'success' && (
+            <span className={styles.detailLabelMore}>
+              {children.length} {groupBy === 'round' ? 'skill' : 'panelist'}
+              {children.length === 1 ? '' : 's'}
+            </span>
+          )}
+        </div>
+        {state?.status === 'loading' && <RowDetailsSkeleton />}
+        {state?.status === 'error' && <p className={styles.detailError}>{state.error}</p>}
+        {state?.status === 'success' && children.length === 0 && (
+          <p className={styles.detailEmpty}>Nothing to show for this row in the selected period.</p>
+        )}
+        {state?.status === 'success' && children.length > 0 && (
+          <div className={styles.detailScroll}>
+            <table className={styles.detailTable}>
+              <thead>
+                {groupBy === 'round' ? (
+                  <tr>
+                    <th>Skill</th>
+                    <th>Interviews</th>
+                    <th>Pass</th>
+                    <th>Reject</th>
+                    <th>Pass Rate</th>
+                    <th>Selected</th>
+                  </tr>
+                ) : (
+                  <tr>
+                    <th>Panelist</th>
+                    {groupBy === 'director' && <th>Skills</th>}
+                    <th>Interviews</th>
+                    <th>Pass Rate</th>
+                    <th>Deviation from PRMedian</th>
+                    <th>Hit Ratio</th>
+                    <th>Verdict</th>
+                  </tr>
+                )}
+              </thead>
+              <tbody>
+                {children.map((c, i) =>
+                  groupBy === 'round' ? (
+                    <tr key={`${c.interviewSets.join(',')}-${i}`}>
+                      <td>
+                        <span className={styles.skillMini}>{c.skills.join(', ') || 'Unspecified'}</span>
+                      </td>
+                      <td className={styles.mono}>{c.interviews}</td>
+                      <td className={styles.mono}>{c.passes}</td>
+                      <td className={styles.mono}>{c.interviews - c.passes}</td>
+                      <td className={styles.mono}>{pct(c.passRatePct)}</td>
+                      <td className={styles.mono}>{c.selectedCount}</td>
+                    </tr>
+                  ) : (
+                    <tr key={`${c.email ?? c.name}-${i}`}>
+                      <td>{c.name ?? '—'}</td>
+                      {groupBy === 'director' && (
+                        <td>
+                          <span className={gridStyles.truncateCell} title={c.skills.join(', ')}>
+                            {c.skills.join(', ') || '—'}
+                          </span>
+                        </td>
+                      )}
+                      <td className={styles.mono}>{c.interviews}</td>
+                      <td className={styles.mono}>{pct(c.passRatePct)}</td>
+                      <td>
+                        <DeviationMark value={c.deviationPp} />
+                      </td>
+                      <td className={styles.mono}>{pct(c.hitRatioPct)}</td>
+                      <td>
+                        <VerdictPill row={c} />
+                      </td>
+                    </tr>
+                  )
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** Dispatches ag-Grid's single fullWidthCellRenderer prop to the right renderer per synthetic row kind. */
 function FullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
   if (!props.data) return null;
   if (props.data.kind === 'roundBreakdown') return <RoundBreakdownFullWidthRenderer {...props} />;
   if (props.data.kind === 'detail') return <DetailFullWidthRenderer {...props} />;
+  if (props.data.kind === 'children') return <ChildrenFullWidthRenderer {...props} />;
   return null;
 }
 
@@ -820,6 +1014,16 @@ function estimateDetailRowHeight(details: RowDetailsState | undefined): number {
   const TABLE_HEADER = 30;
   const ROW_H = 33;
   return CHROME + Math.min(220, TABLE_HEADER + count * ROW_H) + 2;
+}
+
+function estimateChildrenHeight(row: ChildrenGridRow): number {
+  const CHROME = 64;
+  const state = row.state;
+  if (!state || state.status === 'loading') return CHROME + 50;
+  if (state.status === 'error') return CHROME + 22;
+  const count = childRowsFor(row.parentRow, row.groupBy, state.rows!).length;
+  if (count === 0) return CHROME + 22;
+  return CHROME + Math.min(220, 30 + count * 37) + 2;
 }
 
 /** Same idea as estimateDetailRowHeight, but for the round breakdown table — always 1-3 rows, no
@@ -887,7 +1091,9 @@ export interface ResultsGridProps {
   statsLoading: boolean;
   statsError: string | null;
   groupBy: GroupByOption;
-  period: PeriodOption;
+  period: PeriodSelection;
+  /** Whether pending candidates count in Hit Ratio — child tables are fetched with the same setting. */
+  includePending: boolean;
   customColumns: CustomRatioColumn[];
   onOpenRatioGuide: () => void;
 }
@@ -898,6 +1104,7 @@ export function ResultsGrid({
   statsError,
   groupBy,
   period,
+  includePending,
   customColumns,
   onOpenRatioGuide,
 }: ResultsGridProps) {
@@ -907,6 +1114,7 @@ export function ResultsGrid({
   // row-expansion drill-down API and cached by the panelist row's own key.
   const [expandedRowKeys, setExpandedRowKeys] = useState<Set<string>>(new Set());
   const [rowDetailsCache, setRowDetailsCache] = useState<Record<string, RowDetailsState>>({});
+  const [childData, setChildData] = useState<Partial<Record<GroupByOption, ChildDataState>>>({});
   const [verdictPopover, setVerdictPopover] = useState<VerdictPopoverState | null>(null);
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<SortDirection>('asc');
@@ -933,12 +1141,13 @@ export function ResultsGrid({
     setPage(1);
     setExpandedRowKeys(new Set());
     setRowDetailsCache({});
+    setChildData({});
     setVerdictPopover(null);
   }, [statsRows]);
 
-  // Search narrows which rows are visible without touching statsRows/srMean itself (the benchmark
-  // stays computed against the whole current view, not just the search results — see srMean
-  // below) — deliberately kept separate from the reset above so the query survives a Group By
+  // Search narrows which rows are visible without touching statsRows itself — PRMedian comes from
+  // the backend over every panelist in the period, so searching never changes a row's Deviation —
+  // deliberately kept separate from the reset above so the query survives a Group By
   // switch; only paging needs to snap back to page 1 when the result set changes size.
   useEffect(() => {
     setPage(1);
@@ -970,6 +1179,26 @@ export function ResultsGrid({
     [period]
   );
 
+  const loadChildData = useCallback(
+    async (view: Exclude<GroupByOption, 'panelist'>) => {
+      setChildData((prev) => ({ ...prev, [view]: { status: 'loading' } }));
+      try {
+        const { from, to } = periodToRange(period);
+        const rows = await fetchStats({ groupBy: CHILD_DIMENSIONS[view], from, to, includePending });
+        setChildData((prev) => ({ ...prev, [view]: { status: 'success', rows } }));
+      } catch (err) {
+        setChildData((prev) => ({
+          ...prev,
+          [view]: {
+            status: 'error',
+            error: err instanceof ApiError ? err.message : 'Unexpected error while loading this breakdown.',
+          },
+        }));
+      }
+    },
+    [period, includePending]
+  );
+
   // Plain function (not useCallback) — deliberately mirrors the original DashboardPage's
   // toggleRowExpansion, which read `expandedRowKeys`/`rowDetailsCache` straight from the render
   // closure rather than through a setState updater. Doing the "should I fetch?" check inside an
@@ -983,8 +1212,11 @@ export function ResultsGrid({
       else next.add(rowKey);
       return next;
     });
-    if (opening && !rowDetailsCache[rowKey]) {
-      void loadRowDetails(rowKey, row);
+    if (!opening) return;
+    if (groupBy === 'panelist') {
+      if (!rowDetailsCache[rowKey]) void loadRowDetails(rowKey, row);
+    } else if (!childData[groupBy] || childData[groupBy]?.status === 'error') {
+      void loadChildData(groupBy);
     }
   };
 
@@ -1017,12 +1249,6 @@ export function ResultsGrid({
     };
   }, [verdictPopover]);
 
-  // The benchmark each row's Selection Rate is compared against — weighted across every interview
-  // in the current view (not just the current page), so paginating doesn't shift the number a
-  // panelist is being measured against. Interview-weighted mean, not a true median
-  // (VERDICT_TABLE_SPEC.md §4) — named accordingly.
-  const srMean = statsRows ? weightedAverage(statsRows, selectionRatePct) : null;
-
   // Matches against every field a row could plausibly be searched by, regardless of which
   // dimension is currently grouped (name/email are null outside Group By Panelist, director null
   // outside Group By Director, etc.) — so the same search box works across all four Group By modes.
@@ -1041,12 +1267,16 @@ export function ResultsGrid({
 
   const sortedRows = useMemo(() => {
     if (!filteredRows) return null;
-    if (!sortKey) return filteredRows;
+    if (!sortKey) {
+      return groupBy === 'round'
+        ? [...filteredRows].sort((a, b) => ROUND_ORDER.indexOf(a.round ?? '') - ROUND_ORDER.indexOf(b.round ?? ''))
+        : filteredRows;
+    }
     return [...filteredRows].sort((a, b) =>
-      compareSortValues(getSortValue(a, sortKey, srMean, customColumns), getSortValue(b, sortKey, srMean, customColumns), sortDir)
+      compareSortValues(getSortValue(a, sortKey, customColumns), getSortValue(b, sortKey, customColumns), sortDir)
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filteredRows, sortKey, sortDir, srMean, customColumns]);
+  }, [filteredRows, sortKey, sortDir, customColumns, groupBy]);
 
   const totalPages = sortedRows ? Math.max(1, Math.ceil(sortedRows.length / PAGE_SIZE)) : 1;
   const rangeStart = sortedRows && sortedRows.length > 0 ? (page - 1) * PAGE_SIZE + 1 : 0;
@@ -1065,15 +1295,18 @@ export function ResultsGrid({
   const rowData = useMemo<GridRow[]>(() => {
     const out: GridRow[] = [];
     pagedRows.forEach((row, index) => {
-      const rowKey = `${rowLabel(row)}-${row.interviewSets.join(',')}-${row.round ?? ''}-${rangeStart + index}`;
+      const rowKey = `${groupRowLabel(row, groupBy)}-${row.interviewSets.join(',')}-${row.round ?? ''}-${rangeStart + index}`;
       out.push({ kind: 'data', rowKey, row });
-      if (expandedRowKeys.has(rowKey)) {
+      if (!expandedRowKeys.has(rowKey)) return;
+      if (groupBy === 'panelist') {
         out.push({ kind: 'roundBreakdown', rowKey: `${rowKey}::roundBreakdown`, parentRow: row });
         out.push({ kind: 'detail', rowKey: `${rowKey}::detail`, parentRow: row, details: rowDetailsCache[rowKey] });
+      } else {
+        out.push({ kind: 'children', rowKey: `${rowKey}::children`, parentRow: row, groupBy, state: childData[groupBy] });
       }
     });
     return out;
-  }, [pagedRows, rangeStart, expandedRowKeys, rowDetailsCache]);
+  }, [pagedRows, rangeStart, expandedRowKeys, rowDetailsCache, childData, groupBy]);
 
   useEffect(() => {
     gridApiRef.current?.resetRowHeights();
@@ -1081,13 +1314,13 @@ export function ResultsGrid({
 
   const getRowId = useCallback((params: GetRowIdParams<GridRow>) => {
     const d = params.data;
-    if (d.kind === 'roundBreakdown' || d.kind === 'detail') return d.rowKey;
+    if (d.kind !== 'data') return d.rowKey;
     return `data:${d.rowKey}`;
   }, []);
 
   const isFullWidthRow = useCallback((params: IsFullWidthRowParams<GridRow>) => {
     const kind = params.rowNode.data?.kind;
-    return kind === 'roundBreakdown' || kind === 'detail';
+    return kind === 'roundBreakdown' || kind === 'detail' || kind === 'children';
   }, []);
 
   const getRowHeight = useCallback((params: RowHeightParams<GridRow>) => {
@@ -1095,6 +1328,7 @@ export function ResultsGrid({
     if (!data) return undefined;
     if (data.kind === 'roundBreakdown') return estimateRoundBreakdownHeight(data.parentRow);
     if (data.kind === 'detail') return estimateDetailRowHeight(data.details);
+    if (data.kind === 'children') return estimateChildrenHeight(data);
     return undefined;
   }, []);
 
@@ -1111,8 +1345,8 @@ export function ResultsGrid({
   }, []);
 
   const context = useMemo<GridContext>(
-    () => ({ expandedRowKeys, srMean, onVerdictClick: handleVerdictClick }),
-    [expandedRowKeys, srMean, handleVerdictClick]
+    () => ({ expandedRowKeys, onVerdictClick: handleVerdictClick }),
+    [expandedRowKeys, handleVerdictClick]
   );
 
   const columnDefs = useMemo<ColDef<GridRow>[]>(() => {
@@ -1133,7 +1367,7 @@ export function ResultsGrid({
       ...(align === 'center' ? { cellClass: gridStyles.numericCell } : {}),
     });
 
-    const cols: ColDef<GridRow>[] = [
+    const panelistCols: ColDef<GridRow>[] = [
       {
         colId: 'expander',
         headerName: '',
@@ -1152,20 +1386,22 @@ export function ResultsGrid({
       {
         colId: 'name',
         ...sortableHeader('Panelist', 'name'),
-        minWidth: 170,
+        flex: 1.2,
+        minWidth: 150,
         cellRenderer: PanelistNameCellRenderer,
       },
       {
         colId: 'skills',
         ...sortableHeader('Skills', 'skills'),
-        minWidth: 200,
+        flex: 1,
+        minWidth: 140,
         cellRenderer: SkillsCellRenderer,
       },
       {
         colId: 'round',
         ...sortableHeader('Rounds', 'round', 'center'),
-        width: 120,
-        minWidth: 120,
+        width: 110,
+        minWidth: 110,
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? roundTakenLabel(row) : '';
@@ -1174,60 +1410,45 @@ export function ResultsGrid({
       {
         colId: 'interviews',
         ...sortableHeader('Interviews', 'interviews', 'center'),
-        width: 120,
-        minWidth: 120,
+        width: 115,
+        minWidth: 115,
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? row.interviews : '';
         },
       },
       {
-        colId: 'pending',
-        ...sortableHeader('Pending', 'pending', 'center'),
+        colId: 'passrate',
+        ...sortableHeader('Pass Rate', 'passrate', 'center'),
         width: 120,
         minWidth: 120,
         valueGetter: (p) => {
           const row = dataRowOf(p);
-          return row ? row.pendingCount : '';
+          return row ? `${row.passRatePct.toFixed(1)}%` : '';
         },
+      },
+      {
+        colId: 'deviation',
+        ...sortableHeader('Deviation from PRMedian', 'deviation'),
+        width: 230,
+        minWidth: 230,
+        cellRenderer: DeviationCellRenderer,
       },
       {
         colId: 'selected',
         ...sortableHeader('Selected', 'selected', 'center'),
-        width: 120,
-        minWidth: 120,
+        width: 110,
+        minWidth: 110,
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? row.selectedCount : '';
         },
       },
       {
-        colId: 'rejected',
-        ...sortableHeader('Rejected', 'rejected', 'center'),
-        width: 120,
-        minWidth: 120,
-        valueGetter: (p) => {
-          const row = dataRowOf(p);
-          return row ? row.rejectedCount : '';
-        },
-      },
-      {
-        colId: 'selectionrate',
-        ...sortableHeader('Selection Rate', 'selectionrate', 'center'),
-        width: 140,
-        minWidth: 140,
-        valueGetter: (p) => {
-          const row = dataRowOf(p);
-          if (!row) return '';
-          const rate = selectionRatePct(row);
-          return rate !== null ? `${rate.toFixed(1)}%` : '—';
-        },
-      },
-      {
         colId: 'hitratio',
         ...sortableHeader('Hit Ratio', 'hitratio', 'center'),
-        width: 140,
-        minWidth: 140,
+        width: 110,
+        minWidth: 110,
         valueGetter: (p) => {
           const row = dataRowOf(p);
           if (!row) return '';
@@ -1235,6 +1456,109 @@ export function ResultsGrid({
         },
       },
     ];
+
+
+    const groupCol = (label: string): ColDef<GridRow> => ({
+      colId: 'group',
+      ...sortableHeader(label, 'group'),
+      flex: 1,
+      minWidth: 180,
+      valueGetter: (p) => {
+        const row = dataRowOf(p);
+        return row ? groupRowLabel(row, groupBy) : '';
+      },
+      cellClass: styles.panelistName,
+    });
+    const countCol = (colId: string, label: string, pick: (row: AggregatedRowResponse) => string | number): ColDef<GridRow> => ({
+      colId,
+      ...sortableHeader(label, colId, 'center'),
+      width: 130,
+      minWidth: 130,
+      valueGetter: (p) => {
+        const row = dataRowOf(p);
+        return row ? pick(row) : '';
+      },
+    });
+
+    const viewCols: Record<GroupByOption, ColDef<GridRow>[]> = {
+      panelist: panelistCols,
+      // Skill: do we have enough panels for each skill, and is interviewing for it going smoothly?
+      skill: [
+      {
+        colId: 'expander',
+        headerName: '',
+        width: 44,
+        minWidth: 44,
+        maxWidth: 44,
+        cellClass: styles.expanderCell,
+        cellStyle: { paddingLeft: 4, paddingRight: 4 },
+        cellRenderer: ExpanderCellRenderer,
+      },
+        groupCol('Skill'),
+        countCol('panels', 'Panels', (r) => r.panelCount),
+        countCol('interviews', 'Interviews', (r) => r.interviews),
+        countCol('perpanel', 'Interviews per Panel', (r) => {
+          const v = interviewsPerPanel(r);
+          return v === null ? '—' : v.toFixed(1);
+        }),
+        countCol('passrate', 'Pass Rate', (r) => pct(r.passRatePct)),
+        countCol('selected', 'Selected', (r) => r.selectedCount),
+        countCol('hitratio', 'Hit Ratio', (r) => pct(r.hitRatioPct)),
+      ],
+      // Round: how many candidates pass each round overall (expands into its skills).
+      round: [
+      {
+        colId: 'expander',
+        headerName: '',
+        width: 44,
+        minWidth: 44,
+        maxWidth: 44,
+        cellClass: styles.expanderCell,
+        cellStyle: { paddingLeft: 4, paddingRight: 4 },
+        cellRenderer: ExpanderCellRenderer,
+      },
+        groupCol('Round'),
+        countCol('interviews', 'Interviews', (r) => r.interviews),
+        countCol('passes', 'Pass', (r) => r.passes),
+        countCol('rejects', 'Reject', (r) => r.interviews - r.passes),
+        countCol('passrate', 'Pass Rate', (r) => pct(r.passRatePct)),
+        countCol('selected', 'Selected', (r) => r.selectedCount),
+      ],
+      // Director: how is each director's bench of panels performing? (expands into its panelists)
+      director: [
+      {
+        colId: 'expander',
+        headerName: '',
+        width: 44,
+        minWidth: 44,
+        maxWidth: 44,
+        cellClass: styles.expanderCell,
+        cellStyle: { paddingLeft: 4, paddingRight: 4 },
+        cellRenderer: ExpanderCellRenderer,
+      },
+        groupCol('Director'),
+        countCol('panels', 'Panels', (r) => r.panelCount),
+        {
+          colId: 'panelsbyskill',
+          headerName: 'Panels by skill',
+          headerClass: gridStyles.headerLabelText,
+          flex: 1.4,
+          minWidth: 220,
+          valueGetter: (p) => {
+            const row = dataRowOf(p);
+            return row ? panelsBySkillLabel(row) : '';
+          },
+          tooltipValueGetter: (p) => {
+            const row = dataRowOf(p);
+            return row ? panelsBySkillLabel(row) : '';
+          },
+        },
+        countCol('interviews', 'Interviews', (r) => r.interviews),
+        countCol('passrate', 'Pass Rate', (r) => pct(r.passRatePct)),
+        countCol('hitratio', 'Hit Ratio', (r) => pct(r.hitRatioPct)),
+      ],
+    };
+    const cols = viewCols[groupBy];
 
     for (const col of customColumns) {
       cols.push({
@@ -1244,7 +1568,7 @@ export function ResultsGrid({
         valueGetter: (p) => {
           const row = dataRowOf(p);
           if (!row) return '';
-          const vars = rowToFormulaVars(row, srMean);
+          const vars = rowToFormulaVars(row);
           if (formulaReferencesNullVar(col.formula, vars)) return '—';
           const value = evaluateFormula(col.formula, vars);
           return value !== null ? `${value.toFixed(col.decimals)}${col.suffix}` : '—';
@@ -1252,27 +1576,30 @@ export function ResultsGrid({
       });
     }
 
-    cols.push({
-      colId: 'verdict',
-      ...sortableHeader('Verdict', 'verdict'),
-      minWidth: 170,
-      cellRenderer: VerdictCellRenderer,
-    });
+    if (groupBy === 'panelist') {
+      cols.push({
+        colId: 'verdict',
+        ...sortableHeader('Verdict', 'verdict'),
+        width: 190,
+        minWidth: 190,
+        cellRenderer: VerdictCellRenderer,
+      });
+    }
 
     return cols;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [customColumns, sortKey, sortDir, handleSort, srMean]);
+  }, [customColumns, sortKey, sortDir, handleSort, groupBy]);
 
   return (
     <section className={styles.tableContainer}>
       <div className={styles.tableHeader}>
         <div>
-          <h2 className={styles.tableTitle}>Interviewer Hit Ratio & Calibration</h2>
+          <h2 className={styles.tableTitle}>{VIEW_TITLE[groupBy]}</h2>
           <p className={styles.tableSubtitle}>
             {statsRows
               ? searchQuery.trim()
                 ? `Showing ${filteredRows?.length ?? 0} of ${statsRows.length} ${GROUP_LABEL[groupBy].toLowerCase()}${statsRows.length === 1 ? '' : 's'} matching "${searchQuery.trim()}".`
-                : `Showing ${statsRows.length} ${GROUP_LABEL[groupBy].toLowerCase()}${statsRows.length === 1 ? '' : 's'}, grouped by ${GROUP_LABEL[groupBy].toLowerCase()}, ${PERIOD_LABEL[period].toLowerCase()}.`
+                : `Showing ${statsRows.length} ${GROUP_LABEL[groupBy].toLowerCase()}${statsRows.length === 1 ? '' : 's'}, grouped by ${GROUP_LABEL[groupBy].toLowerCase()}, ${periodLabel(period)}.`
               : 'Upload an Excel workbook above and ingest it to see real analytics here.'}
           </p>
         </div>

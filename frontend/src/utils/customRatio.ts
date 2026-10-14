@@ -24,17 +24,17 @@ const BLOCKLIST = /constructor|prototype|window|document|eval|Function|import|re
 const SAMPLE_VARS: CustomRatioVars = {
   Interviews: 10,
   Passes: 6,
-  Fails: 4,
+  Rejects: 4,
   ClearedR2: 5,
   ClearedTechEd: 3,
   Selected: 4,
   Rejected: 2,
   Pending: 1,
   PassRate: 60,
+  PRMedian: 45,
+  Deviation: 15,
   DownstreamRejectRate: 33.3,
   HitRatio: 66.7,
-  SelectionRate: 40,
-  SRMean: 45,
 };
 
 /** Evaluates `expr` as arithmetic over `vars`. Returns null on any error or non-finite result. */

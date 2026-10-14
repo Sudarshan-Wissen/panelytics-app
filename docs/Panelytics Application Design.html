@@ -1,0 +1,339 @@
+<title>Panelytics Application Design</title>
+<style>
+  :root{
+    --bg:#F7F8FA; --card:#FFFFFF; --border:#E2E5EB; --border-strong:#C9CEDA;
+    --fg:#1A2233; --fg-muted:#5B6478; --fg-faint:#8992A3;
+    --primary:#1A2D58; --primary-fg:#FFFFFF; --accent:#FF7E3E;
+    --good:#0F766E; --good-bg:#E1F6F1; --good-border:#B6E3D8;
+    --watch:#BE3F00; --watch-bg:#FFF1E6; --watch-border:#FAD2AE;
+    --poor:#B91C1C; --poor-bg:#FDEAEA; --poor-border:#F4C2C2;
+    --neutral:#5B6478; --neutral-bg:#EEF0F4; --neutral-border:#D8DCE5;
+    --code-bg:#F0F2F6; --shadow: 0 1px 2px rgba(20,26,45,.04), 0 8px 24px rgba(20,26,45,.06);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#12151F; --card:#181C29; --border:#2A2F40; --border-strong:#3A4055;
+      --fg:#E7E9F0; --fg-muted:#A6ADC0; --fg-faint:#767E93;
+      --primary:#4C63A6; --primary-fg:#FFFFFF; --accent:#FF9760;
+      --good:#34D399; --good-bg:#0F2B27; --good-border:#1D4B41;
+      --watch:#FB923C; --watch-bg:#33220F; --watch-border:#5A3A17;
+      --poor:#F87171; --poor-bg:#3A1717; --poor-border:#5C2323;
+      --neutral:#A6ADC0; --neutral-bg:#1F2434; --neutral-border:#333A4E;
+      --code-bg:#1F2433; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#12151F; --card:#181C29; --border:#2A2F40; --border-strong:#3A4055;
+    --fg:#E7E9F0; --fg-muted:#A6ADC0; --fg-faint:#767E93;
+    --primary:#4C63A6; --primary-fg:#FFFFFF; --accent:#FF9760;
+    --good:#34D399; --good-bg:#0F2B27; --good-border:#1D4B41;
+    --watch:#FB923C; --watch-bg:#33220F; --watch-border:#5A3A17;
+    --poor:#F87171; --poor-bg:#3A1717; --poor-border:#5C2323;
+    --neutral:#A6ADC0; --neutral-bg:#1F2434; --neutral-border:#333A4E;
+    --code-bg:#1F2433; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family: -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+    line-height:1.55; font-size:15px;
+  }
+  .shell{ display:flex; max-width:1180px; margin:0 auto; padding: 28px 16px 80px; gap:32px; align-items:flex-start; }
+  nav.toc{
+    position: sticky; top: 20px; flex: 0 0 240px; align-self:flex-start;
+    max-height: calc(100vh - 40px); overflow-y:auto;
+    border-right:1px solid var(--border); padding-right:16px;
+  }
+  nav.toc .kicker{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--fg-faint); font-weight:700; margin-bottom:10px; }
+  nav.toc a{ display:block; color:var(--fg-muted); text-decoration:none; font-size:13px; padding:5px 0; border-left:2px solid transparent; padding-left:10px; margin-left:-1px; }
+  nav.toc a:hover{ color:var(--fg); }
+  main{ flex:1 1 auto; min-width:0; }
+
+  header.doc-head{
+    background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 70%, black 15%));
+    color:var(--primary-fg); border-radius:16px; padding:32px clamp(18px,4vw,40px); margin-bottom:28px; box-shadow:var(--shadow);
+  }
+  header.doc-head .eyebrow{ font-size:12px; text-transform:uppercase; letter-spacing:.1em; opacity:.75; font-weight:700; }
+  header.doc-head h1{ font-size:clamp(24px,3.4vw,34px); margin:8px 0 6px; line-height:1.15; }
+  header.doc-head p.sub{ opacity:.88; max-width:62ch; margin:0 0 18px; font-size:14.5px; }
+  .meta-row{ display:flex; flex-wrap:wrap; gap:10px 22px; font-size:12.5px; opacity:.85; border-top:1px solid rgba(255,255,255,.22); padding-top:14px; }
+  .meta-row b{ opacity:1; font-weight:700; }
+
+  section.card{
+    background:var(--card); border:1px solid var(--border); border-radius:14px;
+    padding: 26px clamp(16px,3.5vw,34px); margin-bottom:20px; box-shadow:var(--shadow);
+    scroll-margin-top: 20px;
+  }
+  section.card h2{ font-size:19px; margin:0 0 4px; font-weight:700; }
+  section.card > .desc{ color:var(--fg-muted); font-size:13.5px; margin: 4px 0 18px; }
+  h3{ font-size:15px; margin: 22px 0 8px; }
+  h3:first-child{ margin-top:4px; }
+  h4{ font-size:13.5px; margin:16px 0 6px; color:var(--fg-muted); text-transform:uppercase; letter-spacing:.03em; }
+  p{ margin:0 0 12px; }
+  ul,ol{ margin:0 0 14px; padding-left:22px; }
+  li{ margin-bottom:6px; }
+  strong{ color:var(--fg); }
+  code{ background:var(--code-bg); border-radius:4px; padding:1px 6px; font-size:.88em; font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; }
+  pre{ background:var(--code-bg); border:1px solid var(--border); border-radius:10px; padding:14px 16px; overflow-x:auto; font-size:12.5px; margin:0 0 16px; }
+  pre code{ background:none; padding:0; }
+
+  table{ width:100%; border-collapse:collapse; margin: 6px 0 18px; font-size:13.5px; }
+  th,td{ text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ color:var(--fg-muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  tr:last-child td{ border-bottom:none; }
+  .tw{ overflow-x:auto; }
+
+  .pill{ display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:99px; border:1px solid; white-space:nowrap; }
+  .pill.shipped{ color:var(--good); background:var(--good-bg); border-color:var(--good-border); }
+  .pill.progress{ color:var(--watch); background:var(--watch-bg); border-color:var(--watch-border); }
+  .pill.planned{ color:var(--neutral); background:var(--neutral-bg); border-color:var(--neutral-border); }
+  .pill.blocked{ color:var(--poor); background:var(--poor-bg); border-color:var(--poor-border); }
+
+  .callout{ border:1px solid var(--border-strong); background: var(--code-bg); border-radius:10px; padding:14px 16px; margin: 6px 0 18px; font-size:13.5px; }
+  .callout.warn{ border-color:var(--poor-border); background: var(--poor-bg); }
+  .callout .label{ display:flex; align-items:center; gap:7px; margin-bottom:6px; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--fg-muted); }
+  .callout.warn .label{ color:var(--poor); }
+
+  .filetree{ font-family: ui-monospace, "JetBrains Mono", Consolas, monospace; font-size:12.5px; background:var(--code-bg); border:1px solid var(--border); border-radius:10px; padding:14px 18px; margin:0 0 16px; white-space:pre; overflow-x:auto; line-height:1.7; }
+
+  @media (max-width:900px){
+    .shell{ flex-direction:column; }
+    nav.toc{ position:static; width:100%; max-height:none; border-right:none; border-bottom:1px solid var(--border); padding-right:0; padding-bottom:14px; }
+  }
+</style>
+
+<div class="shell">
+  <nav class="toc">
+    <div class="kicker">Contents</div>
+    <a href="#overview">1. System overview</a>
+    <a href="#layout">2. Repository layout</a>
+    <a href="#backend">3. Backend architecture</a>
+    <a href="#domain">4. Domain logic detail</a>
+    <a href="#frontend">5. Frontend architecture</a>
+    <a href="#data">6. Data model</a>
+    <a href="#api">7. API reference</a>
+    <a href="#stack">8. Technology stack</a>
+    <a href="#verify">9. Build and verification status</a>
+    <a href="#run">10. Running it locally</a>
+    <a href="#debt">11. Known gaps and technical debt</a>
+    <a href="#refs">12. References</a>
+  </nav>
+
+  <main>
+    <header class="doc-head">
+      <div class="eyebrow">Application and Technical Design Document, Internal Wissen tool</div>
+      <h1>Panelytics: Architecture and Implementation</h1>
+      <p class="sub">How the system is put together today: a Java/Spring Boot domain-driven backend and a React/TypeScript frontend, built as the first two phases of a five-phase plan toward a full production analytics platform.</p>
+      <div class="meta-row">
+        <span><b>Branch:</b> feature-grid-ui-changes</span>
+        <span><b>Prepared:</b> 24 Sep 2026 · <b>Updated:</b> 7 Oct 2026</span>
+        <span><b>Companion:</b> Functional Specification, Panelytics PRD</span>
+        <span><b>Doc type:</b> Reflects the repository as read; agreed target behaviour is marked "Agreed change"</span>
+      </div>
+    </header>
+
+    <section class="card" id="overview">
+      <h2>1. System overview</h2>
+      <p>Panelytics is a two-tier application: a Java 21 / Spring Boot 3 backend that owns all business logic and data access, and a React 19 / TypeScript / Vite frontend that renders the analytics dashboard against it. There is no shared build; each side is a standalone project entered separately.</p>
+      <p>The backend is organized around one architectural principle carried over from the production plan: a framework-free <code>domain/</code> package holds every rule that decides whether a candidate was selected, rejected, or pending, and how those results roll up into hit ratios. Everything else (ingestion, persistence, the service layer, REST controllers) is a thin shell around that core, so the rules can be tested in isolation and reused unchanged by future consumers such as a report generator.</p>
+
+      <h4>Current data flow</h4>
+      <pre><code>Excel upload (.xlsx)
+  -> ExcelUploadAdapter (Apache POI)
+  -> ExcelUploadStore (in-memory, session-scoped, replaces on new upload)
+  -> StatsService (reads the store when populated, else falls back to the database)
+  -> StatsController  ->  GET /api/stats, GET /api/stats/rows
+  -> React frontend (DashboardPage + ResultsGrid)</code></pre>
+      <p>The "Live API Mode" control in the UI does not currently participate in this flow; it is a presentational preview of the Phase 4 target state (see section 11).</p>
+
+      <h4>Target data flow (Phase 4 and beyond, not yet built)</h4>
+      <pre><code>Excel upload (session preview)                    \
+Interview Ninja weekly report, emailed to the      \
+  Panelytics mailbox (R1/R2, Excel attachment)  ---}  DataSourceAdapter  ->  Domain core  ->  PostgreSQL
+Zoho Recruit API (TechEd)                          /                                            |
+Director API (panelist -> current director)       /                         Report engine -> Microsoft Graph sendMail</code></pre>
+      <p>R1/R2 data does not come from an Interview Ninja API. Interview Ninja emails a weekly Excel report to a distribution list, and a dedicated Panelytics mailbox is on that list. The email adapter reads each new message, parses the attachment with the same column rules as <code>ExcelUploadAdapter</code>, and <strong>appends</strong> the rows, skipping any already stored (same candidate, interviewer, round and interview date). How the mailbox is accessed (for example Microsoft Graph or IMAP) is still open with IT and Security.</p>
+      <p>Full detail and reasoning for this target shape is in <code>panelytics_production_architecture_plan.md</code>, section 2.</p>
+    </section>
+
+    <section class="card" id="layout">
+      <h2>2. Repository layout</h2>
+      <div class="filetree">panelytics-app/
+├── backend/     Java 21 + Spring Boot 3, Maven build
+├── frontend/    React 19 + TypeScript, Vite build
+├── smoke/       Dependency-free smoke test for the backend domain layer
+├── vanilla/     Standalone HTML/CSS/JS prototype (not wired to backend/frontend)
+└── data/        Sample dataset extracted from sample workbooks, for reference</div>
+      <p>There is no root build file tying <code>backend/</code> and <code>frontend/</code> together; they are two independent projects. <code>panel_hit_ratio_tool.html</code> at the repo root is the earlier single-file prototype this whole rebuild is porting logic from; it is reference-only and not imported by either project.</p>
+    </section>
+
+    <section class="card" id="backend">
+      <h2>3. Backend architecture</h2>
+      <p><code>backend/src/main/java/com/wissen/panelytics/</code>, package by layer:</p>
+      <div class="tw"><table>
+        <tr><th>Package</th><th>Responsibility</th><th>Status</th></tr>
+        <tr><td><code>domain/</code>, <code>domain/model/</code></td><td>Round detection, result mapping, candidate-profile building, final-outcome resolution, aggregation, verdict-adjacent helpers (identity, skill display names, next-gate resolution). Zero dependencies outside the JDK.</td><td><span class="pill shipped">Tested (JUnit + standalone smoke test)</span></td></tr>
+        <tr><td><code>ingestion/</code></td><td><code>DataSourceAdapter</code> interface; <code>ExcelUploadAdapter</code> is the one real implementation (Apache POI). <code>InterviewNinjaAdapter</code> and <code>ZohoAdapter</code> are Phase 4 stubs that throw <code>UnsupportedOperationException</code>.</td><td><span class="pill progress">Written, not yet Maven-verified</span></td></tr>
+        <tr><td><code>persistence/</code></td><td>JPA entities (<code>InterviewEntity</code>, <code>PanelistEntity</code>, <code>DirectorEntity</code>, <code>UploadBatchEntity</code>) and Spring Data repositories. Deliberately denormalized (panelist/skill/round stored as plain strings) to match the Excel source shape.</td><td><span class="pill progress">Written, not yet Maven-verified</span></td></tr>
+        <tr><td><code>service/StatsService.java</code></td><td>The single seam between persistence and the domain core; reads <code>ExcelUploadStore</code> first, falls back to the database. <code>PeriodResolver</code> computes YTD/QTD/YTY boundaries.</td><td><span class="pill progress">Written, not yet Maven-verified</span></td></tr>
+        <tr><td><code>service/ExcelUploadStore.java</code></td><td>In-memory singleton holding the most recently uploaded workbook's parsed rows. Never written to the database; a new upload replaces it outright.</td><td><span class="pill progress">Written, not yet Maven-verified</span></td></tr>
+        <tr><td><code>api/</code></td><td><code>StatsController</code> (funnel table, Group By, row drill-down), <code>PendingController</code>, <code>UploadController</code>, <code>DirectorController</code>, plus <code>api/dto/*</code> response records.</td><td><span class="pill progress">Written, not yet Maven-verified</span></td></tr>
+      </table></div>
+      <div class="callout"><div class="label">Why this split matters</div>Everything under <code>domain/</code> was compiled and run with plain <code>javac</code>/<code>java</code> in the environment this was built in (no route to Maven Central was available), via a 22-assertion smoke test in <code>smoke/SmokeTest.java</code>. Everything above it is written and reviewed but has never been compiled with Maven. See section 9 before treating anything outside <code>domain/</code> as verified.</div>
+    </section>
+
+    <section class="card" id="domain">
+      <h2>4. Domain logic detail</h2>
+
+      <h3>4.1 Candidate outcome resolution</h3>
+      <p><code>FinalOutcomeResolver</code> is a direct, deliberate port of the original tool's <code>decideCandidateOutcome()</code>, with one intentional behavior change: a candidate who passed R1 with no R2/TechEd data yet now resolves to <strong>PENDING</strong> rather than silently reading as a reject. Every other branch (an actual R1/R2 fail, or a settings-driven "not used" branch where terminal data exists but the current toggles don't honor it) keeps its original terminal classification. One adjacent edge case, TechEd data existing but the "use TechEd" setting toggled off with no R2 data either, was deliberately left matching the original behavior and flagged in-code as a product decision to revisit, not fixed opportunistically.</p>
+      <div class="callout"><div class="label">Agreed change</div>The R2 fallback becomes off by default; a TechEd decision is always final when it exists, even with no R2 data (this resolves the edge case above); and an R2 pass with no TechEd decision yet resolves to <strong>PENDING</strong> instead of the current "R2 Select (not used)" REJECTED. The <code>techEdSelect</code> toggle goes away.</div>
+
+      <h3>4.2 Aggregation and grouping</h3>
+      <p><code>StatsAggregator</code> generalizes the original panelist-plus-skill-plus-round-only grouping into an arbitrary set of <code>GroupDimension</code> values (<code>PANELIST</code>, <code>SKILL</code>, <code>ROUND</code>, <code>DIRECTOR</code>), so Group By Director and Group By Skill share the same weighted-hit-ratio math instead of separate implementations. Weighted aggregation formula: <code>sum(HitRatio x Interviews) / sum(Interviews)</code>, applied consistently whether the frontend groups by panelist, skill, round, or director.</p>
+      <div class="callout"><div class="label">Agreed change</div>The benchmark becomes <strong>PRMedian</strong>, the median Pass Rate of panelists within each round (R1, R2, TechEd) for the period, leaving out panelists with fewer than 5 interviews in that round. Because it needs per-panelist, per-round Pass Rates regardless of the active Group By, it is best computed server-side from the same row set (a pure function in <code>domain/</code>) and returned alongside the stats. Each Group By view also changes shape: Skill adds distinct-panel counts and Interviews per Panel, Round groups by round then skill, and Director lists panels per skill with a panelist-level expansion.</div>
+
+      <h3>4.3 Row-level drill-down</h3>
+      <p>Three supporting classes turn an aggregated row back into its underlying interviews for the results-grid drill-down (this is the piece <code>VERDICT_TABLE_SPEC.md</code> section 2 originally flagged as unbuilt, now shipped):</p>
+      <ul>
+        <li><strong><code>PanelistIdentityResolver</code></strong> splits the raw "Interviewer" email into a display name and an email (for example <code>rahul.mishra@wissen.com</code> to "Rahul Mishra"), stripping disambiguating digit suffixes and title-casing each part. Non-email values (for example an "Unassigned TechEd panelist" placeholder) pass through unchanged as a plain name.</li>
+        <li><strong><code>NextGateResolver</code></strong> computes, per interview, whether the candidate cleared the next gate: R1 rolls to R2's outcome, R2 rolls to TechEd's outcome, TechEd rolls to the resolved final decision. A candidate rejected at the current round has no next gate at all (<code>NA</code>), distinct from a next gate that simply hasn't happened yet (<code>PENDING</code>).</li>
+        <li><strong><code>ResultStatusLabeler</code></strong> exposes the fine-grained raw status behind a coarse PASS/FAIL outcome (for example distinguishing <code>HIRE</code> from <code>MUST_HIRE</code>, or <code>REJECT</code> from <code>KNOWLEDGE_GAP</code>) for the round-breakdown DTOs, kept separate from the already-tested <code>ResultMapper</code> so that class's matching logic stays untouched.</li>
+      </ul>
+
+      <h3>4.4 Verdict scoring (frontend-computed today)</h3>
+      <p>The composite verdict described in the PRD is currently computed in <code>ResultsGrid.tsx</code> on the frontend, not in the domain layer. It is a pure function of an <code>AggregatedRowResponse</code> and the current benchmark, so moving it server-side later (as a <code>domain/VerdictScorer.java</code>, following <code>VERDICT_TABLE_SPEC.md</code> section 6's recommendation) would be needed only once a non-React consumer, such as the future PDF/email report, must show the same number.</p>
+      <div class="callout"><div class="label">Agreed change</div>Weights (40/25/25/10), bands and the 5-interview Low sample gate stay. Calibration becomes <code>max(0, 100 − |Deviation| / PRMedian × 100)</code> using the row's interview-weighted deviation from the per-round PRMedians, and Downstream counts the next gate round by round (R1 pass to passed R2, R2 pass to passed TechEd, TechEd pass to Selected) so it no longer equals Hit Ratio on rows that span rounds. Because PRMedian and per-round counts are needed, moving the scorer into <code>domain/</code> becomes the simpler option.</div>
+
+      <h3>4.5 Custom ratio formulas</h3>
+      <p><code>frontend/src/utils/customRatio.ts</code> ports the original tool's user-defined-formula engine (<code>evaluateFormula</code>, <code>validateFormula</code>) letting a user define an extra column referencing named variables such as <code>Interviews</code>, <code>Passes</code>, <code>HitRatio</code>, <code>SelectionRate</code>, and <code>SRMean</code> (<strong>agreed change:</strong> <code>SelectionRate</code> and <code>SRMean</code> are replaced by <code>PRMedian</code> and <code>Deviation</code>, and <code>Fails</code> is renamed <code>Rejects</code>). It is session-only today; the architecture plan calls for persisting custom formulas per user once accounts exist (Phase 5).</p>
+    </section>
+
+    <section class="card" id="frontend">
+      <h2>5. Frontend architecture</h2>
+      <p>React 19 + TypeScript + Vite, React Router 7, on branch <code>feature-grid-ui-changes</code>.</p>
+      <div class="filetree">src/
+├── routes/index.tsx           / (HomePage) and /dashboard (DashboardPage), inside Navbar
+├── pages/
+│   ├── HomePage.tsx           renders Hero from features/landing
+│   ├── DashboardPage.tsx      ingestion controls, KPI strip, Group By / period filters
+│   └── ResultsGrid.tsx        the ag-Grid table: sort, search, pagination, row expansion,
+│                              verdict popover, custom-column support
+├── features/landing/          Hero, HeroVisual, RatioGuideModal
+├── features/navigation/       Navbar, ThemeToggle
+├── providers/theme-provider.tsx   light/dark theme, persisted to localStorage
+├── components/ui/button.tsx   shared primitive
+├── api/client.ts, api/types.ts    fetch layer; types.ts mirrors the backend DTOs field-for-field
+└── utils/customRatio.ts, utils/dashboardShared.ts   formula engine, shared Group By/period vocabulary</div>
+
+      <h4>ResultsGrid, the largest single component</h4>
+      <p>Built on <code>ag-grid-react</code> (replacing an earlier hand-built HTML table). Notable implementation choices worth knowing before extending it:</p>
+      <ul>
+        <li>Row expansion is implemented with ag-Grid's full-width-row pattern rather than a native detail-row feature, since the Community tier used here has no built-in expandable panel: an expanded panelist row injects a synthetic full-width grid row rendering the round breakdown and, once fetched, the interview-level detail list.</li>
+        <li>Search filters client-side across every field a row could plausibly be searched by (panelist, skill, director), independent of the active Group By, so the same search box works across all four grouping modes.</li>
+        <li>The benchmark (<code>srMean</code>) is computed once per render over the full current view, not just the search-filtered subset, so narrowing the search does not itself change every row's deviation number. <strong>Agreed change:</strong> replaced by per-round PRMedian; search must still not change it.</li>
+        <li>Sorting, pagination (client-side), and the verdict popover positioning (computed from the clicked cell's <code>DOMRect</code>) are all local component state; there is no external state management library in use anywhere in the frontend.</li>
+      </ul>
+
+      <h4>Styling system</h4>
+      <p>CSS Modules colocated with each component, built on design tokens in <code>src/styles/tokens.css</code> (Wissen Navy <code>#1A2D58</code>, Orange <code>#FF7E3E</code>), following Shadcn naming (<code>--background</code>, <code>--foreground</code>, <code>--card</code>, <code>--primary</code>, <code>--muted</code>/<code>--muted-foreground</code>, <code>--destructive</code>) plus <code>--good</code>/<code>--watch</code>/<code>--poor</code>/<code>--neutral</code> triples, each with a <code>-bg</code> and <code>-border</code> twin, and a full <code>[data-theme="dark"]</code> override block. <code>recharts</code> and <code>ag-grid-react</code> are both dependencies; only <code>ag-grid-react</code> is currently imported anywhere in <code>src/</code>.</p>
+    </section>
+
+    <section class="card" id="data">
+      <h2>6. Data model</h2>
+      <h4>Today (Excel-upload path, what's actually populated)</h4>
+      <p>Parsed rows live only in <code>ExcelUploadStore</code>, an in-memory singleton, for the lifetime of the process. Nothing is written to the database on upload.</p>
+      <h4>Database schema (defined, awaiting real ingestion to populate it)</h4>
+      <div class="tw"><table>
+        <tr><th>Entity</th><th>Notes</th></tr>
+        <tr><td><code>interviews</code></td><td>Denormalized: panelist, skill, and round stored as plain strings rather than foreign keys, matching how the Excel source actually looks.</td></tr>
+        <tr><td><code>panelists</code></td><td>Flat "current director" field rather than a history table; a v1 simplification noted in the architecture plan.</td></tr>
+        <tr><td><code>directors</code></td><td>Simple lookup table, admin-managed (CSV import or a form) until a live Zoho feed for org mapping exists.</td></tr>
+        <tr><td><code>upload_batches</code></td><td>Audit trail: filename, uploader, row count, status, per upload.</td></tr>
+      </table></div>
+      <p>Flyway migration <code>V1__init.sql</code> defines this schema against an in-memory H2 database for local dev; nothing persists across restarts until <code>application.yml</code> is pointed at a real PostgreSQL instance, which has not happened in this repository yet.</p>
+      <p><strong>Agreed change for API mode:</strong> weekly-report rows are appended to <code>interviews</code> with a uniqueness rule on (candidate, interviewer, round, interview date), and each processed email is logged (email date, file name, rows added, rows skipped), which <code>upload_batches</code> can be extended to hold. Director mapping comes from the director API as the panelist's current director only; until that API exists every panelist is "Unassigned".</p>
+      <p>The full target model (adding <code>candidates</code>, versioned <code>panelist_director_mapping</code>, <code>distribution_lists</code>, <code>report_runs</code>, and persisted <code>custom_formulas</code>) is specified in <code>panelytics_production_architecture_plan.md</code>, section 4, for Phase 3 and beyond.</p>
+    </section>
+
+    <section class="card" id="api">
+      <h2>7. API reference</h2>
+      <div class="tw"><table>
+        <tr><th>Method and path</th><th>Purpose</th></tr>
+        <tr><td><code>POST /api/uploads</code></td><td>Upload the two-sheet R1/R2 + TechEd workbook. <code>multipart/form-data</code>: <code>file</code>, <code>r1r2Sheet</code>, <code>techEdSheet</code> (optional). Session-based; replaces any previous upload.</td></tr>
+        <tr><td><code>GET /api/stats</code></td><td>The funnel table / Group By / YTD-QTD-YTY view. Params: <code>groupBy</code> (comma-separated <code>PANELIST,SKILL,ROUND,DIRECTOR</code>), <code>period</code> (<code>YTD</code>, <code>QTD</code>, or <code>YTY</code>, overrides <code>from</code>/<code>to</code>), <code>from</code>/<code>to</code> (ISO dates), <code>includePending</code>, and the Final-select toggles <code>techEdSelect</code>/<code>r2Fallback</code>/<code>finalStatusJoined</code>.</td></tr>
+        <tr><td><code>GET /api/stats/rows</code></td><td>Row-expansion drill-down: the individual interviews behind one aggregated row. Takes the row's <code>email</code> as <code>panelist</code>, its <code>interviewSets</code> values as repeatable <code>interviewSet</code> params, and its <code>round</code>, so the returned list reconciles exactly with the row it came from.</td></tr>
+        <tr><td><code>GET /api/pending</code></td><td>Candidates with no terminal outcome yet.</td></tr>
+        <tr><td><code>GET</code> / <code>POST /api/directors</code>, <code>/api/directors/mapping</code></td><td>Backing for the Panel-to-Director mapping admin screen (frontend side is still a stub).</td></tr>
+      </table></div>
+      <p><code>frontend/src/api/types.ts</code> mirrors these response shapes field-for-field and must be updated in lockstep with any DTO change on the backend.</p>
+      <div class="callout"><div class="label">Agreed API changes</div><code>r2Fallback</code> defaults to <code>false</code> and <code>techEdSelect</code> is removed; the dashboard sends <code>includePending=false</code> unless the user turns the toggle on; the response carries the per-round PRMedian values and per-round deviations; time periods become Last 30 Days, Month, calendar Quarter and Custom range (<code>from</code>/<code>to</code> already cover these); Group By Round returns round rows with skill sub-rows; and the Pending tab reads <code>GET /api/pending</code> with days waiting added.</div>
+    </section>
+
+    <section class="card" id="stack">
+      <h2>8. Technology stack</h2>
+      <div class="tw"><table>
+        <tr><th>Layer</th><th>In use today</th><th>Target (later phases)</th></tr>
+        <tr><td>Frontend</td><td>React 19, TypeScript, Vite, React Router 7</td><td>Same, plus Recharts trend views (Phase 3)</td></tr>
+        <tr><td>Backend</td><td>Java 21, Spring Boot 3.3, Maven</td><td>Same (modular monolith, not microservices)</td></tr>
+        <tr><td>Database</td><td>H2 in-memory (dev only, resets on restart)</td><td>PostgreSQL (Azure Database for PostgreSQL, or on-prem)</td></tr>
+        <tr><td>ORM / migrations</td><td>Spring Data JPA (Hibernate) + Flyway</td><td>Same</td></tr>
+        <tr><td>File ingestion</td><td>Apache POI (Excel upload)</td><td>Same POI for report generation; plus Interview Ninja and Zoho REST clients</td></tr>
+        <tr><td>Auth</td><td>None</td><td>Azure AD (Entra ID) via Spring Security OAuth2/OIDC</td></tr>
+        <tr><td>Scheduler / email</td><td>None</td><td>Spring <code>@Scheduled</code> plus Microsoft Graph <code>sendMail</code></td></tr>
+        <tr><td>Hosting</td><td>Local only</td><td>Azure App Service (API) + Azure Static Web Apps (frontend)</td></tr>
+        <tr><td>Testing</td><td>JUnit 5 for the domain core; no frontend test runner configured</td><td>Add Mockito for services, Playwright/Cypress for frontend end-to-end</td></tr>
+      </table></div>
+    </section>
+
+    <section class="card" id="verify">
+      <h2>9. Build and verification status</h2>
+      <div class="callout warn"><div class="label">Read before trusting anything above domain/</div>The backend was built in an environment with no route to Maven Central (a direct request to <code>repo.maven.apache.org</code> returned 403). Only the dependency-free <code>domain/</code> package was actually compiled and run there, via plain <code>javac</code>/<code>java</code>, exercised by a 22-assertion smoke test in <code>smoke/SmokeTest.java</code> (all passing) and an equivalent JUnit 5 suite. Everything else in the backend, ingestion (Apache POI), persistence (Spring Data JPA), the service layer, and the REST controllers, is written and reviewed but has never been compiled with Maven. Run <code>cd backend &amp;&amp; mvn clean test</code> with real internet access before trusting anything above <code>domain/</code>; a failure there is most likely a missing import, an annotation typo, or a POI API mismatch, not a business-logic bug, since the domain rules were already verified independently.</div>
+      <p>The frontend has no such gap: <code>npm install</code> completes with 0 vulnerabilities, and <code>npm run build</code> (<code>tsc -b &amp;&amp; vite build</code>) completes cleanly. The current build has been exercised manually against the real backend's <code>/api/stats</code> and <code>/api/stats/rows</code> endpoints via the Excel-upload path on this branch. No automated frontend test suite exists (no Vitest or Jest configured).</p>
+    </section>
+
+    <section class="card" id="run">
+      <h2>10. Running it locally</h2>
+      <h4>Backend</h4>
+      <pre><code>cd backend
+mvn spring-boot:run   # starts on http://localhost:8080, H2 in-memory DB, Flyway runs V1__init.sql automatically
+mvn test                              # full test suite
+mvn test -Dtest=RoundDetectorTest     # single test class
+mvn test -Dtest=RoundDetectorTest#methodName   # single test method</code></pre>
+      <h4>Frontend</h4>
+      <pre><code>cd frontend
+npm install
+npm run dev      # http://localhost:5173, expects the backend at http://localhost:8080
+npm run build    # tsc -b && vite build
+npm run lint      # oxlint</code></pre>
+      <p>Override the backend URL with a <code>.env.local</code> containing <code>VITE_API_BASE=http://your-backend-host:8080</code>; there is no fixture-data fallback on this branch, so a backend that isn't running surfaces as a real <code>ApiError</code> in the UI.</p>
+    </section>
+
+    <section class="card" id="debt">
+      <h2>11. Known gaps and technical debt</h2>
+      <ul>
+        <li><strong>"Live API Mode" is UI-only.</strong> <code>DashboardPage.tsx</code>'s API/Excel toggle and its "Simulate API Error" control change local component state and copy only; no request to a real Interview Ninja or Zoho endpoint is made in either mode. Worth a visible "preview" label in the UI itself so it is not mistaken for a working integration during a demo.</li>
+        <li><strong>Backend not Maven-verified.</strong> See section 9. First concrete next step for this repository.</li>
+        <li><strong>Benchmark is a mean, not a median</strong>, and over Selection Rate rather than Pass Rate. Settled in the Functional Specification: it becomes PRMedian, a true median Pass Rate per round. Not yet built.</li>
+        <li><strong>Verdict weights are unvalidated</strong> against real historical outcomes; treat the composite score as a starting proposal, not a calibrated model.</li>
+        <li><strong>Director mapping</strong> will come from a director API whose details are awaited; until then Group By Director shows every panelist as "Unassigned", by decision. The existing <code>/api/directors</code> admin endpoints are not part of the agreed design.</li>
+        <li><strong>No authentication anywhere</strong> in the current stack; every endpoint is open to anyone who can reach the backend.</li>
+        <li><strong>Excel upload has no persistence</strong>; a backend restart or a fresh upload discards the previous dataset outright. This is by design for the current phase, not an oversight, but it does mean YTD/QTD/YTY comparisons are only as good as whatever single workbook is currently loaded.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="refs">
+      <h2>12. References</h2>
+      <ul>
+        <li><code>docs/FUNCTIONAL_SPEC.md</code>: source of truth for business rules and the "Changes to build" list.</li>
+        <li><code>panelytics_production_architecture_plan.md</code>: full phased architecture and delivery plan this document tracks.</li>
+        <li><code>VERDICT_TABLE_SPEC.md</code>: earlier design spec for the results table; its product decisions are superseded by the Functional Specification.</li>
+        <li><code>backend/README.md</code>, <code>frontend/README.md</code>: per-project build and verification notes.</li>
+        <li><code>CLAUDE.md</code>: repository map and working conventions for this codebase.</li>
+        <li>Companion document: <strong>Panelytics PRD</strong> (problem statement, personas, feature scope, roadmap, open product decisions).</li>
+      </ul>
+    </section>
+  </main>
+</div>

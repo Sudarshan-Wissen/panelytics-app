@@ -1,9 +1,21 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { ApiError, fetchStats, uploadWorkbook } from '../api/client';
-import type { AggregatedRowResponse, UploadResponse } from '../api/types';
+import { ApiError, fetchPending, fetchStats, uploadWorkbook } from '../api/client';
+import type { AggregatedRowResponse, PendingCandidateResponse, UploadResponse } from '../api/types';
 import { RatioGuideModal } from '../features/landing';
 import type { CustomRatioColumn } from '../utils/customRatio';
-import { GROUP_DIMENSION, GROUP_LABEL, PERIOD_LABEL, periodToRange, weightedAverage, type GroupByOption, type PeriodOption } from '../utils/dashboardShared';
+import {
+  GROUP_DIMENSION,
+  GROUP_LABEL,
+  PERIOD_KIND_LABEL,
+  defaultPeriod,
+  periodLabel,
+  periodToRange,
+  recentQuarters,
+  type GroupByOption,
+  type PeriodKind,
+  type PeriodSelection,
+} from '../utils/dashboardShared';
+import { PendingTable } from './PendingTable';
 import { ResultsGrid } from './ResultsGrid';
 import styles from './DashboardPage.module.css';
 
@@ -18,7 +30,9 @@ type IngestStatus = 'idle' | 'uploading' | 'success' | 'error';
 
 export function DashboardPage() {
   const [groupBy, setGroupBy] = useState<GroupByOption>('panelist');
-  const [period, setPeriod] = useState<PeriodOption>('30d');
+  const [period, setPeriod] = useState<PeriodSelection>(() => defaultPeriod());
+  // docs/FUNCTIONAL_SPEC.md: pending candidates are excluded from Hit Ratio unless the user opts in.
+  const [includePending, setIncludePending] = useState(false);
 
   // Data Ingestion Toggle state: 'api' | 'file'
   const [ingestionMode, setIngestionMode] = useState<'api' | 'file'>('file');
@@ -44,6 +58,12 @@ export function DashboardPage() {
   const [statsRefreshToken, setStatsRefreshToken] = useState(0);
   const [isRatioGuideOpen, setIsRatioGuideOpen] = useState(false);
 
+  // Results grid vs the Pending tab (docs/FUNCTIONAL_SPEC.md, Dashboard behaviour).
+  const [activeTab, setActiveTab] = useState<'results' | 'pending'>('results');
+  const [pendingRows, setPendingRows] = useState<PendingCandidateResponse[] | null>(null);
+  const [pendingLoading, setPendingLoading] = useState(false);
+  const [pendingError, setPendingError] = useState<string | null>(null);
+
   const [customColumns, setCustomColumns] = useState<CustomRatioColumn[]>([]);
   const customColIdRef = useRef(0);
 
@@ -64,7 +84,7 @@ export function DashboardPage() {
       setStatsError(null);
       try {
         const { from, to } = periodToRange(period);
-        const rows = await fetchStats({ groupBy: GROUP_DIMENSION[groupBy], from, to, includePending: true });
+        const rows = await fetchStats({ groupBy: GROUP_DIMENSION[groupBy], from, to, includePending });
         if (!cancelled) {
           setStatsRows(rows);
         }
@@ -80,7 +100,30 @@ export function DashboardPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [groupBy, period, hasLiveData, statsRefreshToken]);
+  }, [groupBy, period, includePending, hasLiveData, statsRefreshToken]);
+
+  useEffect(() => {
+    if (!hasLiveData || activeTab !== 'pending') return;
+    let cancelled = false;
+    (async () => {
+      setPendingLoading(true);
+      setPendingError(null);
+      try {
+        const { from, to } = periodToRange(period);
+        const rows = await fetchPending({ from, to });
+        if (!cancelled) setPendingRows(rows);
+      } catch (err) {
+        if (!cancelled) {
+          setPendingError(err instanceof ApiError ? err.message : 'Unexpected error while loading pending candidates.');
+        }
+      } finally {
+        if (!cancelled) setPendingLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, period, hasLiveData, statsRefreshToken]);
 
   const handleFileUpload = (file: File) => {
     setUploadedFile({
@@ -108,9 +151,11 @@ export function DashboardPage() {
       setIngestResult(result);
       setIngestStatus('success');
       setHasLiveData(true);
-      // Sample/historical workbooks rarely fall inside the last 30 days — default
-      // to All Time on a fresh ingest so the upload doesn't appear to produce nothing.
-      setPeriod('all');
+      // Sample/historical workbooks rarely fall inside the last 30 days — widen the period to
+      // the file's own date range on a fresh ingest so the upload doesn't appear to produce nothing.
+      if (result.earliestInterviewDate && result.latestInterviewDate) {
+        setPeriod((p) => ({ ...p, kind: 'custom', from: result.earliestInterviewDate!, to: result.latestInterviewDate! }));
+      }
       setStatsRefreshToken((token) => token + 1);
     } catch (err) {
       setIngestStatus('error');
@@ -153,8 +198,16 @@ export function DashboardPage() {
 
   const totalInterviews = statsRows?.reduce((sum, row) => sum + row.interviews, 0) ?? 0;
   const totalPasses = statsRows?.reduce((sum, row) => sum + row.passes, 0) ?? 0;
-  const overallHitRatio = statsRows ? weightedAverage(statsRows, (row) => row.hitRatioPct) : null;
-  const overallPassRate = statsRows ? weightedAverage(statsRows, (row) => row.passRatePct) : null;
+  // From totals, not an average of row ratios, so the card reads the same in every Group By view.
+  const totalSelected = statsRows?.reduce((sum, row) => sum + row.selectedCount, 0) ?? 0;
+  const totalResolved =
+    statsRows?.reduce(
+      (sum, row) => sum + row.selectedCount + row.rejectedCount + (includePending ? row.pendingCount : 0),
+      0
+    ) ?? 0;
+  const overallHitRatio = statsRows && totalResolved > 0 ? (100 * totalSelected) / totalResolved : null;
+  const overallPassRate = statsRows && totalInterviews > 0 ? (100 * totalPasses) / totalInterviews : null;
+  const quarterOptions = recentQuarters(8);
 
   return (
     <div className={styles.dashboardPage}>
@@ -422,7 +475,7 @@ export function DashboardPage() {
           <div className={styles.kpiValue}>{statsRows ? totalInterviews : '—'}</div>
           <div className={styles.kpiFooter}>
             <span className={styles.trendNeutral}>
-              {statsRows ? PERIOD_LABEL[period] : 'Upload a file to see live data'}
+              {statsRows ? periodLabel(period) : 'Upload a file to see live data'}
             </span>
           </div>
         </div>
@@ -510,29 +563,114 @@ export function DashboardPage() {
         <div className={styles.filterGroup}>
           <span className={styles.filterLabel}>Time Period:</span>
           <div className={styles.segmentedControl}>
-            {(Object.keys(PERIOD_LABEL) as PeriodOption[]).map((p) => (
+            {(Object.keys(PERIOD_KIND_LABEL) as PeriodKind[]).map((kind) => (
               <button
-                key={p}
-                className={`${styles.segmentBtn} ${period === p ? styles.segmentBtnActive : ''}`}
-                onClick={() => setPeriod(p)}
+                key={kind}
+                className={`${styles.segmentBtn} ${period.kind === kind ? styles.segmentBtnActive : ''}`}
+                onClick={() => setPeriod((p) => ({ ...p, kind }))}
               >
-                {PERIOD_LABEL[p]}
+                {PERIOD_KIND_LABEL[kind]}
               </button>
             ))}
           </div>
+          {period.kind === 'month' && (
+            <input
+              id="period-month"
+              type="month"
+              className={styles.periodInput}
+              value={period.month}
+              onChange={(e) => e.target.value && setPeriod((p) => ({ ...p, month: e.target.value }))}
+              aria-label="Month"
+            />
+          )}
+          {period.kind === 'quarter' && (
+            <select
+              id="period-quarter"
+              className={styles.periodInput}
+              value={period.quarter}
+              onChange={(e) => setPeriod((p) => ({ ...p, quarter: e.target.value }))}
+              aria-label="Quarter"
+            >
+              {quarterOptions.map((q) => (
+                <option key={q} value={q}>
+                  {q.replace(/^(\d{4})-(Q\d)$/, '$2 $1')}
+                </option>
+              ))}
+            </select>
+          )}
+          {period.kind === 'custom' && (
+            <span className={styles.periodRange}>
+              <input
+                id="period-from"
+                type="date"
+                className={styles.periodInput}
+                value={period.from}
+                max={period.to || undefined}
+                onChange={(e) => setPeriod((p) => ({ ...p, from: e.target.value }))}
+                aria-label="From date"
+              />
+              <span aria-hidden="true">to</span>
+              <input
+                id="period-to"
+                type="date"
+                className={styles.periodInput}
+                value={period.to}
+                min={period.from || undefined}
+                onChange={(e) => setPeriod((p) => ({ ...p, to: e.target.value }))}
+                aria-label="To date"
+              />
+            </span>
+          )}
         </div>
+
+        <label className={styles.pendingToggle} htmlFor="include-pending">
+          <input
+            id="include-pending"
+            type="checkbox"
+            checked={includePending}
+            onChange={(e) => setIncludePending(e.target.checked)}
+          />
+          Include pending in Hit Ratio
+        </label>
       </section>
 
-      {/* 6. Panel Analytics Table — ag-Grid powered, see ResultsGrid.tsx */}
-      <ResultsGrid
-        statsRows={statsRows}
-        statsLoading={statsLoading}
-        statsError={statsError}
-        groupBy={groupBy}
-        period={period}
-        customColumns={customColumns}
-        onOpenRatioGuide={() => setIsRatioGuideOpen(true)}
-      />
+      {/* 6. Results grid or the Pending tab */}
+      <div className={`${styles.segmentedControl} ${styles.viewTabs}`} role="tablist" aria-label="Dashboard view">
+        <button
+          role="tab"
+          aria-selected={activeTab === 'results'}
+          className={`${styles.segmentBtn} ${activeTab === 'results' ? styles.segmentBtnActive : ''}`}
+          onClick={() => setActiveTab('results')}
+        >
+          Results
+        </button>
+        <button
+          role="tab"
+          aria-selected={activeTab === 'pending'}
+          className={`${styles.segmentBtn} ${activeTab === 'pending' ? styles.segmentBtnActive : ''}`}
+          onClick={() => setActiveTab('pending')}
+        >
+          Pending candidates
+        </button>
+      </div>
+
+      {activeTab === 'pending' && (
+        <PendingTable rows={pendingRows} loading={pendingLoading} error={pendingError} period={period} />
+      )}
+
+      {/* Panel Analytics Table — ag-Grid powered, see ResultsGrid.tsx */}
+      {activeTab === 'results' && (
+        <ResultsGrid
+          statsRows={statsRows}
+          statsLoading={statsLoading}
+          statsError={statsError}
+          groupBy={groupBy}
+          period={period}
+          includePending={includePending}
+          customColumns={customColumns}
+          onOpenRatioGuide={() => setIsRatioGuideOpen(true)}
+        />
+      )}
 
       <RatioGuideModal
         isOpen={isRatioGuideOpen}

@@ -2,6 +2,7 @@ package com.wissen.panelytics.domain;
 
 import com.wissen.panelytics.domain.model.AggregatedRow;
 import com.wissen.panelytics.domain.model.CandidateProfile;
+import com.wissen.panelytics.domain.model.FinalOutcome;
 import com.wissen.panelytics.domain.model.FinalOutcomeResult;
 import com.wissen.panelytics.domain.model.GroupDimension;
 import com.wissen.panelytics.domain.model.InterviewRow;
@@ -92,12 +93,26 @@ public final class StatsAggregator {
             bucket.total++;
             bucket.skills.add(skill);
             bucket.rounds.add(r.round());
+            bucket.panelists.add(r.panelist());
+            bucket.panelistsBySkill.computeIfAbsent(skill, k -> new LinkedHashSet<>()).add(r.panelist());
             if (r.outcome() == RowOutcome.PASS) bucket.passRows.add(r.candidate());
 
             RoundAccumulator acc = bucket.roundBreakdown.computeIfAbsent(r.round(), k -> new RoundAccumulator());
             acc.interviews++;
-            if (r.outcome() == RowOutcome.PASS) acc.selected++;
-            else acc.rejected++;
+            if (r.outcome() == RowOutcome.PASS) {
+                acc.passes++;
+                FinalOutcomeResult decision = decisions.get(r.candidate());
+                if (decision != null) {
+                    switch (decision.outcome()) {
+                        case SELECTED -> acc.finalSelected++;
+                        case REJECTED -> acc.finalRejected++;
+                        case PENDING -> acc.finalPending++;
+                    }
+                }
+                if (clearedNextGate(r.round(), profiles.get(r.candidate()), decision)) acc.clearedNext++;
+            } else {
+                acc.rejects++;
+            }
             if (r.resultLabel() != null) {
                 acc.statusCounts.merge(r.resultLabel(), 1, Integer::sum);
             }
@@ -144,11 +159,32 @@ public final class StatsAggregator {
                     selected, rejected, pending,
                     toBreakdown(b.roundBreakdown.get(Round.R1)),
                     toBreakdown(b.roundBreakdown.get(Round.R2)),
-                    toBreakdown(b.roundBreakdown.get(Round.TECHED))
+                    toBreakdown(b.roundBreakdown.get(Round.TECHED)),
+                    b.panelists.size(),
+                    copyOf(b.panelistsBySkill)
             ));
         }
 
         return out;
+    }
+
+    /**
+     * Whether a candidate passed at {@code round} went on to clear the very next gate: R2 for an
+     * R1 pass, TechEd for an R2 pass, a final Selected for a TechEd pass. Same rule as
+     * {@link NextGateResolver}, counted here so the Verdict's Downstream input can be built per round.
+     */
+    private static boolean clearedNextGate(Round round, CandidateProfile profile, FinalOutcomeResult decision) {
+        return switch (round) {
+            case R1 -> profile != null && profile.r2Outcome == RowOutcome.PASS;
+            case R2 -> profile != null && profile.techEdOutcome == RowOutcome.PASS;
+            case TECHED -> decision != null && decision.outcome() == FinalOutcome.SELECTED;
+        };
+    }
+
+    private static Map<String, Set<String>> copyOf(Map<String, Set<String>> panelistsBySkill) {
+        Map<String, Set<String>> copy = new LinkedHashMap<>();
+        panelistsBySkill.forEach((skill, panelists) -> copy.put(skill, Set.copyOf(panelists)));
+        return copy;
     }
 
     private static double round1(double n) {
@@ -157,7 +193,8 @@ public final class StatsAggregator {
 
     private static RoundBreakdown toBreakdown(RoundAccumulator acc) {
         if (acc == null) return RoundBreakdown.EMPTY;
-        return new RoundBreakdown(acc.interviews, acc.selected, acc.rejected, Map.copyOf(acc.statusCounts));
+        return new RoundBreakdown(acc.interviews, acc.passes, acc.rejects, Map.copyOf(acc.statusCounts),
+                acc.finalSelected, acc.finalRejected, acc.finalPending, acc.clearedNext);
     }
 
     private static final class Bucket {
@@ -167,6 +204,8 @@ public final class StatsAggregator {
         final List<String> passRows = new ArrayList<>();
         final Set<String> skills = new LinkedHashSet<>();
         final Set<Round> rounds = new LinkedHashSet<>();
+        final Set<String> panelists = new LinkedHashSet<>();
+        final Map<String, Set<String>> panelistsBySkill = new LinkedHashMap<>();
         final Map<Round, RoundAccumulator> roundBreakdown = new EnumMap<>(Round.class);
 
         Bucket(String panelist, String skill, Round round, String director) {
@@ -180,8 +219,12 @@ public final class StatsAggregator {
     /** Per-round tally within one bucket — see AggregatedRow's r1/r2/techEd. */
     private static final class RoundAccumulator {
         int interviews = 0;
-        int selected = 0;
-        int rejected = 0;
+        int passes = 0;
+        int rejects = 0;
+        int finalSelected = 0;
+        int finalRejected = 0;
+        int finalPending = 0;
+        int clearedNext = 0;
         final Map<String, Integer> statusCounts = new LinkedHashMap<>();
     }
 }

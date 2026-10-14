@@ -1,0 +1,351 @@
+# Panelytics — Product Requirements Document
+
+**Status:** Active development (Phase 0–2 of 5, see `panelytics_production_architecture_plan.md`)
+**Branch:** `feature-grid-ui-changes`
+**Prepared:** 24 Sep 2026 · **Updated:** 7 Oct 2026
+**Owner:** Sudarshan Garg
+**Doc type:** Living document — §5 reflects shipped code; target behaviour is
+defined in `FUNCTIONAL_SPEC.md`
+
+Companion documents in this folder: **`FUNCTIONAL_SPEC.md` (the source of
+truth for product behaviour: ratios, benchmark, verdict, Group By views,
+ingestion)**, `APPLICATION_DESIGN.md` (architecture, API reference, data
+model, build/verification status) and `ARCHITECTURE_DIAGRAMS.md` (high- and
+low-level diagrams). Where this PRD and the functional spec disagree, the
+functional spec wins.
+
+---
+
+## 1. Executive summary
+
+Panelytics replaces an ad-hoc, single-file HTML tool that Wissen panel leads
+used to manually eyeball interviewer hit ratios from an uploaded spreadsheet.
+It is being rebuilt as a proper client/server application (Java/Spring Boot
+plus React) so the same trusted domain logic — round detection, pass/fail
+mapping, final-outcome resolution, weighted aggregation — gains a real
+backend, a real data model, and room to grow into scheduled reporting and
+live ingestion from Wissen's actual hiring systems (Interview Ninja, Zoho
+Recruit).
+
+Today, the product lets a panel lead or manager **upload the standard R1/R2 +
+TechEd workbook** and immediately see per-panelist (or per-skill, per-round,
+per-director) pass rates and hit ratios, a weighted **Verdict score** that
+flags miscalibrated panelists, and a drill-down into the individual interviews
+behind any row. The agreed next step (see `FUNCTIONAL_SPEC.md`) centres the
+product on **Pass Rate compared with the median Pass Rate of peers in the same
+round (PRMedian)**, so a panel that rejects 9 of 10 candidates while most
+reject about 5 stands out as likely to be losing good candidates. Live API ingestion,
+scheduled email reports, and authentication are explicitly out of scope for
+this stage; they are staged for later phases, and the architecture is already
+shaped around them (see §8).
+
+> **Read this alongside** `panelytics_production_architecture_plan.md` (the
+> phased build plan this PRD tracks) and `VERDICT_TABLE_SPEC.md` (the
+> detailed spec for the results table, several items of which have now
+> shipped on this branch — see §5).
+
+## 2. Problem & background
+
+Wissen runs a multi-round technical interview pipeline (R1 → R2 → TechEd)
+staffed by internal panelists. Two structural problems motivated this
+rebuild:
+
+1. **No memory between uploads.** The original tool
+   (`panel_hit_ratio_tool.html`) computed everything client-side from one
+   uploaded file, with zero persistence by design; re-uploading reset all
+   state. That was right-sized for "scan one file," but it cannot support
+   month-over-month trends, scheduled reports, or a Pending-candidates view
+   that survives a page refresh.
+2. **No accountable, comparable signal per panelist.** Hit ratio alone
+   doesn't say whether a panelist is miscalibrated (too strict or too lenient
+   versus the bench), whether their sample size is even large enough to
+   trust, or what happens to the candidates they pass in the next round.
+   Management needed one comparable, explainable number per panelist, skill,
+   or director, not a raw percentage.
+
+The fix requires a real backend and database, not a UI polish pass, which is
+why this is a ground-up Java/Spring Boot plus React rebuild rather than an
+extension of the HTML prototype (full reasoning in the architecture plan,
+§1).
+
+## 3. Goals & non-goals
+
+**Goals:** Port the existing, trusted domain rules to a tested Java core.
+Give the tool memory (persistence). Show which panels pass far fewer (or far
+more) candidates than their peers in the same round. Support Group By
+Panelist (panel performance), Skill (panel capacity per skill), Round (pass
+funnel by round, then skill) and Director (each director's bench). Surface a defensible, explainable per-row verdict. Let a lead
+drill from an aggregate row into the underlying interviews. Keep the
+ingestion source swappable (Excel today, live APIs later) without touching
+downstream logic.
+
+**Non-goals (this stage):** Live Interview Ninja / Zoho ingestion. Scheduled
+email reports. PDF/Excel report generation. Authentication and RBAC.
+Multi-tenant or cross-company use. A validated statistical model behind the
+verdict weights (see §10). A mobile-native app.
+
+## 4. Users & personas
+
+| Persona | What they need from Panelytics |
+|---|---|
+| **Panel lead / hiring manager** | See how each panelist under them is calibrated (too strict or too lenient), spot who needs coaching, and drill into specific interviews when a number looks off. |
+| **Senior management / delivery leadership** | Roll the same numbers up by Director or Skill to see which practice areas or reporting lines have a hiring-quality problem, without reading raw spreadsheets. |
+| **Recruitment ops (uploader)** | Upload the latest R1/R2 + TechEd workbook and get immediate, correct numbers without a manual VLOOKUP exercise. |
+| **Engineering (future)** | Extend the adapter interface to real Interview Ninja / Zoho APIs and build the reporting/scheduling layer on top of the same domain core, without relitigating the business rules. |
+
+## 5. Current product — what's actually live
+
+This reflects the code on `feature-grid-ui-changes` as of this document's
+date, including work that has shipped since the backend/frontend READMEs and
+`VERDICT_TABLE_SPEC.md` were last written. Where this section corrects those
+docs, that's called out.
+
+### 5.1 Data ingestion — Shipped, partially real
+
+- **Excel upload (real, working path).** A user uploads the standard
+  two-sheet workbook (R1/R2 plus optional TechEd); the backend parses it with
+  Apache POI and holds the parsed rows in an in-memory store for the session.
+  The dashboard's KPIs and table are then driven by real `/api/stats` calls
+  against that data.
+- **"Live API Mode" toggle — presentation only, not functional yet.** The
+  dashboard has a Live API Mode / Excel Upload switch and an "API Connection
+  Unavailable → Simulate API Error" control. Selecting Live API Mode shows a
+  banner claiming an active auto-syncing connection, but it does not call a
+  real Interview Ninja/Zoho endpoint — those adapters are stubs that throw
+  `UnsupportedOperationException` server-side. **This is a UI preview of the
+  Phase 4 experience**, not a working integration, and should not be
+  represented to stakeholders as live today.
+- Uploaded data is **session-based, not persisted**: a new upload replaces
+  the previous one outright, and a backend restart clears it. This is a
+  deliberate product decision for now (see §11), not a bug.
+
+### 5.2 Analytics dashboard & results grid — Shipped
+
+- **KPI strip:** total interviews, overall hit ratio, overall pass rate, and
+  count of rows in the current Group By, all recomputed live from the
+  current filtered view.
+- **Group By** Panelist, Skill, Round, or Director, and **Time Period** (Last
+  30 Days, Last Quarter, All Time), both driving the same `/api/stats` query
+  so every view stays consistent with the underlying data.
+- **ag-Grid powered results table** (replacing the earlier hand-built table)
+  with sortable columns, pagination, and a live search box that filters
+  across panelist, skill, and director fields regardless of the active Group
+  By.
+- **Row expansion / drill-down:** clicking a panelist row reveals a
+  per-round breakdown (R1/R2/TechEd counts) and the individual interviews
+  behind that row, each showing whether the candidate cleared the next gate
+  (R2, TechEd, or final offer, as appropriate), served by a new
+  `GET /api/stats/rows` endpoint. *This was the single largest unbuilt item
+  called out in `VERDICT_TABLE_SPEC.md` §2; it has since shipped on this
+  branch.*
+- **Custom ratio formulas:** a user can define their own derived metric
+  (referencing Interviews, Passes, HitRatio, SelectionRate, SRMean, and so
+  on) and add it as an extra column, via the same formula engine ported from
+  the original HTML tool.
+- Full light/dark theming, persisted per browser.
+
+### 5.3 Verdict scoring — Shipped (composite)
+
+Each row now gets a single **Verdict**, one of Good, OK, Bad, Low sample, or
+Insufficient data, computed as a weighted 0–100 composite of four sub-scores
+(Hit Ratio, Calibration against the bench, Downstream Survival, Sample
+Confidence), shown with its full breakdown in a popover so a panel lead can
+see *why* a panelist scored the way they did. This supersedes the simpler
+rule-based "Efficiency" bands described in the architecture spec and answers
+one of that spec's central open questions (rules versus composite) in favor
+of the composite. See §6 for the exact formula and §10 for what's still
+unvalidated about it.
+
+### 5.4 Pending candidates
+
+A candidate who passed R1 but has no R2/TechEd result yet is tracked as a
+genuine third state, **Pending**, not silently counted as a reject. This was
+a deliberate correction made when porting the original tool's logic
+(`FinalOutcomeResolver`), because the original quietly inflated
+downstream-reject-rate with still-in-flight candidates.
+
+### 5.5 Functional spec changes — built 7 Oct 2026
+
+`FUNCTIONAL_SPEC.md` settled the open product decisions and changed several
+behaviours. All of them except API-mode ingestion were built and verified on
+7 Oct 2026 (`IMPLEMENTATION_PLAN.md`); the spec's "Changes built" table is the
+full list. The main ones:
+
+- **Benchmark:** Pass Rate (Passes ÷ Interviews) replaces Selection Rate, and
+  **PRMedian**, a true median per round that leaves out panelists with fewer
+  than 5 interviews in that round, replaces the interview-weighted SR Mean. A
+  panelist's row deviation is the interview-weighted average of their
+  per-round deviations.
+- **Final outcome:** the R2 fallback is off by default; a TechEd decision is
+  always final when it exists, even with no R2 data; an R2 pass with no TechEd
+  yet is Pending.
+- **Hit Ratio:** pending candidates excluded by default, with a user toggle.
+- **Verdict:** same 40/25/25/10 weights and Good/OK/Bad bands; Calibration now
+  measures distance from PRMedian, and Downstream counts the next gate round
+  by round so it no longer duplicates Hit Ratio.
+- **Grid:** Panelist columns become Panelist, Skills, Rounds, Interviews, Pass
+  Rate, Deviation from PRMedian, Selected, Hit Ratio, Verdict. The Round
+  breakdown becomes Round, Interviews, Pass, Reject, Pass Rate, Deviation from
+  PRMedian, Selected. Skill, Round and Director each get their own view.
+- **Time Period:** Last 30 Days, Month, calendar Quarter, Custom range.
+- **Pending tab:** a screen listing in-flight candidates and days waiting.
+- **API mode:** R1/R2 from the weekly Interview Ninja Excel report emailed to
+  a Panelytics mailbox; TechEd from the Zoho API; director mapping from a
+  director API (until it exists, every panelist is "Unassigned").
+
+## 6. Metrics glossary
+
+Target definitions from `FUNCTIONAL_SPEC.md`, which has the formulas and
+worked examples.
+
+| Metric | Definition |
+|---|---|
+| **Pass Rate** | `Passes / Interviews`: the share of interviews a panelist passed at their own round. The headline measure of how strict a panel is. |
+| **PRMedian** | The median Pass Rate of all panelists in the same round (R1, R2, TechEd) for the selected period, leaving out panelists with fewer than 5 interviews in that round. Replaces the interview-weighted SR Mean. |
+| **Deviation from PRMedian** | `Pass Rate − PRMedian` per round, in percentage points. A panelist's row shows the interview-weighted average of their per-round deviations. Large negative = rejects far more than peers. |
+| **Hit Ratio** | Of the candidates a panelist passed, the share that ended Selected: `Selected / (Selected + Rejected)`, with Pending added to the denominator only when the user turns on the toggle. |
+| **Selected** | Final selects among the panelist's passes. |
+| **Verdict score** | `0.40 × HitRatio + 0.25 × Calibration + 0.25 × Downstream + 0.10 × Sample`, banded Bad (0–49), OK (50–74), Good (75–100); rows under 5 interviews show "Low sample". Calibration = `max(0, 100 − abs(Deviation) / PRMedian × 100)`. |
+| **Pending** | A candidate with no final outcome yet (passed R1 with no R2, or passed R2 with no TechEd). Excluded from Hit Ratio by default. |
+| **Cleared next gate** | Did this candidate clear R2 (after an R1 pass), TechEd (after an R2 pass), or the final decision (after a TechEd pass)? A candidate rejected at this round has no next gate (shown as a dash). |
+| **Interviews per Panel** | A skill's interviews ÷ its distinct panelists; the capacity measure in Group By Skill. |
+
+## 7. Representative user stories
+
+- As a **panel lead**, I upload this month's workbook and immediately see
+  which of my panelists are outliers on hit ratio, without opening Excel.
+- As a **panel lead**, when a panelist's Verdict reads "Bad," I open the
+  breakdown popover to see whether it's a Hit Ratio problem, a calibration
+  problem, or just a thin sample.
+- As a **panel lead**, I click into a flagged row to see the actual
+  candidates behind it and whether they cleared the next round, before
+  raising it with the panelist.
+- As a **delivery leader**, I switch Group By to Director to see which
+  reporting line has a hiring-quality issue, not just which individual.
+- As a **panel lead**, I sort by Deviation from PRMedian to find panels that
+  reject far more candidates than their peers in the same round.
+- As a **talent leader**, I group by Skill to see how many panels each skill
+  has and how many interviews each panel carries, to decide where to add
+  panels.
+- As a **talent leader**, I group by Round to see how many candidates pass
+  each round, and which skills pass well below the round's overall rate.
+- As a **director**, I expand my row in Group By Director to see each of my
+  panelists' Pass Rate, Hit Ratio and Verdict.
+- As a **manager**, I check the Pending tab so I know which candidates are
+  still mid-pipeline before drawing conclusions from this month's numbers.
+- *(Phase 3, not yet built)* As a **delivery leader**, I receive a monthly
+  emailed summary automatically, and can download any past month's report on
+  demand.
+- *(Phase 4, not yet built)* As **recruitment ops**, I no longer upload a
+  workbook at all; R1/R2 data arrives from the weekly Interview Ninja email
+  report and TechEd data syncs from Zoho.
+
+## 8. Roadmap & phasing
+
+Full detail in `panelytics_production_architecture_plan.md`; status column
+reflects the actual repo, not the plan's original estimate.
+
+| Phase | Scope | Status |
+|---|---|---|
+| **0** | Domain core ported to framework-free, tested Java (round detection, outcome resolution, aggregation). | ✅ Done |
+| **1** | Backend and database stood up; Excel ingestion moved server-side. | 🟡 Mostly done — API/service/persistence layers written but not yet compiled with Maven in this environment (see `APPLICATION_DESIGN.md` §9) |
+| **2** | Group By Director/Skill, Pending view plus toggle, YTD/QTD/YTY, results-grid rework, verdict scoring, row drill-down. | ✅ Shipped |
+| **2.1** | `FUNCTIONAL_SPEC.md` changes: Pass Rate and PRMedian, final-outcome rule changes, new grid columns, Skill/Round/Director views, Pending tab, new time periods. | ✅ Built 7 Oct 2026 (see `IMPLEMENTATION_PLAN.md`) |
+| **3** | Report engine (PDF/Excel), DL admin screen, scheduled monthly email, on-demand past-month download. | ⬜ Not started |
+| **4** | R1/R2 ingestion from the weekly Interview Ninja email report (Panelytics mailbox, append with duplicate checks); live `ZohoAdapter` for TechEd; director API for panelist-to-director mapping. | ⬜ Stubbed only — adapters throw `UnsupportedOperationException`; UI has a presentational preview toggle only |
+| **5** | Azure AD auth and RBAC, observability, CI/CD, secrets management, data-retention review. | ⬜ Not started |
+
+## 9. Explicitly out of scope right now
+
+- Anyone outside the app can currently reach every endpoint: there is **no
+  authentication or access control**. Not acceptable once this shows real
+  candidate/panelist data (see §11).
+- No scheduled or on-demand report generation (PDF/Excel) or email delivery.
+- No live ingestion from Interview Ninja or Zoho; Excel upload is the only
+  real data path.
+- No cross-session persistence of an uploaded workbook; a restart or a new
+  upload discards the previous one.
+- No chart/trend visualization yet (Recharts is installed but unused).
+- No director mapping: it will come from a director API whose details are
+  awaited. Until then every panelist rolls up under "Unassigned", in both
+  Excel and API mode.
+
+## 10. Open product decisions
+
+The product decisions previously listed here (benchmark definition and scope,
+sample-size gate, verdict weights, pending handling) were settled in October
+2026 and are recorded in `FUNCTIONAL_SPEC.md`. In short: the benchmark is a
+true median Pass Rate per round (PRMedian), panelists under 5 interviews in a
+round are left out of it, the 40/25/25/10 verdict weights and 5-interview Low
+sample gate stay, and pending candidates are excluded from Hit Ratio by
+default.
+
+Still open, all waiting on other teams:
+
+- **Mailbox access** — how Panelytics connects to its mailbox (for example
+  Microsoft Graph or IMAP) and the mailbox address. Owner: IT and Security.
+- **Director API** — endpoint, fields and authentication. Owner: the team
+  that owns director data.
+- **Weekly report** — exact format, arrival day, and who is alerted when a
+  report does not arrive. Owner: Interview Ninja team.
+
+The verdict weights remain a proposal that has not been validated against
+historical outcomes; a verdict should be reviewed by someone who knows the
+bench before it drives a scheduling or coaching decision.
+
+## 11. Risks & dependencies
+
+> **Data governance.** Once this stores real candidate or panelist names and
+> emails with any persistence, it is handling regulated personal data about
+> individuals inside a Wissen product. Per firm policy, this needs a
+> data-governance and retention conversation with IT/Security before any
+> real (non-sample) data is loaded, and before Phase 1 persistence goes live
+> for real. Today's Excel-upload path is in-memory and session-only, which
+> limits but does not eliminate this exposure whenever a real workbook is
+> used against a running instance.
+
+- **No auth yet.** Anyone with network access to the backend can call every
+  endpoint and see panelist-level performance data. This must land before
+  any wider rollout, not just before "production."
+- **Backend build not yet verified end-to-end.** The domain core is tested;
+  the Spring/POI layers above it (ingestion, persistence, REST API) are
+  written and reviewed but have not been compiled with Maven in this
+  environment (no route to Maven Central at build time). See
+  `APPLICATION_DESIGN.md` §9 before trusting anything above `domain/`.
+- **External dependencies for Phase 4.** The weekly Interview Ninja email
+  report, the Panelytics mailbox, Zoho API access and the director API are
+  not yet confirmed; Phase 4 timing depends on all four.
+- **Mailbox handles candidate data.** The weekly report attachment contains
+  candidate and panelist details, so the mailbox, its credentials and the
+  stored attachments need the same data-governance review as the database.
+- **Verdict weights** could be over-trusted by a reader if presented without
+  the "not yet validated" caveat. Recommend the UI keep the breakdown
+  popover visible by default rather than only the single score.
+
+## 12. Success metrics (for the product itself)
+
+- **Adoption:** panel leads use Panelytics instead of manually reading the
+  raw workbook; measurable once usage telemetry exists (Phase 5).
+- **Trust:** Verdict scores are referenced in real coaching and scheduling
+  conversations without a panel lead needing to independently recompute the
+  numbers by hand.
+- **Time-to-insight:** time from "workbook received" to "director-level
+  rollup available" drops from a manual spreadsheet exercise to a single
+  upload.
+- **Phase 3 outcome:** the monthly report reaches its distribution list
+  automatically, with zero silent failures (requires the alerting called out
+  in the architecture plan, §8).
+
+## 13. References
+
+- `docs/FUNCTIONAL_SPEC.md`: source of truth for product behaviour (ratios,
+  benchmark, verdict, Group By views, ingestion, changes to build).
+- `panelytics_production_architecture_plan.md`: full phased architecture and
+  delivery plan.
+- `VERDICT_TABLE_SPEC.md`: earlier design spec for the results table; its
+  product decisions are superseded by `docs/FUNCTIONAL_SPEC.md`.
+- `backend/README.md`, `frontend/README.md`: per-project build and
+  verification status.
+- `CLAUDE.md`: repo map and working conventions.
+- Companion document: `docs/APPLICATION_DESIGN.md` (architecture, API
+  reference, data model, non-functional status).

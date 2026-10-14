@@ -11,9 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Covers the precedence chain from PANELYTICS_CONTEXT.md §4 plus the one
- * deliberate tri-state change documented in this class's counterpart
- * javadoc and in the architecture plan §5.
+ * Covers the Final outcome rule chain in docs/FUNCTIONAL_SPEC.md: Joined, then
+ * TechEd (always final when present), then the optional R2 fallback (off by
+ * default), then R2/R1 results, with in-flight candidates resolving to Pending.
  */
 class FinalOutcomeResolverTest {
 
@@ -41,12 +41,61 @@ class FinalOutcomeResolverTest {
     }
 
     @Test
-    void r2FallbackOnlyAppliesWhenNoTechEdData() {
+    void r2FallbackIsOffByDefault() {
+        assertEquals(false, DEFAULTS.r2Fallback());
+    }
+
+    @Test
+    void r2PassWithNoTechEdIsPendingByDefault() {
         CandidateProfile p = new CandidateProfile("c@x.com");
+        p.r1Outcome = RowOutcome.PASS;
         p.r2Outcome = RowOutcome.PASS;
         FinalOutcomeResult result = FinalOutcomeResolver.resolve(p, DEFAULTS);
+        assertEquals(FinalOutcome.PENDING, result.outcome());
+        assertEquals("R2 Select — awaiting TechEd", result.basis());
+        assertTrue(result.comments().contains("No TechEd data available yet"));
+    }
+
+    @Test
+    void r2FailWithNoTechEdIsRejected() {
+        CandidateProfile p = new CandidateProfile("c2@x.com");
+        p.r2Outcome = RowOutcome.FAIL;
+        FinalOutcomeResult result = FinalOutcomeResolver.resolve(p, DEFAULTS);
+        assertEquals(FinalOutcome.REJECTED, result.outcome());
+        assertEquals("R2 Reject", result.basis());
+    }
+
+    @Test
+    void r2FallbackWhenEnabledMakesR2Final() {
+        CandidateProfile p = new CandidateProfile("c3@x.com");
+        p.r2Outcome = RowOutcome.PASS;
+        FinalSelectSettings withFallback = new FinalSelectSettings(true, true);
+        FinalOutcomeResult result = FinalOutcomeResolver.resolve(p, withFallback);
         assertEquals(FinalOutcome.SELECTED, result.outcome());
         assertEquals("R2 Select", result.basis());
+        assertTrue(result.comments().contains("R2 result used as final"));
+    }
+
+    @Test
+    void r2FallbackNeverOverridesTechEd() {
+        CandidateProfile p = new CandidateProfile("c4@x.com");
+        p.r2Outcome = RowOutcome.PASS;
+        p.techEdOutcome = RowOutcome.FAIL;
+        p.techEdRowExists = true;
+        FinalOutcomeResult result = FinalOutcomeResolver.resolve(p, new FinalSelectSettings(true, true));
+        assertEquals(FinalOutcome.REJECTED, result.outcome());
+        assertEquals("TechEd Reject", result.basis());
+    }
+
+    @Test
+    void techEdWithoutAnyR2DataIsStillFinal() {
+        CandidateProfile p = new CandidateProfile("c5@x.com");
+        p.r1Outcome = RowOutcome.PASS;
+        p.techEdOutcome = RowOutcome.PASS;
+        p.techEdRowExists = true;
+        FinalOutcomeResult result = FinalOutcomeResolver.resolve(p, DEFAULTS);
+        assertEquals(FinalOutcome.SELECTED, result.outcome());
+        assertEquals("TechEd Select", result.basis());
     }
 
     @Test
@@ -75,13 +124,13 @@ class FinalOutcomeResolverTest {
     }
 
     @Test
-    void r2DataExistsButSettingDisabledIsRejectedNotPending() {
+    void joinedRuleCanBeSwitchedOff() {
         CandidateProfile p = new CandidateProfile("g@x.com");
-        p.r2Outcome = RowOutcome.PASS;
-        FinalSelectSettings noFallback = new FinalSelectSettings(true, false, true);
-        FinalOutcomeResult result = FinalOutcomeResolver.resolve(p, noFallback);
+        p.finalStatusJoined = true;
+        p.techEdOutcome = RowOutcome.FAIL;
+        p.techEdRowExists = true;
+        FinalOutcomeResult result = FinalOutcomeResolver.resolve(p, new FinalSelectSettings(false, false));
         assertEquals(FinalOutcome.REJECTED, result.outcome());
-        assertTrue(result.basis().contains("(not used)"));
     }
 
     @Test

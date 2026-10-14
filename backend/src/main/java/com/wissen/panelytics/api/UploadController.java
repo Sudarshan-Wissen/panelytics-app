@@ -10,7 +10,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Replaces the original tool's client-side handleFile()/parseExcelFile()
@@ -46,11 +49,17 @@ public class UploadController {
 
             long batchId = excelUploadStore.replace(file.getOriginalFilename(), rows);
 
+            LocalDate earliest = rows.stream().map(InterviewRow::interviewDate).filter(Objects::nonNull)
+                    .min(Comparator.naturalOrder()).orElse(null);
+            LocalDate latest = rows.stream().map(InterviewRow::interviewDate).filter(Objects::nonNull)
+                    .max(Comparator.naturalOrder()).orElse(null);
             return new UploadResponse(batchId, rows.size(), 0,
-                    "Ingested " + rows.size() + " rows from " + file.getOriginalFilename());
+                    "Ingested " + rows.size() + " rows from " + file.getOriginalFilename(),
+                    earliest == null ? null : earliest.toString(),
+                    latest == null ? null : latest.toString());
 
         } catch (IngestionException | java.io.IOException e) {
-            return new UploadResponse(0L, 0, 0, "Ingestion failed: " + e.getMessage());
+            return new UploadResponse(0L, 0, 0, "Ingestion failed: " + e.getMessage(), null, null);
         }
     }
 }

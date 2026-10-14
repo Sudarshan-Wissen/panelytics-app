@@ -4,6 +4,9 @@ export interface UploadResponse {
   rowsIngested: number;
   rowsExcluded: number;
   message: string;
+  /** ISO dates spanning the uploaded file's interviews (null when none had a date). */
+  earliestInterviewDate: string | null;
+  latestInterviewDate: string | null;
 }
 
 /**
@@ -24,6 +27,12 @@ export interface UploadResponse {
  * span, always populated — e.g. a Panelist-grouped row that only ever did R1 reports `["R1"]`,
  * not every round in the pipeline. `r1`/`r2`/`techEd` break the row down per round regardless
  * of grouping — see `RoundStats`.
+ *
+ * `passRatePct`, `deviationPp`, `prMedianPct` and `verdict` are computed by the backend
+ * (docs/FUNCTIONAL_SPEC.md, Ratios and metrics / Verdict). `deviationPp` is the interview-weighted
+ * average of the row's per-round deviations from each round's PRMedian; `prMedianPct` is the
+ * matching weighted PRMedian. `panelCount` / `panelsBySkill` are distinct panelists overall and per
+ * display skill — the capacity figures for Group By Skill and Director.
  */
 export interface AggregatedRowResponse {
   name: string | null;
@@ -46,19 +55,46 @@ export interface AggregatedRowResponse {
   r1: RoundStats;
   r2: RoundStats;
   techEd: RoundStats;
+  deviationPp: number | null;
+  prMedianPct: number | null;
+  verdict: VerdictResponse;
+  panelCount: number;
+  panelsBySkill: Record<string, number>;
+}
+
+/** Mirrors backend/src/main/java/com/wissen/panelytics/api/dto/VerdictResponse.java. */
+export type VerdictBand = 'GOOD' | 'OK' | 'BAD' | 'LOW_SAMPLE' | 'INSUFFICIENT_DATA';
+
+/**
+ * Mirrors backend/src/main/java/com/wissen/panelytics/api/dto/VerdictResponse.java — the 0–100
+ * composite and its four inputs (each 0–100, null when the row has nothing to compute it from).
+ * `provisional` = a score exists but the band is withheld as LOW_SAMPLE.
+ */
+export interface VerdictResponse {
+  score: number | null;
+  band: VerdictBand;
+  provisional: boolean;
+  hitRatio: number | null;
+  calibration: number | null;
+  downstream: number | null;
+  sample: number;
 }
 
 /**
  * Mirrors backend/src/main/java/com/wissen/panelytics/api/dto/RoundStatsResponse.java — one
- * round's slice of an AggregatedRowResponse. Always present (interviews:0 means this row simply
- * has no interviews at that round). `statusCounts` is the raw result label -> count behind
- * selectedCount/rejectedCount, e.g. `{ HIRE: 5, MUST_HIRE: 2, REJECT: 3, KNOWLEDGE_GAP: 1 }` for
- * R1/R2, or `{ SELECTED: 2, REJECTED: 1, KNOWLEDGE_GAP: 1 }` for TechEd.
+ * round's slice of an AggregatedRowResponse, i.e. one line of the Round breakdown. Always present
+ * (interviews:0 means this row simply has no interviews at that round). `selected` = of this
+ * round's passes, how many candidates finally resolved Selected. `statusCounts` is the raw result
+ * label -> count behind passes/rejects, e.g. `{ HIRE: 5, MUST_HIRE: 2, REJECT: 3 }`.
  */
 export interface RoundStats {
   interviews: number;
-  selectedCount: number;
-  rejectedCount: number;
+  passes: number;
+  rejects: number;
+  passRatePct: number | null;
+  deviationPp: number | null;
+  prMedianPct: number | null;
+  selected: number;
   statusCounts: Record<string, number>;
 }
 
@@ -80,4 +116,19 @@ export interface InterviewDetailResponse {
   interviewDate: string | null;
   outcome: 'PASS' | 'FAIL';
   nextGateStatus: NextGateStatus;
+}
+
+/** Mirrors backend/src/main/java/com/wissen/panelytics/api/dto/PendingCandidateResponse.java — one row of the Pending tab. */
+export interface PendingCandidateResponse {
+  candidate: string;
+  candidateName: string;
+  panelistName: string | null;
+  panelistEmail: string | null;
+  skill: string | null;
+  skills: string[];
+  lastRoundPassed: 'R1' | 'R2' | 'TECHED' | null;
+  lastInterviewDate: string | null;
+  daysWaiting: number | null;
+  basis: string;
+  comments: string;
 }
