@@ -59,6 +59,12 @@ the director API) waits on the three open decisions in the spec: mailbox
 access, director API details, and the weekly report format. It becomes its
 own plan once those are answered.
 
+One piece has been built since, outside this plan: Excel Upload can take
+TechEd decisions from Zoho Recruit instead of the TechEd sheet (the "Fetch
+TechEd from Zoho" checkbox, sent as `techedFromZoho` on `POST /api/uploads`).
+See `FUNCTIONAL_SPEC.md`, "TechEd from Zoho on Excel Upload", and
+`backend/README.md`, "Zoho Recruit ingestion".
+
 ## Review
 
 This plan and the code it produces are AI-assisted. A Wissen reviewer should

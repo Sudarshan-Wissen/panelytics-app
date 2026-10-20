@@ -88,7 +88,7 @@ it is reference-only and not imported by either project.
 | Package | Responsibility | Status |
 |---|---|---|
 | `domain/`, `domain/model/` | Round detection, result mapping, candidate-profile building, final-outcome resolution, aggregation, verdict-adjacent helpers (identity, skill display names, next-gate resolution). Zero dependencies outside the JDK. | ✅ Tested (JUnit + standalone smoke test) |
-| `ingestion/` | `DataSourceAdapter` interface; `ExcelUploadAdapter` is the one real implementation (Apache POI). `InterviewNinjaAdapter` and `ZohoAdapter` are Phase 4 stubs that throw `UnsupportedOperationException`. | 🟡 Written, not yet Maven-verified |
+| `ingestion/` | `DataSourceAdapter` interface. `ExcelUploadAdapter` (Apache POI) reads R1/R2 and takes TechEd from the TechEd sheet or, when built with a Zoho client, from `ZohoAdapter`, which maps Zoho Recruit applications to TechEd rows. `ingestion/zoho/` holds the Zoho client: `ZohoRecruitClient` (Applications search over Spring WebClient, 50 emails per request, up to 5 requests in parallel, `more_records` paging, 401 refresh-and-retry, 429 back-off), `ZohoTokenProvider` (cached OAuth refresh-token grant) and `ZohoProperties`; `config/ZohoConfig` wires them. `InterviewNinjaAdapter` is still a Phase 4 stub that throws `UnsupportedOperationException`. | ✅ Tested (JUnit; Zoho mocked with OkHttp `MockWebServer`) |
 | `persistence/` | JPA entities (`InterviewEntity`, `PanelistEntity`, `DirectorEntity`, `UploadBatchEntity`) and Spring Data repositories. Deliberately denormalized (panelist/skill/round stored as plain strings) to match the Excel source shape. | 🟡 Written, not yet Maven-verified |
 | `service/StatsService.java` | The single seam between persistence and the domain core; reads `ExcelUploadStore` first, falls back to the database. `PeriodResolver` computes YTD/QTD/YTY boundaries. | 🟡 Written, not yet Maven-verified |
 | `service/ExcelUploadStore.java` | In-memory singleton holding the most recently uploaded workbook's parsed rows. Never written to the database; a new upload replaces it outright. | 🟡 Written, not yet Maven-verified |
@@ -284,7 +284,7 @@ persisted `custom_formulas`) is specified in
 
 | Method and path | Purpose |
 |---|---|
-| `POST /api/uploads` | Upload the two-sheet R1/R2 + TechEd workbook. `multipart/form-data`: `file`, `r1r2Sheet`, `techEdSheet` (optional). Session-based; replaces any previous upload. |
+| `POST /api/uploads` | Upload the two-sheet R1/R2 + TechEd workbook. `multipart/form-data`: `file`, `r1r2Sheet`, `techEdSheet` (optional), `techedFromZoho` (optional, default `false`; `true` looks every R1/R2 candidate up in Zoho Recruit and ignores the TechEd sheet). Session-based; replaces any previous upload. |
 | `GET /api/stats` | The funnel table / Group By / YTD-QTD-YTY view. Params: `groupBy` (comma-separated `PANELIST,SKILL,ROUND,DIRECTOR`), `period` (`YTD`, `QTD`, or `YTY`, overrides `from`/`to`), `from`/`to` (ISO dates), `includePending`, and the Final-select toggles `techEdSelect`/`r2Fallback`/`finalStatusJoined`. |
 | `GET /api/stats/rows` | Row-expansion drill-down: the individual interviews behind one aggregated row. Takes the row's `email` as `panelist`, its `interviewSets` values as repeatable `interviewSet` params, and its `round`, so the returned list reconciles exactly with the row it came from. |
 | `GET /api/pending` | Candidates with no terminal outcome yet. |
@@ -309,7 +309,7 @@ and the Pending tab reads `GET /api/pending` with days waiting added.
 | Backend | Java 21, Spring Boot 3.3, Maven | Same (modular monolith, not microservices) |
 | Database | H2 in-memory (dev only, resets on restart) | PostgreSQL (Azure Database for PostgreSQL, or on-prem) |
 | ORM / migrations | Spring Data JPA (Hibernate) + Flyway | Same |
-| File ingestion | Apache POI (Excel upload) | Same POI for report generation; plus Interview Ninja and Zoho REST clients |
+| File ingestion | Apache POI (Excel upload); Spring WebClient (`spring-boot-starter-webflux`) for the Zoho Recruit API | Same POI for report generation; plus the Interview Ninja email-report reader |
 | Auth | None | Azure AD (Entra ID) via Spring Security OAuth2/OIDC |
 | Scheduler / email | None | Spring `@Scheduled` plus Microsoft Graph `sendMail` |
 | Hosting | Local only | Azure App Service (API) + Azure Static Web Apps (frontend) |
@@ -359,6 +359,12 @@ npm run build    # tsc -b && vite build
 npm run lint      # oxlint
 ```
 
+**Zoho credentials** (needed only for "Fetch TechEd from Zoho"): set the
+`ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET` and `ZOHO_REFRESH_TOKEN` environment
+variables before starting the backend. Never put the values in
+`application.yml`. Without them the app starts normally and a Zoho upload
+fails with "Zoho credentials are not configured".
+
 Override the backend URL with a `.env.local` containing
 `VITE_API_BASE=http://your-backend-host:8080`; there is no fixture-data
 fallback on this branch, so a backend that isn't running surfaces as a real
@@ -368,8 +374,8 @@ fallback on this branch, so a backend that isn't running surfaces as a real
 
 - **"Live API Mode" is UI-only.** `DashboardPage.tsx`'s API/Excel toggle and
   its "Simulate API Error" control change local component state and copy
-  only; no request to a real Interview Ninja or Zoho endpoint is made in
-  either mode. Worth a visible "preview" label in the UI itself so it is not
+  only; Live API Mode makes no request to Interview Ninja or Zoho. (Zoho is
+  called only by Excel Upload's "Fetch TechEd from Zoho" option.) Worth a visible "preview" label in the UI itself so it is not
   mistaken for a working integration during a demo.
 - **Backend not Maven-verified.** See §9. First concrete next step for this
   repository.

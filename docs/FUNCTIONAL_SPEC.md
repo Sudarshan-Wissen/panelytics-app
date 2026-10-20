@@ -24,15 +24,29 @@ Panelytics has two ways to bring data in: **Excel Upload**, which works today, a
 
 | Mode | Status | What it does |
 | --- | --- | --- |
-| Excel Upload | Working, no change planned | The user drops a .xlsx file and names its two sheets (defaults `R1_R2` and `TechEd`). The backend parses it and holds the rows in memory. Nothing is written to the database. A new upload replaces the previous one. |
+| Excel Upload | Working | The user drops a .xlsx file and names its two sheets (defaults `R1_R2` and `TechEd`). The backend parses it and holds the rows in memory. Nothing is written to the database. A new upload replaces the previous one. TechEd decisions come from the TechEd sheet, or from Zoho when the user ticks "Fetch TechEd from Zoho" (see below). |
 | API mode | To build | Data arrives on its own from the sources below and is stored, so history builds up over time. |
+
+### TechEd from Zoho on Excel Upload
+
+Next to the TechEd sheet name, the upload screen has a **Fetch TechEd from Zoho** checkbox, off by default. When it is on:
+
+- The TechEd sheet is not read. Instead, every candidate email on the R1/R2 sheet is looked up in Zoho Recruit's Applications search, using the `Email`, `Application_Status` and `Status_Updated_Time` fields.
+- Emails are matched lowercased and trimmed. A candidate can have several applications; each becomes its own TechEd row, and conflicting decisions are flagged as for the sheet.
+- `Application_Status` is mapped with the same TechEd decision rule as the sheet (contains SELECT is a pass; REJECT, KG or KNOWLEDGE is a fail; anything else is skipped).
+- The row's date is `Status_Updated_Time`, or empty when Zoho has none. Skill and TechEd panelist come from the candidate's R1/R2 rows, exactly as for the sheet.
+- A candidate Zoho has no decision for gets no TechEd row and stays Pending.
+- If Zoho cannot be reached, rejects the credentials or returns an error, the upload fails and the dashboard shows the reason.
+- Final Status is not fetched from Zoho, so the "Joined" final-outcome rule never applies to Zoho-sourced TechEd rows.
+
+The data stays in memory like any upload; nothing is stored.
 
 ### API mode sources
 
 | Data | Source | How it arrives |
 | --- | --- | --- |
 | R1 and R2 interviews | Interview Ninja weekly report | Interview Ninja emails a weekly Excel report to a distribution list, and a dedicated Panelytics mailbox is on that list. Panelytics picks up each new email, takes the attached Excel file and ingests it using the same R1/R2 column rules as Excel Upload. |
-| TechEd decisions | Zoho | Pulled through the Zoho API (Phase 4) |
+| TechEd decisions | Zoho | Pulled through the Zoho Recruit Applications API. The lookup already works for Excel Upload (below); a scheduled pull that stores TechEd history is still Phase 4. |
 | Panelist-to-director mapping | Director API | Gives each panelist's current director. Details of this API have not been received yet. |
 
 ### Weekly report handling
@@ -428,7 +442,7 @@ The product decisions in this document are settled. Items 1–14 and 16 were bui
 | 12 | Group By Skill, Round, Director | The same grid as Panelist | Their own columns and expansions, with Round grouped by round and then skill | Built |
 | 13 | Time Period | Last 30 Days, Last Quarter (90 days), All Time | Last 30 Days, Month, calendar Quarter, Custom range | Built |
 | 14 | Pending candidates | Backend endpoint only | A Pending tab | Built |
-| 15 | API mode ingestion | Stub adapters | R1/R2 from the weekly Interview Ninja email, added with duplicate checks; TechEd from the Zoho API | Waiting on open decisions |
+| 15 | API mode ingestion | Stub adapters | R1/R2 from the weekly Interview Ninja email, added with duplicate checks; TechEd from the Zoho API | Partly built: Zoho TechEd lookup on Excel Upload. Stored API-mode ingestion waits on open decisions |
 | 16 | Director mapping | From the database table, empty for Excel data | Current director from the director API | Shows "Unassigned" until the API exists |
 
 ### Open decisions
@@ -446,7 +460,7 @@ This document is the source of truth for product behaviour. It is kept in the re
 | Term | Meaning |
 | --- | --- |
 | R1, R2 | First and second technical interview rounds, from Interview Ninja |
-| TechEd | Final technical round, from Zoho |
+| TechEd | Final technical round, from the workbook's TechEd sheet or from Zoho |
 | Panelist, Panel | The interviewer, identified by email. The display name is derived from the email. |
 | Pass, Reject | A panelist's decision on one interview |
 | Selected, Rejected, Pending | A candidate's final outcome across all rounds |

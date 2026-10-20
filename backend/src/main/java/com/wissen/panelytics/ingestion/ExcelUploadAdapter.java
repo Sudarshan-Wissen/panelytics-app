@@ -7,6 +7,7 @@ import com.wissen.panelytics.domain.SkillExtractor;
 import com.wissen.panelytics.domain.model.InterviewRow;
 import com.wissen.panelytics.domain.model.Round;
 import com.wissen.panelytics.domain.model.RowOutcome;
+import com.wissen.panelytics.ingestion.zoho.ZohoRecruitClient;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DateUtil;
@@ -14,6 +15,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.InputStream;
 import java.time.LocalDate;
@@ -42,16 +45,28 @@ import java.util.Map;
  */
 public class ExcelUploadAdapter implements DataSourceAdapter {
 
+    private static final Logger log = LoggerFactory.getLogger(ExcelUploadAdapter.class);
     private static final DateTimeFormatter DD_MON_YY = DateTimeFormatter.ofPattern("dd-MMM-yy", Locale.ENGLISH);
 
     private final InputStream workbookStream;
     private final String r1r2SheetName;
     private final String techEdSheetName; // nullable — TechEd sheet is optional per upload
+    private final ZohoRecruitClient zohoClient; // nullable — null means TechEd comes from the sheet
 
     public ExcelUploadAdapter(InputStream workbookStream, String r1r2SheetName, String techEdSheetName) {
+        this(workbookStream, r1r2SheetName, techEdSheetName, null);
+    }
+
+    /**
+     * With a non-null {@code zohoClient}, TechEd rows come from Zoho Recruit — every R1/R2
+     * candidate email is looked up through {@link ZohoAdapter} — and the TechEd sheet is not read.
+     */
+    public ExcelUploadAdapter(InputStream workbookStream, String r1r2SheetName, String techEdSheetName,
+                              ZohoRecruitClient zohoClient) {
         this.workbookStream = workbookStream;
         this.r1r2SheetName = r1r2SheetName;
         this.techEdSheetName = techEdSheetName;
+        this.zohoClient = zohoClient;
     }
 
     @Override
@@ -107,7 +122,15 @@ public class ExcelUploadAdapter implements DataSourceAdapter {
                         date, rawSetName, "", false, ResultStatusLabeler.r1r2Label(rawResult)));
             }
 
-            if (techEdSheetName != null && !techEdSheetName.isBlank()) {
+            if (zohoClient != null) {
+                // TechEd from Zoho: look up every R1/R2 candidate email, attributing skill and
+                // panelist from the same maps the sheet path uses below.
+                List<InterviewRow> techEdRows =
+                        new ZohoAdapter(zohoClient, candidateSkill.keySet(), candidateSkill, techEdAssignment).fetch();
+                log.info("TechEd from Zoho: {} rows (TechEd decisions) for {} R1/R2 candidates",
+                        techEdRows.size(), candidateSkill.size());
+                rows.addAll(techEdRows);
+            } else if (techEdSheetName != null && !techEdSheetName.isBlank()) {
                 Sheet techEdSheet = workbook.getSheet(techEdSheetName);
                 if (techEdSheet == null) {
                     throw new IngestionException("TechEd sheet '" + techEdSheetName + "' not found in workbook");

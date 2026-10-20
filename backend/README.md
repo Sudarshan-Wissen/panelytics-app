@@ -84,16 +84,49 @@ reserved for live API ingestion (Interview Ninja / Zoho, Phase 4) — once
 those adapters write real rows there, this same fallback picks them up with
 no further changes needed.
 
+## Zoho Recruit ingestion (TechEd, API mode)
+
+`ZohoRecruitClient` calls `GET https://recruit.zoho.in/recruit/v2/Applications/search`
+(`criteria=Email:in:{emails}`, `fields=Email,Application_Status,Status_Updated_Time`,
+`page`/`per_page`, following `info.more_records`) with `Authorization: Bearer <token>`.
+`ZohoTokenProvider` gets tokens from `POST https://accounts.zoho.in/oauth/v2/token`
+(refresh-token grant), caches each until 60s before `expires_in` runs out, and on a
+401 refreshes and retries the request once. A 429 is retried twice (Retry-After, else
+1s/2s); other errors, timeouts and malformed bodies fail the run with an
+`IngestionException`. `ZohoAdapter` maps each application to a TECHED row with the same
+rules as the Excel TechEd sheet.
+
+The client classes live in `ingestion/zoho/` and use Spring WebClient
+(`spring-boot-starter-webflux`, configured in `ZohoWebClientFactory`); the app itself stays a
+servlet/Tomcat app, and the calls block on the request thread. Runs are logged (start,
+completion with counts and duration, failures, 401 retries, 429 waits; per-page detail at
+DEBUG for `com.wissen.panelytics.ingestion.zoho`). Logs never contain credentials, tokens or
+candidate emails — failures log the message and the cause's class name, not its stack trace,
+because WebClient exception messages include the request URL. Tests stand Zoho up as an
+OkHttp `MockWebServer`.
+
+Configuration — credentials **only** from the environment (or Key Vault-injected env
+vars), never `application.yml`:
+
+| Env var | Purpose |
+|---|---|
+| `ZOHO_CLIENT_ID` | OAuth client ID |
+| `ZOHO_CLIENT_SECRET` | OAuth client secret |
+| `ZOHO_REFRESH_TOKEN` | Long-lived refresh token |
+
+Without them the app starts normally and a Zoho TechEd lookup fails with "Zoho credentials
+are not configured". Other `panelytics.zoho.*` keys (base URLs, timeouts, page size, email
+batch size, 429 retries, refresh skew) have defaults in `ZohoProperties`.
+
 ## Not built yet (by design — see the architecture plan's phasing)
 
 - Report generation (PDF/Excel) and the monthly scheduled email — Phase 3.
 - API-mode ingestion (Phase 4, `docs/FUNCTIONAL_SPEC.md`): R1/R2 from the
   weekly Interview Ninja Excel report emailed to a Panelytics mailbox (there
   is no Interview Ninja API — `InterviewNinjaAdapter` should become an
-  email-attachment adapter), TechEd from the Zoho API (`ZohoAdapter`), and a
-  director API. Both adapters are stubs that throw
-  `UnsupportedOperationException` until the open decisions in the spec are
-  answered. Nothing else in the codebase needs to
+  email-attachment adapter) and a director API. `InterviewNinjaAdapter` is
+  still a stub that throws `UnsupportedOperationException` until the open
+  decisions in the spec are answered; TechEd from Zoho is built (above). Nothing else in the codebase needs to
   change when that happens — that's the point of the `DataSourceAdapter`
   interface.
 - Auth (Azure AD), observability, CI/CD — Phase 5.

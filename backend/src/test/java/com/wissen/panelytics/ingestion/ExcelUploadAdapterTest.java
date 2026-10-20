@@ -1,0 +1,106 @@
+package com.wissen.panelytics.ingestion;
+
+import com.wissen.panelytics.domain.model.InterviewRow;
+import com.wissen.panelytics.domain.model.Round;
+import com.wissen.panelytics.domain.model.RowOutcome;
+import com.wissen.panelytics.ingestion.zoho.ZohoTestSupport;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.List;
+import java.util.Set;
+
+import static com.wissen.panelytics.ingestion.zoho.ZohoTestSupport.queryParam;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** TechEd from the TechEd sheet vs. from Zoho; Zoho is a local mock server. */
+class ExcelUploadAdapterTest {
+
+    private static final String A = "candidate.a@example.com";
+    private static final String B = "candidate.b@example.com";
+    private static final String PANELIST = "panelist.p@example.com";
+    private static final String TECHED_PANELIST = "panelist.t@example.com";
+
+    private final ZohoTestSupport zoho = new ZohoTestSupport();
+
+    @AfterEach
+    void tearDown() throws Exception {
+        zoho.close();
+    }
+
+    @Test
+    void zohoModeLooksUpTheR1R2CandidateEmailsAndIgnoresTheTechEdSheet() throws Exception {
+        zoho.enqueueToken("token-1", 3600);
+        zoho.enqueuePage(false, new String[]{"1001", A, "TechED Select", "2026-09-10T10:00:00+05:30"});
+
+        List<InterviewRow> rows = new ExcelUploadAdapter(workbook(), "R1_R2", "TechEd", zoho.client).fetch();
+
+        zoho.takeTokenRequest();
+        String criteria = queryParam(zoho.takeSearchRequest(), "criteria");
+        assertTrue(criteria.startsWith("Email:in:"));
+        assertEquals(Set.of(A, B), Set.of(criteria.substring("Email:in:".length()).split(",")));
+
+        List<InterviewRow> techEd = techEd(rows);
+        assertEquals(1, techEd.size()); // only Zoho's decision — the sheet's reject for B is not read
+        InterviewRow row = techEd.get(0);
+        assertEquals(A, row.candidate());
+        assertEquals(RowOutcome.PASS, row.outcome());
+        assertEquals(TECHED_PANELIST, row.panelist()); // from the R1/R2 sheet's Teched column
+        assertEquals("Java Revamped", row.skill());
+    }
+
+    @Test
+    void sheetModeStillReadsTheTechEdSheet() throws Exception {
+        List<InterviewRow> rows = new ExcelUploadAdapter(workbook(), "R1_R2", "TechEd").fetch();
+
+        List<InterviewRow> techEd = techEd(rows);
+        assertEquals(1, techEd.size());
+        assertEquals(B, techEd.get(0).candidate());
+        assertEquals(RowOutcome.FAIL, techEd.get(0).outcome());
+        zoho.assertRequestCount(0);
+    }
+
+    @Test
+    void zohoFailureFailsTheUpload() {
+        zoho.enqueueToken("token-1", 3600);
+        zoho.enqueueJson(500, "{\"code\":\"INTERNAL_ERROR\"}");
+
+        IngestionException e = assertThrows(IngestionException.class,
+                () -> new ExcelUploadAdapter(workbook(), "R1_R2", null, zoho.client).fetch());
+        assertEquals("Zoho Recruit API error (HTTP 500) (INTERNAL_ERROR)", e.getMessage());
+    }
+
+    private static List<InterviewRow> techEd(List<InterviewRow> rows) {
+        return rows.stream().filter(r -> r.round() == Round.TECHED).toList();
+    }
+
+    /** R1/R2: A (Teched panelist set) and B. TechEd sheet: a reject for B only. */
+    private static InputStream workbook() throws Exception {
+        try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Sheet r1r2 = wb.createSheet("R1_R2");
+            write(r1r2, 0, "Interviewer", "Candidate", "Interview Set Name", "Result", "Teched", "Interview");
+            write(r1r2, 1, PANELIST, A, "R1 Java Revamped", "HIRE", TECHED_PANELIST, "01-Sep-26");
+            write(r1r2, 2, PANELIST, B, "R1 Python", "HIRE", "", "01-Sep-26");
+            Sheet techEd = wb.createSheet("TechEd");
+            write(techEd, 0, "CandidateEmail", "TechED Decision", "Candidate Name", "Final Status", "Profile Shared Date");
+            write(techEd, 1, B, "TechEd Reject", "", "", "05-Sep-26");
+            wb.write(out);
+            return new ByteArrayInputStream(out.toByteArray());
+        }
+    }
+
+    private static void write(Sheet sheet, int rowNum, String... values) {
+        Row row = sheet.createRow(rowNum);
+        for (int c = 0; c < values.length; c++) {
+            row.createCell(c).setCellValue(values[c]);
+        }
+    }
+}

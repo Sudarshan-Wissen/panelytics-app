@@ -20,7 +20,8 @@ export class ApiError extends Error {}
 export async function uploadWorkbook(
   file: File,
   r1r2Sheet: string,
-  techEdSheet: string
+  techEdSheet: string,
+  techedFromZoho: boolean
 ): Promise<UploadResponse> {
   const formData = new FormData();
   formData.append('file', file);
@@ -28,6 +29,7 @@ export async function uploadWorkbook(
   if (techEdSheet.trim()) {
     formData.append('techEdSheet', techEdSheet.trim());
   }
+  formData.append('techedFromZoho', String(techedFromZoho));
 
   let response: Response;
   try {
