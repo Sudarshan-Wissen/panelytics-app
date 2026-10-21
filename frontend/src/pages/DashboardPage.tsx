@@ -46,6 +46,8 @@ export function DashboardPage() {
   // Defaults match the sample workbook (Book 35.xlsx) used to exercise this locally.
   const [r1r2Sheet, setR1r2Sheet] = useState('R1_R2');
   const [techEdSheet, setTechEdSheet] = useState('TechEd');
+  // TechEd source for this upload: the TechEd sheet (off) or Zoho Recruit (on).
+  const [techedFromZoho, setTechedFromZoho] = useState(false);
   const [ingestStatus, setIngestStatus] = useState<IngestStatus>('idle');
   const [ingestResult, setIngestResult] = useState<UploadResponse | null>(null);
   const [ingestError, setIngestError] = useState<string | null>(null);
@@ -142,7 +144,7 @@ export function DashboardPage() {
     setIngestStatus('uploading');
     setIngestError(null);
     try {
-      const result = await uploadWorkbook(uploadedFile.file, r1r2Sheet.trim(), techEdSheet);
+      const result = await uploadWorkbook(uploadedFile.file, r1r2Sheet.trim(), techEdSheet, techedFromZoho);
       if (result.message.toLowerCase().startsWith('ingestion failed')) {
         setIngestStatus('error');
         setIngestError(result.message);
@@ -434,6 +436,15 @@ export function DashboardPage() {
                     onChange={(e) => setTechEdSheet(e.target.value)}
                     placeholder="e.g. TechEd"
                   />
+                </label>
+                <label className={styles.pendingToggle} htmlFor="teched-from-zoho">
+                  <input
+                    id="teched-from-zoho"
+                    type="checkbox"
+                    checked={techedFromZoho}
+                    onChange={(e) => setTechedFromZoho(e.target.checked)}
+                  />
+                  Fetch TechEd from Zoho
                 </label>
                 <button
                   className={styles.ingestBtn}

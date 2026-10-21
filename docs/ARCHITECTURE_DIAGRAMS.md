@@ -29,16 +29,19 @@ flowchart LR
   BE["Panelytics API, Java, Spring Boot"]
   Mem["In-memory upload store, session only, cleared on restart"]
   DB[("H2 database, dev only, empty, resets on restart")]
+  ZH["Zoho Recruit API, TechEd, optional per upload"]
 
   User -->|"uploads .xlsx workbook"| FE
   FE <-->|"REST, JSON"| BE
   BE --> Mem
   BE -.->|"fallback path, currently empty"| DB
+  BE -.->|"only when Fetch TechEd from Zoho is ticked"| ZH
 ```
 
-Three boxes and one dotted, unused fallback path. There is no persistence, no
-auth, and no live external system integration yet; a workbook upload is the
-entire data story.
+A handful of boxes and one dotted, unused fallback path. There is no
+persistence and no auth. The only external integration is the optional
+Zoho Recruit lookup for TechEd decisions during an upload; otherwise a
+workbook upload is the entire data story.
 
 ### 1.2 Target state — from the production architecture plan
 
@@ -48,7 +51,7 @@ flowchart LR
     EX["Excel upload, session preview"]
     IN["Interview Ninja weekly report email, R1 and R2, future"]
     MB["Panelytics mailbox on the report distribution list, future"]
-    ZH["Zoho Recruit API, TechEd, future"]
+    ZH["Zoho Recruit API, TechEd, used by Excel upload today, scheduled pull future"]
     DIR["Director API, panelist to current director, future"]
   end
 
@@ -86,8 +89,9 @@ upload is the one real implementation today. R1/R2 data will arrive as a
 weekly Interview Ninja Excel report emailed to a Panelytics mailbox, not
 through an Interview Ninja API; the email adapter parses the attachment with
 the Excel column rules and appends rows, skipping duplicates. TechEd comes
-from the Zoho API and director mapping from a director API, whose details are
-still awaited; until it exists every panelist is "Unassigned".
+from the Zoho API (already available to Excel upload as an on-demand lookup)
+and director mapping from a director API, whose details are still awaited;
+until it exists every panelist is "Unassigned".
 
 ### 1.3 What the target state adds
 
@@ -95,7 +99,7 @@ still awaited; until it exists every panelist is "Unassigned".
 |---|---|---|
 | Database | H2, in-memory, empty | PostgreSQL, durable, actually populated |
 | File storage | None | Blob storage for raw uploads and generated reports |
-| Ingestion | Excel upload only | Excel upload, plus the weekly Interview Ninja email report (R1/R2), the Zoho API (TechEd) and the director API |
+| Ingestion | Excel upload, with TechEd from the sheet or looked up in Zoho Recruit | Excel upload, plus the weekly Interview Ninja email report (R1/R2), a scheduled Zoho pull (TechEd) and the director API |
 | Reporting | None | Scheduler plus report engine, emailed via Microsoft Graph |
 | Auth | None, every endpoint open | Azure AD backed auth and role-based access |
 
@@ -141,8 +145,11 @@ flowchart TB
     AdapterIf["DataSourceAdapter, interface"]
     ExcelAdapter["ExcelUploadAdapter, Apache POI, real and working"]
     NinjaAdapter["InterviewNinjaAdapter, stub, throws UnsupportedOperationException"]
-    ZohoAdapter["ZohoAdapter, stub, throws UnsupportedOperationException"]
+    ZohoAdapter["ZohoAdapter, real, Zoho applications to TechEd rows"]
+    ZohoClient["ZohoRecruitClient and ZohoTokenProvider, WebClient, parallel batches of 50"]
   end
+
+  ZohoAPI[("Zoho Recruit API, external")]
 
   subgraph PERSIST["Persistence, written but not populated today"]
     Repos["Interview, Panelist, Director, UploadBatch repositories"]
@@ -162,6 +169,9 @@ flowchart TB
   ExcelAdapter --> ResultMap
   ExcelAdapter --> SkillExt
   ExcelAdapter --> Store
+  ExcelAdapter -->|"techedFromZoho=true"| ZohoAdapter
+  ZohoAdapter --> ZohoClient
+  ZohoClient -->|"HTTPS, OAuth"| ZohoAPI
 
   AdapterIf -.implements.-> ExcelAdapter
   AdapterIf -.implements.-> NinjaAdapter
@@ -190,8 +200,8 @@ flowchart TB
 
 Read the dotted arrows as "implements." The persistence branch on the right
 is fully wired but sits dormant: nothing in the current Excel-upload path
-writes to it, so it only starts mattering once a live adapter (Interview
-Ninja or Zoho) exists to populate it.
+writes to it, so it only starts mattering once an adapter writes to the
+database. `ZohoAdapter` is live but feeds the in-memory upload only.
 
 ## 3. Low-level: frontend component diagram
 
@@ -249,11 +259,16 @@ sequenceDiagram
   participant AG as "StatsAggregator"
   participant GR as "ResultsGrid.tsx"
 
-  U->>FE: drop .xlsx, click Ingest File
-  FE->>API: uploadWorkbook(file, sheet names)
+  U->>FE: drop .xlsx, optionally tick Fetch TechEd from Zoho, click Ingest File
+  FE->>API: uploadWorkbook(file, sheet names, techedFromZoho)
   API->>UC: POST /api/uploads, multipart
   UC->>EA: parse workbook
   EA->>EA: RoundDetector, ResultMapper, SkillExtractor per row
+  alt techedFromZoho
+    EA->>EA: ZohoAdapter looks up the R1/R2 candidate emails in Zoho Recruit
+  else
+    EA->>EA: read the TechEd sheet
+  end
   EA->>ST: replace(parsedRows)
   UC-->>API: UploadResponse, rowsExcluded
   API-->>FE: success

@@ -191,7 +191,8 @@
       <h3>5.1 Data ingestion <span class="pill shipped">Shipped</span> <span class="pill progress">Partially real</span></h3>
       <ul>
         <li><strong>Excel upload (real, working path).</strong> A user uploads the standard two-sheet workbook (R1/R2 plus optional TechEd); the backend parses it with Apache POI and holds the parsed rows in an in-memory store for the session. The dashboard's KPIs and table are then driven by real <code>/api/stats</code> calls against that data.</li>
-        <li><strong>"Live API Mode" toggle, presentation only, not functional yet.</strong> The dashboard has a Live API Mode / Excel Upload switch and an "API Connection Unavailable, Simulate API Error" control. Selecting Live API Mode shows a banner claiming an active auto-syncing connection, but it does not call a real Interview Ninja/Zoho endpoint; those adapters are stubs that throw <code>UnsupportedOperationException</code> server-side. <strong>This is a UI preview of the Phase 4 experience</strong>, not a working integration, and should not be represented to stakeholders as live today.</li>
+        <li><strong>TechEd from Zoho (real, optional).</strong> A "Fetch TechEd from Zoho" checkbox on the upload screen makes the backend ignore the TechEd sheet and look up every R1/R2 candidate email in Zoho Recruit instead, mapping each application's status with the same TechEd decision rule. Still session-only; nothing is stored. See <code>FUNCTIONAL_SPEC.md</code>, "TechEd from Zoho on Excel Upload".</li>
+        <li><strong>"Live API Mode" toggle, presentation only, not functional yet.</strong> The dashboard has a Live API Mode / Excel Upload switch and an "API Connection Unavailable, Simulate API Error" control. Selecting Live API Mode shows a banner claiming an active auto-syncing connection, but it does not call a real Interview Ninja/Zoho endpoint; <code>InterviewNinjaAdapter</code> is a stub that throws <code>UnsupportedOperationException</code>, and the Zoho client is used only by the Excel upload's TechEd option above. <strong>This is a UI preview of the Phase 4 experience</strong>, not a working integration, and should not be represented to stakeholders as live today.</li>
         <li>Uploaded data is <strong>session-based, not persisted</strong>: a new upload replaces the previous one outright, and a backend restart clears it. This is a deliberate product decision for now (see section 11), not a bug.</li>
       </ul>
 
@@ -269,7 +270,7 @@
         <tr><td><strong>2</strong></td><td>Group By Director/Skill, Pending view plus toggle, YTD/QTD/YTY, results-grid rework, verdict scoring, row drill-down.</td><td><span class="pill shipped">Shipped</span></td></tr>
         <tr><td><strong>2.1</strong></td><td>Functional Specification changes: Pass Rate and PRMedian, final-outcome rule changes, new grid columns, Skill/Round/Director views, Pending tab, new time periods.</td><td><span class="pill planned">Not started</span></td></tr>
         <tr><td><strong>3</strong></td><td>Report engine (PDF/Excel), DL admin screen, scheduled monthly email, on-demand past-month download.</td><td><span class="pill planned">Not started</span></td></tr>
-        <tr><td><strong>4</strong></td><td>R1/R2 ingestion from the weekly Interview Ninja email report (Panelytics mailbox, append with duplicate checks); live <code>ZohoAdapter</code> for TechEd; director API for panelist-to-director mapping.</td><td><span class="pill planned">Stubbed only</span><br>throws <code>UnsupportedOperationException</code>; UI has a presentational preview toggle only</td></tr>
+        <tr><td><strong>4</strong></td><td>R1/R2 ingestion from the weekly Interview Ninja email report (Panelytics mailbox, append with duplicate checks); live <code>ZohoAdapter</code> for TechEd; director API for panelist-to-director mapping.</td><td><span class="pill progress">Started</span><br>Zoho TechEd lookup works for Excel uploads (not stored); Interview Ninja and director API not started; Live API Mode is still a presentational preview</td></tr>
         <tr><td><strong>5</strong></td><td>Azure AD auth and RBAC, observability, CI/CD, secrets management, data-retention review.</td><td><span class="pill planned">Not started</span></td></tr>
       </table></div>
     </section>
@@ -279,7 +280,7 @@
       <ul>
         <li>Anyone outside the app can currently reach every endpoint: there is <strong>no authentication or access control</strong>. Not acceptable once this shows real candidate/panelist data (see section 11).</li>
         <li>No scheduled or on-demand report generation (PDF/Excel) or email delivery.</li>
-        <li>No live ingestion from Interview Ninja or Zoho; Excel upload is the only real data path.</li>
+        <li>No live ingestion from Interview Ninja, and no stored ingestion from Zoho; Excel upload is the only real data path (optionally with TechEd looked up in Zoho per upload).</li>
         <li>No cross-session persistence of an uploaded workbook; a restart or a new upload discards the previous one.</li>
         <li>No chart/trend visualization yet (Recharts is installed but unused).</li>
         <li>No director mapping: it will come from a director API whose details are awaited. Until then every panelist rolls up under "Unassigned", in both Excel and API mode.</li>

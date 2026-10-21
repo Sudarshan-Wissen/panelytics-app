@@ -74,8 +74,9 @@ yet is `PENDING`. Implemented and tested (`FinalOutcomeResolverTest`).
 ## Build status
 
 The full backend now compiles and its tests pass with `mvn clean test`
-(60 tests, verified 7 Oct 2026), and the app has been run end to end
-against the sample workbook. `smoke/SmokeTest.java` predates the
+(93 tests, verified 20 Oct 2026), and the app has been run end to end
+against the sample workbook. The Zoho tests stand Zoho up as a local OkHttp
+`MockWebServer`; nothing in the suite calls the real Zoho API. `smoke/SmokeTest.java` predates the
 `resultLabel` field on `InterviewRow` and no longer compiles; the JUnit
 suite under `backend/src/test` supersedes it.
 
@@ -93,12 +94,25 @@ Java 21, Spring Boot 3.3, Maven. Key facts:
   `PassRateBenchmark`, and the Verdict in `VerdictScorer`). If you're asked to change a
   business rule, it almost certainly lives here. Keep it framework-free —
   that's what makes it independently testable and portable.
-- `ingestion/` — `DataSourceAdapter` interface with one real
-  implementation (`ExcelUploadAdapter`, Apache POI) and two Phase-4 stubs
-  (`InterviewNinjaAdapter`, `ZohoAdapter`) that throw
-  `UnsupportedOperationException`. When live API access exists, implement
-  those two classes — nothing else should need to change, that's the
-  point of the interface.
+- `ingestion/` — `DataSourceAdapter` interface. `ExcelUploadAdapter`
+  (Apache POI) reads the R1/R2 sheet and takes TechEd either from the
+  TechEd sheet or, when constructed with a `ZohoRecruitClient`, from
+  `ZohoAdapter`: every R1/R2 candidate email is looked up in Zoho and
+  mapped to TechEd rows with the same skill/`Teched`-panelist attribution
+  as the sheet. `UploadController` chooses per request from the
+  `techedFromZoho` param (the dashboard's "Fetch TechEd from Zoho"
+  checkbox). `InterviewNinjaAdapter` is still a Phase-4 stub that throws
+  `UnsupportedOperationException`.
+- `ingestion/zoho/` — the Zoho Recruit client, on Spring WebClient
+  (`spring-boot-starter-webflux`; the app itself stays a Tomcat/MVC app and
+  blocks on the calls). `ZohoRecruitClient` calls the Applications search
+  API in batches of 50 emails, up to 5 batches in parallel, following
+  `more_records`, refreshing the token once on a 401 and backing off on a
+  429. `ZohoTokenProvider` caches the OAuth refresh-token grant.
+  `ZohoProperties` binds `panelytics.zoho.*`; `config/ZohoConfig` wires the
+  beans. Credentials come only from `ZOHO_CLIENT_ID` / `ZOHO_CLIENT_SECRET` /
+  `ZOHO_REFRESH_TOKEN` and must never be written into `application.yml` or
+  logged. Logs carry counts and statuses only, never emails or tokens.
 - `persistence/` — JPA entities are intentionally denormalized (e.g.
   `InterviewEntity` stores panelist/skill/round as plain strings, not
   FKs) to match how the Excel source actually looks. `PanelistEntity` has
@@ -146,8 +160,9 @@ Current actual structure:
   longest file in the frontend. Fetches real data via `fetchStats` /
   `uploadWorkbook` from `src/api/client.ts`; Group By and Time Period
   drive the request, and the "Live API Mode" vs. "Excel Upload" toggle
-  switches ingestion path for real. It renders the filter bar and KPI
-  cards and hands the rows to `ResultsGrid`.
+  switches ingestion path for real. The upload panel's "Fetch TechEd from
+  Zoho" checkbox is sent as `techedFromZoho` to `/api/uploads`. It renders
+  the filter bar and KPI cards and hands the rows to `ResultsGrid`.
 - `src/pages/ResultsGrid.tsx` — the ag-Grid results table (sort, search,
   pagination, row expansion, verdict popover, custom columns), with its
   own columns and expansion per Group By view (`viewCols`,
@@ -207,8 +222,10 @@ Per the phased plan in `panelytics_production_architecture_plan.md`:
   report emailed to a Panelytics mailbox (appended, skipping duplicates —
   there is no Interview Ninja API), TechEd from the Zoho API, and
   panelist-to-director mapping from a director API. Until the director API
-  exists every panelist is "Unassigned". The adapters are stubbed as
-  described above; Excel upload is the only working ingestion path today.
+  exists every panelist is "Unassigned". The Zoho client and `ZohoAdapter`
+  are built but only used by Excel upload's on-demand TechEd lookup, and
+  nothing they fetch is stored. `InterviewNinjaAdapter` is still a stub.
+  Excel upload is the only working ingestion path today.
 - **Phase 5** — auth (Azure AD/Entra ID), observability, CI/CD.
 
 Don't build ahead into these phases unless explicitly asked — the plan
