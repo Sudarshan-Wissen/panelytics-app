@@ -24,11 +24,18 @@ npm install
 npm run dev
 ```
 
-Opens on `http://localhost:5173` and calls the backend at
-`http://localhost:8080`; override with a `.env.local` containing
-`VITE_API_BASE=http://your-backend-host:8080`. The backend's CORS rule
-allows `http://localhost:5173` only. There is no fixture-data fallback: a
+Opens on `http://localhost:5173`. Vite proxies `/api` and `/actuator` to the
+backend at `http://localhost:8080` (`vite.config.ts`), so the app calls its
+own origin, as it does in production, where Spring Boot serves the built
+frontend. `VITE_API_BASE` overrides this for a backend on another origin;
+that origin must then be listed in the backend's
+`PANELYTICS_CORS_ALLOWED_ORIGINS`. There is no fixture-data fallback: a
 backend that isn't running shows up as an `ApiError` in the UI.
+
+Every page except `/login` needs a signed-in user. `src/providers/auth-provider.tsx`
+checks the session on load, `src/features/auth/RequireAuth` redirects to
+`/login` and back again afterwards, and any `401` from the API (an expired
+session) returns the user to the login page with a notice.
 
 ## Structure
 
@@ -60,4 +67,5 @@ and does not recompute them.
   API exists.
 - Monthly report download/email UI (Phase 3).
 - Charts (Recharts is installed, unused).
-- Auth / login (Phase 5).
+- Azure AD / Entra ID SSO (Phase 5). The current login is username/password
+  against the backend's `PANELYTICS_USERS`.

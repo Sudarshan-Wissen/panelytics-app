@@ -6,9 +6,101 @@ import type {
   UploadResponse,
 } from './types';
 
-const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8080';
+// Same origin by default: the packaged app serves the API and the frontend together, and in
+// development Vite proxies /api to the backend (vite.config.ts). Set VITE_API_BASE only when
+// the API lives on another origin (the backend must then list this origin in
+// PANELYTICS_CORS_ALLOWED_ORIGINS).
+const API_BASE = import.meta.env.VITE_API_BASE ?? '';
 
 export class ApiError extends Error {}
+
+export interface CurrentUser {
+  username: string;
+}
+
+/** Called whenever the API answers 401 — the auth provider uses it to drop back to the login page. */
+let unauthorizedHandler: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler;
+}
+
+function readCookie(name: string): string | null {
+  const match = document.cookie.split('; ').find((c) => c.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
+}
+
+/** Sends the session cookie, and on writes the CSRF token Spring Security expects (X-XSRF-TOKEN, read from the XSRF-TOKEN cookie). */
+async function send(path: string, init: RequestInit = {}): Promise<Response> {
+  const method = (init.method ?? 'GET').toUpperCase();
+  const headers = new Headers(init.headers);
+  if (method !== 'GET' && method !== 'HEAD') {
+    const token = readCookie('XSRF-TOKEN');
+    if (token) headers.set('X-XSRF-TOKEN', token);
+  }
+  try {
+    return await fetch(`${API_BASE}${path}`, { ...init, headers, credentials: 'include' });
+  } catch {
+    throw new ApiError(
+      `Could not reach the Panelytics API${API_BASE ? ` at ${API_BASE}` : ''}. Check that the backend is running.`
+    );
+  }
+}
+
+/** send() for data endpoints: a 401 means the session ended, so the app returns to sign-in. */
+async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
+  const response = await send(path, init);
+  if (response.status === 401) {
+    unauthorizedHandler?.();
+    throw new ApiError('Your session has expired. Please sign in again.');
+  }
+  return response;
+}
+
+/** The backend's error body is either {"message": "..."} or plain text. */
+async function errorMessage(response: Response, fallback: string): Promise<string> {
+  const text = await response.text().catch(() => '');
+  try {
+    const parsed = JSON.parse(text) as { message?: unknown };
+    if (typeof parsed.message === 'string' && parsed.message) return parsed.message;
+  } catch {
+    // not JSON — fall through to the raw text
+  }
+  return text || fallback;
+}
+
+/** GETs /api/auth/me — the signed-in user, or null when there is no session. Also sets the XSRF-TOKEN cookie. */
+export async function fetchCurrentUser(): Promise<CurrentUser | null> {
+  const response = await send('/api/auth/me');
+  if (response.status === 401) return null;
+  if (!response.ok) {
+    throw new ApiError(await errorMessage(response, `Checking the session failed with status ${response.status}`));
+  }
+  return (await response.json()) as CurrentUser;
+}
+
+/** POSTs the credentials to /api/auth/login (form-encoded, as Spring Security's form login expects). */
+export async function login(username: string, password: string): Promise<CurrentUser> {
+  // The first write needs a CSRF token, which the backend hands out on any request.
+  if (!readCookie('XSRF-TOKEN')) await fetchCurrentUser();
+
+  const response = await send('/api/auth/login', {
+    method: 'POST',
+    body: new URLSearchParams({ username, password }),
+  });
+  if (!response.ok) {
+    throw new ApiError(await errorMessage(response, `Sign-in failed with status ${response.status}`));
+  }
+  // Signing in rotates the session and the CSRF token; this re-reads both.
+  const user = await fetchCurrentUser();
+  if (!user) throw new ApiError('Sign-in did not start a session. Check that cookies are enabled.');
+  return user;
+}
+
+/** POSTs /api/auth/logout. The session is gone afterwards either way, so errors are not surfaced. */
+export async function logout(): Promise<void> {
+  await send('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
+}
 
 /**
  * POSTs the workbook to /api/uploads. The backend responds 200 even when
@@ -31,21 +123,13 @@ export async function uploadWorkbook(
   }
   formData.append('techedFromZoho', String(techedFromZoho));
 
-  let response: Response;
-  try {
-    response = await fetch(`${API_BASE}/api/uploads`, {
+  const response = await apiFetch(`/api/uploads`, {
       method: 'POST',
       body: formData,
     });
-  } catch {
-    throw new ApiError(
-      `Could not reach the Panelytics API at ${API_BASE}. Is the backend running (mvn spring-boot:run)?`
-    );
-  }
 
   if (!response.ok) {
-    const text = await response.text().catch(() => '');
-    throw new ApiError(text || `Upload failed with status ${response.status}`);
+    throw new ApiError(await errorMessage(response, `Upload failed with status ${response.status}`));
   }
 
   return (await response.json()) as UploadResponse;
@@ -68,18 +152,10 @@ export async function fetchStats(query: StatsQuery): Promise<AggregatedRowRespon
   if (query.to) params.set('to', query.to);
   if (query.includePending !== undefined) params.set('includePending', String(query.includePending));
 
-  let response: Response;
-  try {
-    response = await fetch(`${API_BASE}/api/stats?${params.toString()}`);
-  } catch {
-    throw new ApiError(
-      `Could not reach the Panelytics API at ${API_BASE}. Is the backend running (mvn spring-boot:run)?`
-    );
-  }
+  const response = await apiFetch(`/api/stats?${params.toString()}`);
 
   if (!response.ok) {
-    const text = await response.text().catch(() => '');
-    throw new ApiError(text || `Fetching stats failed with status ${response.status}`);
+    throw new ApiError(await errorMessage(response, `Fetching stats failed with status ${response.status}`));
   }
 
   return (await response.json()) as AggregatedRowResponse[];
@@ -105,18 +181,10 @@ export async function fetchRowDetails(query: RowDetailsQuery): Promise<Interview
   }
   if (query.round) params.set('round', query.round);
 
-  let response: Response;
-  try {
-    response = await fetch(`${API_BASE}/api/stats/rows?${params.toString()}`);
-  } catch {
-    throw new ApiError(
-      `Could not reach the Panelytics API at ${API_BASE}. Is the backend running (mvn spring-boot:run)?`
-    );
-  }
+  const response = await apiFetch(`/api/stats/rows?${params.toString()}`);
 
   if (!response.ok) {
-    const text = await response.text().catch(() => '');
-    throw new ApiError(text || `Fetching interview details failed with status ${response.status}`);
+    throw new ApiError(await errorMessage(response, `Fetching interview details failed with status ${response.status}`));
   }
 
   return (await response.json()) as InterviewDetailResponse[];
@@ -133,18 +201,10 @@ export async function fetchPending(query: PendingQuery): Promise<PendingCandidat
   if (query.from) params.set('from', query.from);
   if (query.to) params.set('to', query.to);
 
-  let response: Response;
-  try {
-    response = await fetch(`${API_BASE}/api/pending?${params.toString()}`);
-  } catch {
-    throw new ApiError(
-      `Could not reach the Panelytics API at ${API_BASE}. Is the backend running (mvn spring-boot:run)?`
-    );
-  }
+  const response = await apiFetch(`/api/pending?${params.toString()}`);
 
   if (!response.ok) {
-    const text = await response.text().catch(() => '');
-    throw new ApiError(text || `Fetching pending candidates failed with status ${response.status}`);
+    throw new ApiError(await errorMessage(response, `Fetching pending candidates failed with status ${response.status}`));
   }
 
   return (await response.json()) as PendingCandidateResponse[];

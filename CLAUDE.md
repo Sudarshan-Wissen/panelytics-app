@@ -16,7 +16,9 @@ panelytics-app/
 ├── smoke/       Dependency-free smoke test for the backend domain layer
 ├── vanilla/     Standalone HTML/CSS/JS prototype (not wired to backend/frontend)
 ├── docs/        Functional spec (source of truth), PRD, application design, architecture diagrams
-└── data/        Sample dataset extracted from the sample workbooks, for reference
+├── data/        Sample dataset extracted from the sample workbooks, for reference
+├── Dockerfile   One image: builds frontend + backend, Spring Boot serves both (see DEPLOYMENT.md)
+└── .github/workflows/ci.yml   Build + test only; nothing deploys automatically
 ```
 
 There is no root build file tying `backend/` and `frontend/` together —
@@ -74,7 +76,7 @@ yet is `PENDING`. Implemented and tested (`FinalOutcomeResolverTest`).
 ## Build status
 
 The full backend now compiles and its tests pass with `mvn clean test`
-(93 tests, verified 20 Oct 2026), and the app has been run end to end
+(113 tests, verified 15 Nov 2026, including `SecurityConfigTest` for sign-in), and the app has been run end to end
 against the sample workbook. The Zoho tests stand Zoho up as a local OkHttp
 `MockWebServer`; nothing in the suite calls the real Zoho API. `smoke/SmokeTest.java` predates the
 `resultLabel` field on `InterviewRow` and no longer compiles; the JUnit
@@ -128,8 +130,20 @@ Java 21, Spring Boot 3.3, Maven. Key facts:
   `StatsService` reads from this store when it has data, falling back to
   the database (empty until a live adapter exists) otherwise — see
   `backend/README.md` for the full rationale.
+- `config/SecurityConfig` — Spring Security: every `/api/**` endpoint needs a
+  signed-in session (cookie `PANELYTICS_SESSION`), CSRF via the
+  `XSRF-TOKEN` cookie / `X-XSRF-TOKEN` header, account lockout
+  (`LoginAttemptLimiter`), CSP and security headers. Accounts come only from
+  `PANELYTICS_USERS` (`username:bcrypt-hash`, parsed by `ConfiguredUsers`).
+  There is deliberately no default account. `java -jar … hash-password` makes
+  a hash. This is the interim login until Entra ID SSO (Phase 5).
+- `config/SpaWebConfig` — serves the built frontend from `classpath:/static`
+  (the Docker build copies `frontend/dist` there) with an `index.html` fallback
+  for client routes. `application.yml` holds production-safe defaults;
+  `application-dev.yml` is turned on only by `mvn spring-boot:run` (pom.xml).
 - `api/` — plain REST controllers: `StatsController` (funnel/group-by
-  view), `PendingController`, `UploadController`, `DirectorController`.
+  view), `PendingController`, `UploadController`, `DirectorController`,
+  `AuthController` (`/api/auth/me`), and `ApiExceptionHandler` (bad input → 400).
   Query params and request shapes are documented in `backend/README.md`.
 - Flyway migration: `src/main/resources/db/migration/V1__init.sql`. Add a
   new `V2__...sql` for schema changes — don't edit `V1` once it's been
@@ -151,9 +165,13 @@ fallback: a backend that isn't running surfaces as an `ApiError`.
 
 Current actual structure:
 
-- `src/routes/index.tsx` — the only router config; two routes, `/`
-  (`HomePage`) and `/dashboard` (`DashboardPage`), wrapped in a shared
-  `Navbar` from `src/features/navigation`.
+- `src/routes/index.tsx` — the only router config: `/login` (`LoginPage`,
+  public), plus `/` (`HomePage`) and `/dashboard` (`DashboardPage`) wrapped in
+  `RequireAuth` from `src/features/auth`, all under a shared `Navbar` from
+  `src/features/navigation` (it shows the user and Sign out once signed in).
+- `src/providers/auth-provider.tsx` + `src/hooks/use-auth.ts` — the session:
+  `fetchCurrentUser` on load, `signIn`/`signOut`. A `401` from any data call
+  (`setUnauthorizedHandler` in `client.ts`) drops the user back to `/login`.
 - `src/pages/HomePage.tsx` — renders `Hero` from `src/features/landing`
   (marketing/landing content: `Hero`, `HeroVisual`, `RatioGuideModal`).
 - `src/pages/DashboardPage.tsx` — the analytics dashboard, and the
@@ -199,14 +217,16 @@ Current actual structure:
   a chart component exists.
 
 The dashboard is already wired to the backend, so it needs the backend
-running to show anything. `VITE_API_BASE` is read in `src/api/client.ts`
-and defaults to `http://localhost:8080`. There is deliberately no
+running to show anything. `src/api/client.ts` calls its own origin by default:
+Vite proxies `/api` to `http://localhost:8080` in dev, and in production Spring
+Boot serves the frontend. `VITE_API_BASE` overrides this for a cross-origin
+backend. Every request sends the session cookie, and writes also send the CSRF
+header. There is deliberately no
 fixture fallback — if you want one for demos, add it consciously rather
 than assuming it was there.
 
-Run it: `npm install && npm run dev` (default port 5173, backend expected
-at `http://localhost:8080` once wired — no `VITE_API_BASE` env wiring
-exists yet). Build it: `npm run build` (`tsc -b && vite build`). Lint it:
+Run it: `npm install && npm run dev` (default port 5173; the backend must
+be running on 8080 with `PANELYTICS_USERS` set, or nobody can sign in). Build it: `npm run build` (`tsc -b && vite build`). Lint it:
 `npm run lint` (oxlint). No test runner is configured (no Vitest/Jest) —
 ask before assuming one exists.
 
@@ -226,7 +246,9 @@ Per the phased plan in `panelytics_production_architecture_plan.md`:
   are built but only used by Excel upload's on-demand TechEd lookup, and
   nothing they fetch is stored. `InterviewNinjaAdapter` is still a stub.
   Excel upload is the only working ingestion path today.
-- **Phase 5** — auth (Azure AD/Entra ID), observability, CI/CD.
+- **Phase 5** — Azure AD/Entra ID SSO (replacing the interim
+  `PANELYTICS_USERS` login), observability, a deployment pipeline. The Docker
+  image, CI (build/test) and `DEPLOYMENT.md` already exist.
 
 Don't build ahead into these phases unless explicitly asked — the plan
 doc has the reasoning for the ordering.

@@ -35,6 +35,18 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
+        <!-- Sign-in (session cookie + CSRF) for every /api endpoint; see config/SecurityConfig -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- /actuator/health only, for the hosting platform's liveness/readiness checks -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
         <!-- WebClient for outbound API calls (Zoho Recruit). The app stays a servlet
              (Spring MVC) app — Boot prefers MVC when both starters are present. -->
         <dependency>
@@ -76,6 +88,11 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
         <!-- Local HTTP server standing in for Zoho in WebClient tests; version from Boot's okhttp-bom -->
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
@@ -85,10 +102,17 @@
     </dependencies>
 
     <build>
+        <finalName>panelytics-backend</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- `mvn spring-boot:run` only; the packaged jar runs with production defaults -->
+                    <profiles>
+                        <profile>dev</profile>
+                    </profiles>
+                </configuration>
             </plugin>
         </plugins>
     </build>

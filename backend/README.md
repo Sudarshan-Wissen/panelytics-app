@@ -55,14 +55,36 @@ pure `domain/` classes with their own tests:
 
 ```bash
 cd backend
+export PANELYTICS_USERS='yourname:<bcrypt hash>'   # see "Sign-in" below
 mvn spring-boot:run
 ```
 
-Starts on `http://localhost:8080` with an in-memory H2 database (schema
-from `src/main/resources/db/migration/V1__init.sql`, run automatically by
-Flyway on startup). Nothing persists across restarts until you point
-`application.yml` at a real Postgres instance — see the commented
-datasource block in that file.
+Starts on `http://localhost:8080` with the `dev` profile
+(`application-dev.yml`: DEBUG logging, non-secure cookie over http, CORS for
+`http://localhost:5173`). `pom.xml` turns that profile on for
+`spring-boot:run` only; the packaged jar runs with the production defaults in
+`application.yml`. The database is in-memory H2 (schema from
+`src/main/resources/db/migration/`, run by Flyway on startup), and nothing
+persists across restarts. `V1__init.sql` is not PostgreSQL-compatible yet; see
+`DEPLOYMENT.md`.
+
+## Sign-in
+
+Spring Security (`config/SecurityConfig`) protects every `/api/**` endpoint
+with a session cookie. Accounts come from `PANELYTICS_USERS`
+(`username:bcrypt-hash`, comma-separated). There is no default account. Make
+a hash with `java -jar target/panelytics-backend.jar hash-password`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/api/auth/login` | Form-encoded `username`, `password`. Returns `200 {"username"}`, `401` for wrong credentials, `429` once the account is locked (5 failures → 15 min). |
+| `POST` | `/api/auth/logout` | `204`; ends the session. |
+| `GET` | `/api/auth/me` | `200 {"username"}` or `401`. Also issues the `XSRF-TOKEN` cookie. |
+| `GET` | `/actuator/health` | Public; `/liveness` and `/readiness` probes for the host. |
+
+Every `POST` needs the `XSRF-TOKEN` cookie's value in an `X-XSRF-TOKEN`
+header (`src/api/client.ts` does this for you). `SecurityConfigTest` covers
+the rules above.
 
 ## Endpoints
 
@@ -129,7 +151,9 @@ batch size, 429 retries, refresh skew) have defaults in `ZohoProperties`.
   decisions in the spec are answered; TechEd from Zoho is built (above). Nothing else in the codebase needs to
   change when that happens — that's the point of the `DataSourceAdapter`
   interface.
-- Auth (Azure AD), observability, CI/CD — Phase 5.
+- Azure AD / Entra ID SSO (replacing the interim `PANELYTICS_USERS` login),
+  observability, a deployment pipeline — Phase 5. CI (build + test only) is in
+  `.github/workflows/ci.yml`.
 
 ## Next concrete step
 

@@ -1,14 +1,15 @@
-# Local/dev defaults. Override every one of these via environment
-# variables in staging/production — never commit real credentials here.
-# See panelytics_production_architecture_plan.md §8: secrets belong in
-# Key Vault, not in application.yml.
+# Production-safe defaults. Local development runs with the `dev` profile
+# (application-dev.yml), which `mvn spring-boot:run` turns on via pom.xml.
+# Never commit real credentials here: every secret comes from an environment
+# variable (in Azure, Key Vault references on the App Service). See
+# panelytics_production_architecture_plan.md §8 and DEPLOYMENT.md.
 spring:
   application:
     name: panelytics-backend
 
-  # Dev default: in-memory H2, zero setup. Point this at Azure Database
-  # for PostgreSQL (or on-prem Postgres) for anything beyond local dev —
-  # swap the driver/url/dialect below, nothing else in the app changes.
+  # In-memory H2, zero setup. The database is unused until a live adapter
+  # (Phase 4) exists — Excel uploads live in ExcelUploadStore, not here.
+  # Override with SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD.
   datasource:
     url: jdbc:h2:mem:panelytics;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver
@@ -30,28 +31,63 @@ spring:
       max-request-size: 25MB
 
 server:
-  port: 8080
+  port: ${PORT:8080}
+  shutdown: graceful
+  # Trust X-Forwarded-* from the platform's TLS-terminating proxy, so redirects,
+  # HSTS and secure cookies see the original https scheme.
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
+  error:
+    include-message: never
+    include-stacktrace: never
+  servlet:
+    session:
+      timeout: ${PANELYTICS_SESSION_TIMEOUT:2h}
+      cookie:
+        name: PANELYTICS_SESSION
+        http-only: true
+        secure: ${PANELYTICS_COOKIE_SECURE:true}
+        same-site: lax
 
-# Zoho Recruit (TechEd, API mode). Credentials come only from the environment
-# (or Key Vault-injected env vars) — leave them blank here. Without them the app
-# still starts; only a Zoho TechEd lookup fails. Every other key under
-# panelytics.zoho has a default in ZohoProperties.
-#panelytics:
-#  zoho:
-#    client-id: ${ZOHO_CLIENT_ID:}
-#    client-secret: ${ZOHO_CLIENT_SECRET:}
-#    refresh-token: ${ZOHO_REFRESH_TOKEN:}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
 
 panelytics:
+  # Sign-in accounts, as comma-separated "username:bcrypt-hash" pairs. No
+  # accounts means nobody can sign in — there is no built-in default. Generate a
+  # hash with `java -jar panelytics-backend.jar hash-password`.
+  security:
+    users: ${PANELYTICS_USERS:}
+    max-failed-logins: 5
+    lockout-duration: 15m
+    # Only needed when the frontend is served from a different origin than this
+    # API. The packaged image serves both from one origin, so leave it empty.
+    cors-allowed-origins: ${PANELYTICS_CORS_ALLOWED_ORIGINS:}
+
   # TechEd source for Excel uploads: false = the workbook's TechEd sheet,
   # true = look up every R1/R2 candidate email in Zoho Recruit.
   ingestion:
     teched-from-zoho: false
+
+  # Zoho Recruit (TechEd lookup). Credentials come only from the environment —
+  # never write the values here. Without them the app still starts; only a Zoho
+  # TechEd lookup fails. Every other key under panelytics.zoho has a default in
+  # ZohoProperties.
   zoho:
-    client-id: 1000.7XWMADJTAHI01HFPWUR6CB3FOB0DJF
-    client-secret: 5b8777111a04e0d0d16a1bb745049ef63b3643a7ea
-    refresh-token: 1000.bdc10b160ddc321d5fff71e4c4fd6233.24a51a18bef3af05e664228ca3a95480
+    client-id: ${ZOHO_CLIENT_ID:}
+    client-secret: ${ZOHO_CLIENT_SECRET:}
+    refresh-token: ${ZOHO_REFRESH_TOKEN:}
 
 logging:
   level:
-    com.wissen.panelytics: DEBUG
+    root: INFO
+    com.wissen.panelytics: INFO

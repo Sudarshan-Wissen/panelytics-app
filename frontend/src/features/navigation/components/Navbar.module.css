@@ -121,6 +121,60 @@
 .controlsSection {
   display: flex;
   align-items: center;
+  gap: 0.5rem;
+}
+
+.userSection {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-right: 0.5rem;
+  margin-right: 0.25rem;
+  border-right: 1px solid var(--border);
+}
+
+.userName {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 14rem;
+  padding: 0 0.4rem;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.userNameText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.signOutButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 1.875rem;
+  padding: 0 0.6rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.signOutButton:hover {
+  color: var(--foreground);
+  background-color: var(--muted);
+}
+
+.signOutButton:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px) {
@@ -143,6 +197,14 @@
   .navLink {
     padding: 0.35rem 0.6rem;
     font-size: 0.8rem;
+  }
+
+  .userName {
+    display: none;
+  }
+
+  .signOutText {
+    display: none;
   }
 }
 

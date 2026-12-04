@@ -6,25 +6,29 @@ this file is just the fast path to running things.
 
 ## Quick start
 
-**Backend** (Java 21 + Maven required):
+**Backend** (Java 21 + Maven required). Every API call needs a signed-in
+user, so first create a local account:
 
 ```bash
-cd panelytics-backend
+cd backend
 mvn clean test        # first run: confirms the build compiles end-to-end
-mvn spring-boot:run   # starts on http://localhost:8080
+mvn -q -DskipTests package && java -jar target/panelytics-backend.jar hash-password
+export PANELYTICS_USERS='yourname:<the hash it printed>'
+mvn spring-boot:run   # starts on http://localhost:8080 (dev profile)
 ```
 
-**Frontend** (Node 18+ required), in a second terminal:
+**Frontend** (Node 20.19+ or 22.12+ required), in a second terminal:
 
 ```bash
-cd panelytics-frontend
+cd frontend
 npm install
-npm run dev            # starts on http://localhost:5173
+npm run dev            # starts on http://localhost:5173, proxies /api to :8080
 ```
 
-Open `http://localhost:5173`. If the backend isn't running yet, the UI
-still works — it falls back to demo data and shows an orange banner
-saying so.
+Open `http://localhost:5173` and sign in. There is no demo-data fallback: a
+backend that isn't running shows up as an error.
+
+**Production:** one Docker image serves both. See `DEPLOYMENT.md`.
 
 ## Using Claude Code in this repo
 

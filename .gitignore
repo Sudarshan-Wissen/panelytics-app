@@ -1,2 +1,15 @@
 node_modules/
 target/
+
+# Build output — produced by `npm run build` / the Docker build, never committed
+frontend/dist/
+backend/src/main/resources/static/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Logs and editor lock files
+*.log
+~$*

@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Navbar } from '../features/navigation';
-import { HomePage, DashboardPage } from '../pages';
+import { RequireAuth } from '../features/auth';
+import { HomePage, DashboardPage, LoginPage } from '../pages';
 
 export function AppRoutes() {
   return (
@@ -9,8 +10,9 @@ export function AppRoutes() {
         <Navbar />
         <main className="mainContent">
           <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/" element={<RequireAuth><HomePage /></RequireAuth>} />
+            <Route path="/dashboard" element={<RequireAuth><DashboardPage /></RequireAuth>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>
@@ -18,4 +20,3 @@ export function AppRoutes() {
     </BrowserRouter>
   );
 }
-
