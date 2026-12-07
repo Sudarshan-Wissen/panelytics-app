@@ -28,9 +28,12 @@ COPY --from=backend /build/backend/target/panelytics-backend.jar app.jar
 USER panelytics
 
 ENV PORT=8080
+# JVM flags live in an env var so a host can override them; render.yaml does,
+# for Render's 512 MB free tier.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
   CMD wget -qO /dev/null "http://127.0.0.1:${PORT}/actuator/health/liveness" || exit 1
 
 # `docker run --rm -it panelytics hash-password` prints a PANELYTICS_USERS hash instead of starting the app.
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+ExitOnOutOfMemoryError", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
