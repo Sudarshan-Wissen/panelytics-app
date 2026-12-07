@@ -92,6 +92,35 @@ Any container host that sets `PORT` or routes to 8080 works the same way.
 The only endpoint open without signing in is `/actuator/health` (with
 `/liveness` and `/readiness` probes).
 
+## 6. Demo on Render (sample or pseudonymized data only)
+
+Render is **not** a Wissen-approved environment. Use it only for demos
+with `Book 35.xlsx` or pseudonymized workbooks, never real candidate data.
+`render.yaml` at the repo root describes the service:
+
+- free plan, Singapore region, built from `Dockerfile`, deployed from `dec-develop`;
+- health check `/actuator/health/readiness`;
+- `JAVA_TOOL_OPTIONS` tuned for the 512 MB free tier.
+
+Tested locally under a 512 MB limit, three uploads of `Book 35.xlsx` peaked
+at about 360 MB.
+
+1. Generate a hash for a strong password (12+ characters):
+   `docker run --rm -it panelytics hash-password`.
+2. In Render, go to **New → Blueprint**, connect the GitHub repo and pick the
+   branch that has `render.yaml`.
+3. When Render asks for `PANELYTICS_USERS`, enter `username:<hash>` with no
+   quotes, then select **Apply**.
+4. Wait for the first build (about 5–10 minutes), then open the
+   `https://panelytics-demo.onrender.com` URL and sign in.
+5. Upload the workbook with sheet `R1_R2` and TechEd sheet `TechEd`.
+   Leave "Fetch TechEd from Zoho" off; no `ZOHO_*` variables are set.
+
+To take it down, **Suspend** or **Delete** the service in Render. Removing
+`PANELYTICS_USERS` also blocks every sign-in. The free instance sleeps after
+about 15 minutes idle: the next visit takes about a minute, and the upload and
+sign-ins are lost.
+
 ## What the app enforces
 
 - Every `/api/**` endpoint requires a signed-in session; an unauthenticated
@@ -120,4 +149,5 @@ The only endpoint open without signing in is `/actuator/health` (with
   PostgreSQL**. Pointing `SPRING_DATASOURCE_URL` at Postgres needs a
   Postgres-compatible migration first.
 - **Memory.** Size the container for at least 1 GB. Apache POI reads the whole
-  workbook into memory, and the JVM uses 75% of the container's memory limit.
+  workbook into memory, and the JVM uses 75% of the container's memory limit
+  by default. Override the JVM flags with `JAVA_TOOL_OPTIONS`, as `render.yaml` does.
