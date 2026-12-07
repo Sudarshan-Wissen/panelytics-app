@@ -1,5 +1,6 @@
 package com.wissen.panelytics.api;
 
+import com.wissen.panelytics.api.dto.CurrentWorkbookResponse;
 import com.wissen.panelytics.api.dto.UploadResponse;
 import com.wissen.panelytics.domain.model.InterviewRow;
 import com.wissen.panelytics.ingestion.ExcelUploadAdapter;
@@ -8,15 +9,15 @@ import com.wissen.panelytics.ingestion.zoho.ZohoRecruitClient;
 import com.wissen.panelytics.service.ExcelUploadStore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Replaces the original tool's client-side handleFile()/parseExcelFile()
@@ -61,10 +62,8 @@ public class UploadController {
 
             long batchId = excelUploadStore.replace(file.getOriginalFilename(), rows);
 
-            LocalDate earliest = rows.stream().map(InterviewRow::interviewDate).filter(Objects::nonNull)
-                    .min(Comparator.naturalOrder()).orElse(null);
-            LocalDate latest = rows.stream().map(InterviewRow::interviewDate).filter(Objects::nonNull)
-                    .max(Comparator.naturalOrder()).orElse(null);
+            LocalDate earliest = excelUploadStore.earliestInterviewDate();
+            LocalDate latest = excelUploadStore.latestInterviewDate();
             return new UploadResponse(batchId, rows.size(), 0,
                     "Ingested " + rows.size() + " rows from " + file.getOriginalFilename(),
                     earliest == null ? null : earliest.toString(),
@@ -74,5 +73,25 @@ public class UploadController {
             log.warn("Excel upload failed (TechEd source: {}): {}", techEdFromZoho ? "Zoho" : "sheet", e.getMessage());
             return new UploadResponse(0L, 0, 0, "Ingestion failed: " + e.getMessage(), null, null);
         }
+    }
+
+    /**
+     * The workbook the dashboard is currently showing — a user upload, or the startup default
+     * (DefaultWorkbookLoader) — so the dashboard can show data straight after sign-in.
+     * 204 when nothing is loaded.
+     */
+    @GetMapping("/api/uploads/current")
+    public ResponseEntity<CurrentWorkbookResponse> current() {
+        if (!excelUploadStore.hasData()) {
+            return ResponseEntity.noContent().build();
+        }
+        LocalDate earliest = excelUploadStore.earliestInterviewDate();
+        LocalDate latest = excelUploadStore.latestInterviewDate();
+        return ResponseEntity.ok(new CurrentWorkbookResponse(
+                excelUploadStore.filename(),
+                excelUploadStore.rows().size(),
+                excelUploadStore.isDefaultWorkbook(),
+                earliest == null ? null : earliest.toString(),
+                latest == null ? null : latest.toString()));
     }
 }

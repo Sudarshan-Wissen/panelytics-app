@@ -2,6 +2,7 @@ package com.wissen.panelytics.config;
 
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -19,6 +20,9 @@ public final class ConfiguredUsers {
 
     // $2a$/$2b$/$2y$, two-digit cost, 53 chars of salt+hash — what BCryptPasswordEncoder accepts.
     private static final Pattern BCRYPT = Pattern.compile("\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}");
+
+    // The dev profile's fallback admin password (application-dev.yml); public, so never deployable.
+    static final String DEV_ADMIN_PASSWORD = "admin@panelytics";
 
     private ConfiguredUsers() {
     }
@@ -55,5 +59,24 @@ public final class ConfiguredUsers {
             users.add(User.withUsername(username).password(hash).roles("USER").build());
         }
         return users;
+    }
+
+    /**
+     * Startup check for every profile except dev: there must be at least one account, and none
+     * may use the dev-only admin password, which is published in application-dev.yml and the
+     * README. Checks the password rather than the exact hash so a re-hashed copy is caught too.
+     */
+    public static void requireDeployable(List<UserDetails> users) {
+        if (users.isEmpty()) {
+            throw new IllegalStateException("PANELYTICS_USERS is empty, so nobody could sign in. Set at least one"
+                    + " account (see DEPLOYMENT.md), or run locally with the dev profile");
+        }
+        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+        for (int i = 0; i < users.size(); i++) {
+            if (encoder.matches(DEV_ADMIN_PASSWORD, users.get(i).getPassword())) {
+                throw new IllegalStateException("PANELYTICS_USERS account " + (i + 1)
+                        + " uses the dev-only admin password; generate a new one with `hash-password`");
+            }
+        }
     }
 }

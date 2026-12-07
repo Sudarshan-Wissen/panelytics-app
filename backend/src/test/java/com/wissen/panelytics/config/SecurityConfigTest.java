@@ -131,6 +131,16 @@ class SecurityConfigTest {
     }
 
     @Test
+    void authConfigIsPublicAndRegistrationIsOffByDefault() throws Exception {
+        mvc.perform(get("/api/auth/config"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.registrationEnabled").value(false));
+        mvc.perform(post("/api/auth/register").with(csrf()).contentType("application/json")
+                        .content("{\"email\":\"someone@wissen.com\",\"password\":\"long-enough-password\"}"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void badQueryInputIsA400NotA500() throws Exception {
         mvc.perform(get("/api/stats").param("groupBy", "NOT_A_DIMENSION").with(user("tester")))
                 .andExpect(status().isBadRequest());

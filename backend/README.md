@@ -55,8 +55,7 @@ pure `domain/` classes with their own tests:
 
 ```bash
 cd backend
-export PANELYTICS_USERS='yourname:<bcrypt hash>'   # see "Sign-in" below
-mvn spring-boot:run
+mvn spring-boot:run   # sign in as admin / admin@panelytics (dev profile only; see "Sign-in")
 ```
 
 Starts on `http://localhost:8080` with the `dev` profile
@@ -72,14 +71,27 @@ persists across restarts. `V1__init.sql` is not PostgreSQL-compatible yet; see
 
 Spring Security (`config/SecurityConfig`) protects every `/api/**` endpoint
 with a session cookie. Accounts come from `PANELYTICS_USERS`
-(`username:bcrypt-hash`, comma-separated). There is no default account. Make
+(`username:bcrypt-hash`, comma-separated). The `dev` profile falls back to a
+local-only `admin` / `admin@panelytics` account when `PANELYTICS_USERS` is unset
+(`application-dev.yml`); outside that profile there is no default account, and
+startup fails if `PANELYTICS_USERS` is empty or reuses that dev password
+(`ConfiguredUsers.requireDeployable`). Make
 a hash with `java -jar target/panelytics-backend.jar hash-password`.
+
+Self-service registration (`panelytics.registration.*` in `application.yml`)
+is off by default and on in the `dev` profile. When on, anyone with an email on
+`allowed-email-domain` (default `wissen.com`) can create an account from the
+login page and sign in straight away; accounts go in the `registered_users`
+table (V3 migration) and sign-in checks them after `PANELYTICS_USERS`. There is
+no approval step, no email verification and no rate limit on sign-ups yet.
 
 | Method | Path | Purpose |
 |---|---|---|
 | `POST` | `/api/auth/login` | Form-encoded `username`, `password`. Returns `200 {"username"}`, `401` for wrong credentials, `429` once the account is locked (5 failures → 15 min). |
 | `POST` | `/api/auth/logout` | `204`; ends the session. |
 | `GET` | `/api/auth/me` | `200 {"username"}` or `401`. Also issues the `XSRF-TOKEN` cookie. |
+| `GET` | `/api/auth/config` | Public. `{"registrationEnabled", "allowedEmailDomain", "minPasswordLength"}`; the login page shows "Create an account" only when the flag is on. |
+| `POST` | `/api/auth/register` | Public, JSON `{"email", "password"}`. `201 {"username"}` (does not sign in), `400` wrong domain / short password, `404` registration off, `409` email taken. |
 | `GET` | `/actuator/health` | Public; `/liveness` and `/readiness` probes for the host. |
 
 Every `POST` needs the `XSRF-TOKEN` cookie's value in an `X-XSRF-TOKEN`
@@ -91,6 +103,7 @@ the rules above.
 | Method | Path | Purpose |
 |---|---|---|
 | `POST` | `/api/uploads` | Upload the same two-sheet R1/R2 + TechEd workbook the original tool accepted. `multipart/form-data`: `file`, `r1r2Sheet`, `techEdSheet` (optional). Session-based, not persisted — see note below. |
+| `GET` | `/api/uploads/current` | The workbook stats are served from: `{filename, rowCount, defaultWorkbook, earliestInterviewDate, latestInterviewDate}`, or `204` when none. `defaultWorkbook` is true for the startup workbook from `panelytics.ingestion.default-workbook.location` (dev: the bundled `classpath:sample/Panel_stats.xlsx`; off elsewhere unless `PANELYTICS_DEFAULT_WORKBOOK` is set), which the first upload replaces. |
 | `GET` | `/api/stats` | One row per bucket of the `groupBy` (comma-separated `PANELIST,SKILL,ROUND,DIRECTOR`). Query params: `period` (`YTD`\|`QTD`\|`YTY`, overrides `from`/`to`), `from`/`to` (ISO dates), `includePending` (default `false`: pending candidates left out of Hit Ratio), `r2Fallback` (default `false`), `finalStatusJoined` (default `true`). Each row carries `passRatePct`, `deviationPp`, `prMedianPct`, `verdict` (score, band, inputs), `panelCount`, `panelsBySkill`, and a per-round breakdown (`r1`/`r2`/`techEd`: interviews, passes, rejects, pass rate, deviation, PRMedian, selected). |
 | `GET` | `/api/stats/rows` | The interviews behind one aggregated row (row expansion). |
 | `GET` | `/api/pending` | Candidates with no final outcome yet, with the panelist who passed them in their latest round, the last round passed and days waiting — longest wait first. |

@@ -1,5 +1,6 @@
 import type {
   AggregatedRowResponse,
+  CurrentWorkbookResponse,
   GroupDimension,
   InterviewDetailResponse,
   PendingCandidateResponse,
@@ -16,6 +17,13 @@ export class ApiError extends Error {}
 
 export interface CurrentUser {
   username: string;
+}
+
+/** Mirrors AuthController.AuthConfigResponse — public settings the login page reads before sign-in. */
+export interface AuthConfig {
+  registrationEnabled: boolean;
+  allowedEmailDomain: string;
+  minPasswordLength: number;
 }
 
 /** Called whenever the API answers 401 — the auth provider uses it to drop back to the login page. */
@@ -95,6 +103,29 @@ export async function login(username: string, password: string): Promise<Current
   const user = await fetchCurrentUser();
   if (!user) throw new ApiError('Sign-in did not start a session. Check that cookies are enabled.');
   return user;
+}
+
+/** GETs /api/auth/config. Public, so it works before sign-in. */
+export async function fetchAuthConfig(): Promise<AuthConfig> {
+  const response = await send('/api/auth/config');
+  if (!response.ok) {
+    throw new ApiError(await errorMessage(response, `Loading sign-in settings failed with status ${response.status}`));
+  }
+  return (await response.json()) as AuthConfig;
+}
+
+/** POSTs /api/auth/register. Creates the account but does not sign in — call login() afterwards. */
+export async function register(email: string, password: string): Promise<void> {
+  if (!readCookie('XSRF-TOKEN')) await fetchCurrentUser();
+
+  const response = await send('/api/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  if (!response.ok) {
+    throw new ApiError(await errorMessage(response, `Registration failed with status ${response.status}`));
+  }
 }
 
 /** POSTs /api/auth/logout. The session is gone afterwards either way, so errors are not surfaced. */
@@ -196,6 +227,16 @@ export interface PendingQuery {
 }
 
 /** GETs /api/pending — candidates with no final outcome yet, longest wait first (the Pending tab). */
+/** GETs /api/uploads/current — the workbook the dashboard is showing, or null when none is loaded (204). */
+export async function fetchCurrentWorkbook(): Promise<CurrentWorkbookResponse | null> {
+  const response = await apiFetch('/api/uploads/current');
+  if (response.status === 204) return null;
+  if (!response.ok) {
+    throw new ApiError(await errorMessage(response, `Checking the loaded workbook failed with status ${response.status}`));
+  }
+  return (await response.json()) as CurrentWorkbookResponse;
+}
+
 export async function fetchPending(query: PendingQuery): Promise<PendingCandidateResponse[]> {
   const params = new URLSearchParams();
   if (query.from) params.set('from', query.from);

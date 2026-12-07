@@ -440,6 +440,12 @@
   color: #f87171;
 }
 
+.loadedWorkbookNotice {
+  background-color: var(--muted);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
 /* KPI Cards Grid */
 .kpiGrid {
   display: grid;

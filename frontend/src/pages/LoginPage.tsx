@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { Navigate, useLocation, useNavigate, type Location } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, type Location } from 'react-router-dom';
 import { ApiError } from '../api/client';
 import { useAuth } from '../hooks/use-auth';
+import { useAuthConfig } from '../hooks/use-auth-config';
 import wissenShortLogo from '../assets/wissen-short-logo.png';
 import styles from './LoginPage.module.css';
 
@@ -11,8 +12,42 @@ const HIGHLIGHTS = [
   'Verdicts benchmarked against the round median',
 ];
 
+/** The navy pitch panel beside the form; shared with RegisterPage. */
+export function AuthBrandPanel() {
+  return (
+    <aside className={styles.brandPanel} aria-hidden="true">
+      <div className={styles.brandTop}>
+        <img src={wissenShortLogo} alt="" className={styles.brandLogo} />
+        <div>
+          <p className={styles.brandName}>PANELYTICS</p>
+          <p className={styles.brandTagline}>The Hiring Analyst</p>
+        </div>
+      </div>
+
+      <div className={styles.brandBody}>
+        <h2 className={styles.brandHeadline}>
+          Data-driven signals for <span className={styles.brandAccent}>technical hiring</span>
+        </h2>
+        <ul className={styles.highlights}>
+          {HIGHLIGHTS.map((item) => (
+            <li key={item} className={styles.highlight}>
+              <svg className={styles.checkIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <p className={styles.brandFoot}>Wissen Interview Panel Analytics</p>
+    </aside>
+  );
+}
+
 export function LoginPage() {
   const { status, sessionExpired, signIn } = useAuth();
+  const authConfig = useAuthConfig();
   const navigate = useNavigate();
   const location = useLocation();
   // Where RequireAuth bounced the user from; never send them back to /login itself.
@@ -60,33 +95,7 @@ export function LoginPage() {
   return (
     <section className={styles.loginPage} aria-labelledby="login-heading">
       <div className={styles.shell}>
-        <aside className={styles.brandPanel} aria-hidden="true">
-          <div className={styles.brandTop}>
-            <img src={wissenShortLogo} alt="" className={styles.brandLogo} />
-            <div>
-              <p className={styles.brandName}>PANELYTICS</p>
-              <p className={styles.brandTagline}>The Hiring Analyst</p>
-            </div>
-          </div>
-
-          <div className={styles.brandBody}>
-            <h2 className={styles.brandHeadline}>
-              Data-driven signals for <span className={styles.brandAccent}>technical hiring</span>
-            </h2>
-            <ul className={styles.highlights}>
-              {HIGHLIGHTS.map((item) => (
-                <li key={item} className={styles.highlight}>
-                  <svg className={styles.checkIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <p className={styles.brandFoot}>Wissen Interview Panel Analytics</p>
-        </aside>
+        <AuthBrandPanel />
 
         <div className={styles.formPanel}>
           <div className={styles.formHeader}>
@@ -190,6 +199,13 @@ export function LoginPage() {
               )}
             </button>
           </form>
+
+          {authConfig?.registrationEnabled && (
+            <p className={styles.switchPrompt}>
+              New to Panelytics?{' '}
+              <Link to="/register" state={location.state} className={styles.switchLink}>Create an account</Link>
+            </p>
+          )}
 
           <p className={styles.footnote}>
             For authorised Wissen staff only. Contact your Panelytics administrator if you need access.

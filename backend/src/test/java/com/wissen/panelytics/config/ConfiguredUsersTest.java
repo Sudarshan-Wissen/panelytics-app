@@ -6,6 +6,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -46,5 +47,25 @@ class ConfiguredUsersTest {
     void duplicateUsernameIsRejectedCaseInsensitively() {
         assertThrows(IllegalStateException.class,
                 () -> ConfiguredUsers.parse("alice:" + HASH + ",ALICE:" + HASH));
+    }
+
+    @Test
+    void deployableNeedsAtLeastOneAccount() {
+        assertThrows(IllegalStateException.class, () -> ConfiguredUsers.requireDeployable(List.of()));
+    }
+
+    @Test
+    void deployableRejectsTheDevAdminPasswordEvenWhenRehashed() {
+        String devHash = new BCryptPasswordEncoder(4).encode(ConfiguredUsers.DEV_ADMIN_PASSWORD);
+        List<UserDetails> users = ConfiguredUsers.parse("alice:" + HASH + ",admin:" + devHash);
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> ConfiguredUsers.requireDeployable(users));
+        assertTrue(e.getMessage().contains("account 2"));
+        assertFalse(e.getMessage().contains(devHash));
+    }
+
+    @Test
+    void deployableAcceptsOrdinaryAccounts() {
+        assertDoesNotThrow(() -> ConfiguredUsers.requireDeployable(ConfiguredUsers.parse("alice:" + HASH)));
     }
 }

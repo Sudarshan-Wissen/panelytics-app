@@ -129,13 +129,20 @@ Java 21, Spring Boot 3.3, Maven. Key facts:
   not a persistence path; a new upload replaces the previous one outright.
   `StatsService` reads from this store when it has data, falling back to
   the database (empty until a live adapter exists) otherwise — see
-  `backend/README.md` for the full rationale.
+  `backend/README.md` for the full rationale. `service/DefaultWorkbookLoader`
+  fills it at startup from `panelytics.ingestion.default-workbook.location`
+  (on in dev with `classpath:sample/Panel_stats.xlsx`, off by default
+  elsewhere) so the dashboard isn't empty; the dashboard reads
+  `GET /api/uploads/current` on load, and the first upload replaces it.
 - `config/SecurityConfig` — Spring Security: every `/api/**` endpoint needs a
   signed-in session (cookie `PANELYTICS_SESSION`), CSRF via the
   `XSRF-TOKEN` cookie / `X-XSRF-TOKEN` header, account lockout
   (`LoginAttemptLimiter`), CSP and security headers. Accounts come only from
   `PANELYTICS_USERS` (`username:bcrypt-hash`, parsed by `ConfiguredUsers`).
-  There is deliberately no default account. `java -jar … hash-password` makes
+  There is deliberately no default account outside the `dev` profile, which
+  falls back to `admin` / `admin@panelytics` when `PANELYTICS_USERS` is unset
+  (`application-dev.yml`); in any other profile startup fails if there are no
+  accounts or one reuses that dev password. `java -jar … hash-password` makes
   a hash. This is the interim login until Entra ID SSO (Phase 5).
 - `config/SpaWebConfig` — serves the built frontend from `classpath:/static`
   (the Docker build copies `frontend/dist` there) with an `index.html` fallback
@@ -143,7 +150,10 @@ Java 21, Spring Boot 3.3, Maven. Key facts:
   `application-dev.yml` is turned on only by `mvn spring-boot:run` (pom.xml).
 - `api/` — plain REST controllers: `StatsController` (funnel/group-by
   view), `PendingController`, `UploadController`, `DirectorController`,
-  `AuthController` (`/api/auth/me`), and `ApiExceptionHandler` (bad input → 400).
+  `AuthController` (`/api/auth/me`, plus public `/api/auth/config` and
+  `/api/auth/register` for self-service sign-up via `service/RegistrationService`,
+  gated by `panelytics.registration.*`: off by default, on in dev, @wissen.com
+  only, stored in `registered_users`), and `ApiExceptionHandler` (bad input → 400).
   Query params and request shapes are documented in `backend/README.md`.
 - Flyway migration: `src/main/resources/db/migration/V1__init.sql`. Add a
   new `V2__...sql` for schema changes — don't edit `V1` once it's been
@@ -166,7 +176,8 @@ fallback: a backend that isn't running surfaces as an `ApiError`.
 Current actual structure:
 
 - `src/routes/index.tsx` — the only router config: `/login` (`LoginPage`,
-  public), plus `/` (`HomePage`) and `/dashboard` (`DashboardPage`) wrapped in
+  public) and `/register` (`RegisterPage`, public; linked from the login page
+  only when `GET /api/auth/config` reports registration on), plus `/` (`HomePage`) and `/dashboard` (`DashboardPage`) wrapped in
   `RequireAuth` from `src/features/auth`, all under a shared `Navbar` from
   `src/features/navigation` (it shows the user and Sign out once signed in).
 - `src/providers/auth-provider.tsx` + `src/hooks/use-auth.ts` — the session:
@@ -226,7 +237,8 @@ fixture fallback — if you want one for demos, add it consciously rather
 than assuming it was there.
 
 Run it: `npm install && npm run dev` (default port 5173; the backend must
-be running on 8080 with `PANELYTICS_USERS` set, or nobody can sign in). Build it: `npm run build` (`tsc -b && vite build`). Lint it:
+be running on 8080; under `mvn spring-boot:run` sign in as `admin` /
+`admin@panelytics`, otherwise set `PANELYTICS_USERS`). Build it: `npm run build` (`tsc -b && vite build`). Lint it:
 `npm run lint` (oxlint). No test runner is configured (no Vitest/Jest) —
 ask before assuming one exists.
 

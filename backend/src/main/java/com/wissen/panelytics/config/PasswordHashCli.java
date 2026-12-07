@@ -16,7 +16,7 @@ import java.util.Arrays;
  */
 public final class PasswordHashCli {
 
-    private static final int MIN_LENGTH = 12;
+    private static final int MIN_LENGTH = 8;
 
     private PasswordHashCli() {
     }

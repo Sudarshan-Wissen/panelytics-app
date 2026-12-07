@@ -9,6 +9,16 @@ export interface UploadResponse {
   latestInterviewDate: string | null;
 }
 
+/** Mirrors backend/src/main/java/com/wissen/panelytics/api/dto/CurrentWorkbookResponse.java */
+export interface CurrentWorkbookResponse {
+  filename: string;
+  rowCount: number;
+  /** True for the startup sample workbook, until a user uploads their own file. */
+  defaultWorkbook: boolean;
+  earliestInterviewDate: string | null;
+  latestInterviewDate: string | null;
+}
+
 /**
  * Mirrors backend/src/main/java/com/wissen/panelytics/api/dto/AggregatedRowResponse.java.
  *

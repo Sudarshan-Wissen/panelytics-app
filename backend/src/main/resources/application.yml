@@ -63,7 +63,7 @@ management:
 
 panelytics:
   # Sign-in accounts, as comma-separated "username:bcrypt-hash" pairs. No
-  # accounts means nobody can sign in — there is no built-in default. Generate a
+  # accounts stops startup outside the dev profile — there is no built-in default. Generate a
   # hash with `java -jar panelytics-backend.jar hash-password`.
   security:
     users: ${PANELYTICS_USERS:}
@@ -73,10 +73,29 @@ panelytics:
     # API. The packaged image serves both from one origin, so leave it empty.
     cors-allowed-origins: ${PANELYTICS_CORS_ALLOWED_ORIGINS:}
 
+  # Self-service sign-up from the login page. Off unless turned on here or with
+  # PANELYTICS_REGISTRATION_ENABLED; the frontend reads the flag from
+  # GET /api/auth/config and only shows "Create an account" when it is on.
+  # Registered accounts are stored in the database (registered_users) and can
+  # sign in immediately; only emails on allowed-email-domain may register.
+  registration:
+    enabled: ${PANELYTICS_REGISTRATION_ENABLED:false}
+    allowed-email-domain: ${PANELYTICS_REGISTRATION_DOMAIN:wissen.com}
+    min-password-length: 8
+
   # TechEd source for Excel uploads: false = the workbook's TechEd sheet,
   # true = look up every R1/R2 candidate email in Zoho Recruit.
   ingestion:
     teched-from-zoho: false
+    # Workbook loaded at startup so the dashboard isn't empty before anyone
+    # uploads; the first upload replaces it. Any Spring resource location, e.g.
+    # classpath:sample/Panel_stats.xlsx (the bundled sample) or file:/data/x.xlsx.
+    # Off by default so a deployment never shows sample numbers as if they were
+    # real; application-dev.yml turns it on with the sample.
+    default-workbook:
+      location: ${PANELYTICS_DEFAULT_WORKBOOK:}
+      r1r2-sheet: R1_R2_Interviews
+      teched-sheet: TechEd
 
   # Zoho Recruit (TechEd lookup). Credentials come only from the environment —
   # never write the values here. Without them the app still starts; only a Zoho

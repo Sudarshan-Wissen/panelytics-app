@@ -1,6 +1,7 @@
 package com.wissen.panelytics.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wissen.panelytics.persistence.repository.RegisteredUserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,6 +11,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -21,9 +25,12 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
@@ -45,12 +52,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.time.Clock;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 
 /**
  * Session-cookie sign-in for the API. Every {@code /api/**} endpoint needs a signed-in
- * user except the sign-in call itself; the static frontend and {@code /actuator/health}
+ * user except sign-in, registration and the auth config the login page reads; the static
+ * frontend and {@code /actuator/health}
  * are public, since the SPA has to load to show its login page. Unauthenticated API calls
  * get a bare 401 (never a redirect), which the frontend turns into the login screen.
  *
@@ -58,7 +67,7 @@ import java.util.function.Supplier;
  * readable XSRF-TOKEN cookie and comes back in the X-XSRF-TOKEN header on every write.
  */
 @Configuration
-@EnableConfigurationProperties(PanelyticsSecurityProperties.class)
+@EnableConfigurationProperties({PanelyticsSecurityProperties.class, RegistrationProperties.class})
 public class SecurityConfig {
 
     private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
@@ -77,14 +86,25 @@ public class SecurityConfig {
             "frame-ancestors 'none'");
 
     @Bean
-    public UserDetailsService userDetailsService(PanelyticsSecurityProperties properties) {
+    public UserDetailsService userDetailsService(PanelyticsSecurityProperties properties, Environment environment,
+                                                 RegistrationProperties registration,
+                                                 RegisteredUserRepository registeredUsers) {
         List<UserDetails> users = ConfiguredUsers.parse(properties.users());
+        if (!environment.acceptsProfiles(Profiles.of("dev"))) {
+            ConfiguredUsers.requireDeployable(users);
+        }
         if (users.isEmpty()) {
             log.warn("No sign-in accounts configured (PANELYTICS_USERS is empty) — nobody can sign in");
         } else {
             log.info("Sign-in configured for {} account(s); {}", users.size(), properties);
         }
-        return new InMemoryUserDetailsManager(users);
+        log.info("Self-service registration is {}", registration.enabled() ? "on" : "off");
+        return new AccountsUserDetailsService(new InMemoryUserDetailsManager(users), registeredUsers);
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 
     @Bean
@@ -95,8 +115,9 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, UserDetailsService userDetailsService,
                                                    LoginAttemptLimiter limiter, ObjectMapper objectMapper,
-                                                   PanelyticsSecurityProperties properties) throws Exception {
-        DaoAuthenticationProvider passwords = new DaoAuthenticationProvider(new BCryptPasswordEncoder());
+                                                   PanelyticsSecurityProperties properties,
+                                                   PasswordEncoder passwordEncoder) throws Exception {
+        DaoAuthenticationProvider passwords = new DaoAuthenticationProvider(passwordEncoder);
         passwords.setUserDetailsService(userDetailsService);
         AuthenticationManager authenticationManager =
                 new ProviderManager(new LockoutAuthenticationProvider(passwords, limiter));
@@ -108,6 +129,9 @@ public class SecurityConfig {
                 .authenticationManager(authenticationManager)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
+                        // The login page reads the registration flag before anyone is signed in.
+                        .requestMatchers(HttpMethod.GET, "/api/auth/config").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/register").permitAll()
                         .requestMatchers("/api/**", "/actuator/**").authenticated()
                         .anyRequest().permitAll())
                 .formLogin(form -> form
@@ -170,6 +194,33 @@ public class SecurityConfig {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         objectMapper.writeValue(response.getOutputStream(), body);
+    }
+
+    /**
+     * Sign-in accounts from both sources: PANELYTICS_USERS first, then self-registered
+     * accounts in the database. Usernames are matched case-insensitively in both.
+     */
+    static final class AccountsUserDetailsService implements UserDetailsService {
+
+        private final UserDetailsService configured;
+        private final RegisteredUserRepository registered;
+
+        AccountsUserDetailsService(UserDetailsService configured, RegisteredUserRepository registered) {
+            this.configured = configured;
+            this.registered = registered;
+        }
+
+        @Override
+        public UserDetails loadUserByUsername(String username) {
+            try {
+                return configured.loadUserByUsername(username);
+            } catch (UsernameNotFoundException e) {
+                return registered.findByUsername(username.trim().toLowerCase(Locale.ROOT))
+                        .map(user -> User.withUsername(user.getUsername())
+                                .password(user.getPasswordHash()).roles("USER").build())
+                        .orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
+            }
+        }
     }
 
     /**

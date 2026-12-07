@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { ApiError, fetchPending, fetchStats, uploadWorkbook } from '../api/client';
-import type { AggregatedRowResponse, PendingCandidateResponse, UploadResponse } from '../api/types';
+import { ApiError, fetchCurrentWorkbook, fetchPending, fetchStats, uploadWorkbook } from '../api/client';
+import type {
+  AggregatedRowResponse,
+  CurrentWorkbookResponse,
+  PendingCandidateResponse,
+  UploadResponse,
+} from '../api/types';
 import { RatioGuideModal } from '../features/landing';
 import type { CustomRatioColumn } from '../utils/customRatio';
 import {
@@ -51,6 +56,8 @@ export function DashboardPage() {
   const [ingestStatus, setIngestStatus] = useState<IngestStatus>('idle');
   const [ingestResult, setIngestResult] = useState<UploadResponse | null>(null);
   const [ingestError, setIngestError] = useState<string | null>(null);
+  // The workbook the backend is currently serving stats from (sample or a previous upload).
+  const [loadedWorkbook, setLoadedWorkbook] = useState<CurrentWorkbookResponse | null>(null);
 
   // Live stats, populated from /api/stats once a workbook has been ingested successfully.
   const [statsRows, setStatsRows] = useState<AggregatedRowResponse[] | null>(null);
@@ -77,6 +84,27 @@ export function DashboardPage() {
   const handleRemoveCustomColumn = (id: number) => {
     setCustomColumns((cols) => cols.filter((c) => c.id !== id));
   };
+
+  // On arrival, pick up whatever workbook the backend already holds — the startup sample
+  // (panelytics.ingestion.default-workbook) or an earlier upload — so the dashboard isn't empty.
+  useEffect(() => {
+    let cancelled = false;
+    fetchCurrentWorkbook()
+      .then((current) => {
+        if (cancelled || !current) return;
+        setLoadedWorkbook(current);
+        if (current.earliestInterviewDate && current.latestInterviewDate) {
+          setPeriod((p) => ({ ...p, kind: 'custom', from: current.earliestInterviewDate!, to: current.latestInterviewDate! }));
+        }
+        setHasLiveData(true);
+      })
+      .catch(() => {
+        // Nothing loaded is the normal empty state; a real outage surfaces on the next stats call.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!hasLiveData) return;
@@ -152,6 +180,13 @@ export function DashboardPage() {
       }
       setIngestResult(result);
       setIngestStatus('success');
+      setLoadedWorkbook({
+        filename: uploadedFile.name,
+        rowCount: result.rowsIngested,
+        defaultWorkbook: false,
+        earliestInterviewDate: result.earliestInterviewDate,
+        latestInterviewDate: result.latestInterviewDate,
+      });
       setHasLiveData(true);
       // Sample/historical workbooks rarely fall inside the last 30 days — widen the period to
       // the file's own date range on a fresh ingest so the upload doesn't appear to produce nothing.
@@ -343,6 +378,21 @@ export function DashboardPage() {
               </span>
             )}
           </div>
+
+          {!uploadedFile && loadedWorkbook && (
+            <div className={`${styles.ingestStatus} ${styles.loadedWorkbookNotice}`} role="status">
+              {loadedWorkbook.defaultWorkbook ? (
+                <>
+                  Showing <strong>sample data</strong> from {loadedWorkbook.filename} ({loadedWorkbook.rowCount} rows).
+                  Upload your own workbook below to replace it.
+                </>
+              ) : (
+                <>
+                  Showing {loadedWorkbook.filename} ({loadedWorkbook.rowCount} rows). Upload another workbook to replace it.
+                </>
+              )}
+            </div>
+          )}
 
           {!uploadedFile ? (
             <div
