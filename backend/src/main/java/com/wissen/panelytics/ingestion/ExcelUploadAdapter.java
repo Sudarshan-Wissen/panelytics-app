@@ -206,7 +206,12 @@ public class ExcelUploadAdapter implements DataSourceAdapter {
         }
     }
 
-    /** Maps header cell text -> column index, so column order in the workbook doesn't matter. */
+    /**
+     * Maps header cell text -> column index, so column order in the workbook doesn't matter.
+     * Matching ignores case: real workbooks spell the TechEd-panelist column "TechEd" where the
+     * spec says "Teched", and an exact match silently credited every TechEd row to
+     * "Unassigned TechEd panelist".
+     */
     private static final class HeaderIndex {
         private final Map<String, Integer> indexByName = new HashMap<>();
 
@@ -215,14 +220,18 @@ public class ExcelUploadAdapter implements DataSourceAdapter {
             if (headerRow == null) return idx;
             for (Cell cell : headerRow) {
                 if (cell.getCellType() == CellType.STRING) {
-                    idx.indexByName.put(cell.getStringCellValue().trim(), cell.getColumnIndex());
+                    idx.indexByName.put(key(cell.getStringCellValue()), cell.getColumnIndex());
                 }
             }
             return idx;
         }
 
         Integer get(String name) {
-            return indexByName.get(name);
+            return indexByName.get(key(name));
+        }
+
+        private static String key(String header) {
+            return header.trim().toLowerCase(Locale.ROOT);
         }
     }
 }

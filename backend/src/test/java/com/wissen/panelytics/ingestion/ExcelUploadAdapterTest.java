@@ -18,6 +18,7 @@ import java.util.Set;
 
 import static com.wissen.panelytics.ingestion.zoho.ZohoTestSupport.queryParam;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -66,6 +67,33 @@ class ExcelUploadAdapterTest {
         assertEquals(B, techEd.get(0).candidate());
         assertEquals(RowOutcome.FAIL, techEd.get(0).outcome());
         zoho.assertRequestCount(0);
+    }
+
+    @Test
+    void headersMatchIgnoringCaseSoATitleCaseTechEdColumnStillAttributesTheTechEdPanelist() throws Exception {
+        // Real workbooks (Panel_stats.xlsx) spell the column "TechEd", not "Teched", and use plain
+        // names as interviewers. An exact header match left every TechEd row unassigned.
+        InputStream workbook;
+        try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Sheet r1r2 = wb.createSheet("R1_R2");
+            write(r1r2, 0, "Interviewer", "candidate", "Interview Set Name", "RESULT", "TechEd", "Interview");
+            write(r1r2, 1, "Panelist P", A, "R2 Java Revamped", "HIRE", "Panelist T", "01-Sep-26");
+            Sheet techEd = wb.createSheet("TechEd");
+            write(techEd, 0, "CandidateEmail", "TechED Decision", "Candidate Name", "Final Status", "Profile Shared Date");
+            write(techEd, 1, A, "TechEd Select", "", "", "05-Sep-26");
+            wb.write(out);
+            workbook = new ByteArrayInputStream(out.toByteArray());
+        }
+
+        List<InterviewRow> rows = new ExcelUploadAdapter(workbook, "R1_R2", "TechEd").fetch();
+
+        InterviewRow r2 = rows.stream().filter(r -> r.round() == Round.R2).findFirst().orElseThrow();
+        assertEquals("Panelist P", r2.panelist());
+        assertEquals(RowOutcome.PASS, r2.outcome());
+        List<InterviewRow> techEd = techEd(rows);
+        assertEquals(1, techEd.size());
+        assertEquals("Panelist T", techEd.get(0).panelist());
+        assertFalse(techEd.get(0).techEdUnassigned());
     }
 
     @Test

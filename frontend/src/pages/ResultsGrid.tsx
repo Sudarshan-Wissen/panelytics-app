@@ -1161,7 +1161,10 @@ export function ResultsGrid({
         const data = await fetchRowDetails({
           from,
           to,
-          panelist: row.email,
+          // A panelist whose source value isn't an email (e.g. "Amit Verma", or "Unassigned TechEd
+          // panelist") has email null and name = that raw value. Sending nothing here would drop
+          // the panelist filter and list every panelist's interviews for the skill.
+          panelist: row.email ?? row.name ?? undefined,
           interviewSets: row.interviewSets,
           round: row.round,
         });

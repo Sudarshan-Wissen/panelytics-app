@@ -196,7 +196,7 @@ export interface RowDetailsQuery {
   from?: string; // ISO date
   to?: string; // ISO date
   /** Pass exactly the dimensions that are non-null on the row being expanded — omit any dimension not part of the current Group By. */
-  panelist?: string | null; // the row's `email`, not `name` — see AggregatedRowResponse
+  panelist?: string | null; // the row's `email`, or its `name` when `email` is null (a non-email panelist value) — see AggregatedRowResponse
   interviewSets?: string[] | null; // the row's `interviewSets` (raw values) — replaces the old single `skill` filter
   round?: string | null;
 }
