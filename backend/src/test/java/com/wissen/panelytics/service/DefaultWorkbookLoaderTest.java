@@ -13,7 +13,7 @@ class DefaultWorkbookLoaderTest {
     private static final String SAMPLE = "classpath:sample/Panel_stats.xlsx";
 
     private static DefaultWorkbookLoader loader(ExcelUploadStore store, String location) {
-        return new DefaultWorkbookLoader(store, new DefaultResourceLoader(), location, "R1_R2_Interviews", "TechEd");
+        return new DefaultWorkbookLoader(store, new DefaultResourceLoader(), location, "R1_R2", "TechEd");
     }
 
     @Test

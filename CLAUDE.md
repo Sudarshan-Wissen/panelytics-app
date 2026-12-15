@@ -15,7 +15,7 @@ panelytics-app/
 ├── frontend/    React 19 + TypeScript, Vite build
 ├── smoke/       Dependency-free smoke test for the backend domain layer
 ├── vanilla/     Standalone HTML/CSS/JS prototype (not wired to backend/frontend)
-├── docs/        Functional spec (source of truth), PRD, application design, architecture diagrams
+├── docs/        Functional spec (source of truth), PRDs (panel analytics, recruiter analysis), application design, architecture diagrams
 ├── data/        Sample dataset extracted from the sample workbooks, for reference
 ├── Dockerfile   One image: builds frontend + backend, Spring Boot serves both (see DEPLOYMENT.md)
 └── .github/workflows/ci.yml   Build + test only; nothing deploys automatically
@@ -31,10 +31,13 @@ phased plan this app implements — worth reading if a task touches
 business rules or phasing and the answer isn't obvious from the code.
 `panel_hit_ratio_tool.html` and `vanilla/` are earlier/parallel
 standalone prototypes of the same tool, kept for reference — they are
-not built or imported by `backend/` or `frontend/`. `Book 35.xlsx` /
-`Panel_stats.xlsx` and `data/` (CSV/JSON extracts + `data/dataset_summary.md`)
-are sample workbooks/data used to exercise ingestion and are not real
-candidate data.
+not built or imported by `backend/` or `frontend/`. `Book 35.xlsx` is a **real** Interview Ninja export (sheets `R1_R2` /
+`TechEd`) — the shape the deployed app will receive. `Panel_stats.xlsx` is
+**invented** data generated to match it column for column, bundled as the
+sample workbook; `data/` holds CSV/JSON extracts of it plus
+`data/dataset_summary.md`, which lists what the sample deliberately covers.
+Neither is real candidate data in the sample's case; treat `Book 35.xlsx` as
+restricted.
 
 `docs/FUNCTIONAL_SPEC.md` is the **source of truth for product
 behaviour**: final-outcome rules, Pass Rate, the per-round PRMedian
@@ -76,8 +79,18 @@ yet is `PENDING`. Implemented and tested (`FinalOutcomeResolverTest`).
 ## Build status
 
 The full backend now compiles and its tests pass with `mvn clean test`
-(113 tests, verified 15 Nov 2026, including `SecurityConfigTest` for sign-in), and the app has been run end to end
-against the sample workbook. The Zoho tests stand Zoho up as a local OkHttp
+(161 tests, verified 15 Dec 2026, including `SecurityConfigTest` for sign-in), and the app has been run end to end
+against the sample workbook, which is bundled at
+`backend/src/main/resources/sample/Panel_stats.xlsx` (a copy of the root
+`Panel_stats.xlsx`). `service/PanelStatsRegressionTest` compares the panel
+output for that workbook (`/api/stats` for every Group By, Pending, every
+drill-down) with `src/test/resources/regression/panel-stats-golden.json`;
+after a deliberate panel change, re-record it with
+`mvn test -Dtest=PanelStatsRegressionTest -Dregression.record=true` and
+review the golden file's diff. `SampleWorkbookCoverageTest` separately
+asserts that the sample still exercises every feature (all Verdict bands,
+both Pending reasons, every round spelling, all five Final Status groups, and
+so on) — regenerate the sample rather than weaken it if one starts failing. The Zoho tests stand Zoho up as a local OkHttp
 `MockWebServer`; nothing in the suite calls the real Zoho API. `smoke/SmokeTest.java` predates the
 `resultLabel` field on `InterviewRow` and no longer compiles; the JUnit
 suite under `backend/src/test` supersedes it.
@@ -93,7 +106,8 @@ Java 21, Spring Boot 3.3, Maven. Key facts:
   This is the correctness-critical business logic (round detection,
   pass/fail mapping, final-outcome resolution, aggregation across
   arbitrary group-by dimensions, the per-round PRMedian benchmark in
-  `PassRateBenchmark`, and the Verdict in `VerdictScorer`). If you're asked to change a
+  `PassRateBenchmark`, the Verdict in `VerdictScorer`, and recruiter
+  attribution in `RecruiterStatsAggregator`). If you're asked to change a
   business rule, it almost certainly lives here. Keep it framework-free —
   that's what makes it independently testable and portable.
 - `ingestion/` — `DataSourceAdapter` interface. `ExcelUploadAdapter`
@@ -123,6 +137,16 @@ Java 21, Spring Boot 3.3, Maven. Key facts:
 - `service/StatsService.java` — the single seam between persistence and
   the domain core. If you need to change how stats get computed for the
   API, this is usually the right layer, not the controllers.
+  `service/RecruiterStatsService.java` is its sibling for the Recruiters tab:
+  same source and period filter, but each candidate's recruiter (the
+  `Scheduled By` on their earliest R1, `InterviewRow.scheduledBy`) is worked
+  out over all loaded rows. It never feeds panel stats. Two rules live only
+  here, deliberately kept out of panel analytics: the export's
+  `Not Scheduled` placeholder reads as "no recruiter" rather than a person,
+  and every TechEd `Final Status` wording funnels into five groups (Joined,
+  Dropped after select, Document mismatch, Rejected, In progress). Rules:
+  `docs/PRD_RECRUITER_ANALYSIS.md`; the 90-day recruiter lock there is
+  deliberately deferred to phase 2.
 - `service/ExcelUploadStore.java` — holds the most recently uploaded
   workbook's parsed rows in memory (this process only), never in the
   database. Product decision: Excel upload is a session-based preview path,
@@ -149,7 +173,8 @@ Java 21, Spring Boot 3.3, Maven. Key facts:
   for client routes. `application.yml` holds production-safe defaults;
   `application-dev.yml` is turned on only by `mvn spring-boot:run` (pom.xml).
 - `api/` — plain REST controllers: `StatsController` (funnel/group-by
-  view), `PendingController`, `UploadController`, `DirectorController`,
+  view), `PendingController`, `RecruiterController` (`/api/recruiters/stats`,
+  `/api/recruiters/candidates`), `UploadController`, `DirectorController`,
   `AuthController` (`/api/auth/me`, plus public `/api/auth/config` and
   `/api/auth/register` for self-service sign-up via `service/RegistrationService`,
   gated by `panelytics.registration.*`: off by default, on in dev, @wissen.com
@@ -200,6 +225,11 @@ Current actual structure:
   `domain/PassRateBenchmark` and `domain/VerdictScorer` on the backend.
   Change a metric definition there (with its tests), not in the grid.
 - `src/pages/PendingTable.tsx` — the Pending tab.
+- `src/pages/RecruiterGrid.tsx` + `RecruiterKpiCards.tsx` — the Recruiters
+  tab (third tab; Group By is hidden while it's open). It imports
+  `gridTheme`, `RowDetailsSkeleton` and `compareSortValues` from
+  `ResultsGrid.tsx` and reuses its CSS modules so the two grids look the
+  same. Metrics come from `/api/recruiters/*`; the grid only formats them.
 - `src/features/navigation/` — `Navbar`, `ThemeToggle`.
 - `src/providers/theme-provider.tsx` + `src/hooks/use-theme.ts` — light/dark
   theme context, persisted to `localStorage` under `panelytics-theme`.

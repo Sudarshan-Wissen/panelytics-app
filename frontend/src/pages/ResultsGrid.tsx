@@ -45,7 +45,7 @@ ModuleRegistry.registerModules([AllCommunityModule]);
  * markup reusing DashboardPage.module.css classes verbatim — this theme only styles the grid's own
  * frame (see the CLAUDE-facing task notes for the parity gaps that remain in this chrome layer).
  */
-const gridTheme = themeQuartz.withParams({
+export const gridTheme = themeQuartz.withParams({
   accentColor: 'var(--brand-navy)',
   backgroundColor: 'var(--card)',
   foregroundColor: 'var(--foreground)',
@@ -475,7 +475,7 @@ function NextGateCell({ status, round }: { status: NextGateStatus; round: string
   );
 }
 
-function RowDetailsSkeleton() {
+export function RowDetailsSkeleton() {
   return (
     <div className={styles.detailSkeleton} aria-hidden="true">
       <div className={styles.skelLine} style={{ width: '70%' }} />
@@ -491,7 +491,7 @@ interface RowDetailsState {
   error?: string;
 }
 
-type SortDirection = 'asc' | 'desc';
+export type SortDirection = 'asc' | 'desc';
 
 /** Value behind one column, for one row, keyed the same way as the column's `sortKeyName` below. */
 function getSortValue(
@@ -539,7 +539,7 @@ function getSortValue(
 }
 
 /** Nulls always sort last, regardless of direction — "unknown" isn't meaningfully high or low. */
-function compareSortValues(a: string | number | null, b: string | number | null, dir: SortDirection): number {
+export function compareSortValues(a: string | number | null, b: string | number | null, dir: SortDirection): number {
   if (a === null && b === null) return 0;
   if (a === null) return 1;
   if (b === null) return -1;

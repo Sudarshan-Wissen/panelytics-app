@@ -142,3 +142,61 @@ export interface PendingCandidateResponse {
   basis: string;
   comments: string;
 }
+
+/**
+ * Mirrors backend/src/main/java/com/wissen/panelytics/api/dto/RecruiterRowResponse.java — one row
+ * of the Recruiters tab (docs/PRD_RECRUITER_ANALYSIS.md). Counts are per candidate except the
+ * interview counts. Rates are percentages to one decimal, null when the denominator is zero.
+ * `joined`/`offerDeclined` are null when the loaded data has no Final Status.
+ */
+export interface RecruiterRowResponse {
+  recruiter: string;
+  unassigned: boolean;
+  candidates: number;
+  interviews: number;
+  r1Interviews: number;
+  r2Interviews: number;
+  techEdInterviews: number;
+  r1Candidates: number;
+  r1Cleared: number;
+  r1ClearRatePct: number | null;
+  r2Candidates: number;
+  r2Cleared: number;
+  r2ClearRatePct: number | null;
+  techEdCandidates: number;
+  techEdSelected: number;
+  techEdClearRatePct: number | null;
+  selected: number;
+  rejected: number;
+  pending: number;
+  conversionRatePct: number | null;
+  /** False when the loaded data carries no TechEd Final Status at all — the five status counts are then zero for want of data. */
+  finalStatusAvailable: boolean;
+  statusJoined: number;
+  statusDroppedAfterSelect: number;
+  statusDocumentMismatch: number;
+  statusRejected: number;
+  statusInProgress: number;
+  rejectedAtR1: number;
+  rejectedAtR2: number;
+  rejectedAtTechEd: number;
+  topDropOff: 'R1' | 'R2' | 'TECHED' | null;
+  recruiterMismatches: number;
+}
+
+/** Mirrors backend/src/main/java/com/wissen/panelytics/api/dto/RecruiterCandidateResponse.java — one candidate in a Recruiters-tab expansion. */
+export interface RecruiterCandidateResponse {
+  candidate: string;
+  candidateName: string;
+  skills: string[];
+  interviews: number;
+  firstInterviewDate: string | null;
+  lastInterviewDate: string | null;
+  r1Result: 'PASS' | 'FAIL' | null;
+  r2Result: 'PASS' | 'FAIL' | null;
+  techEdResult: 'PASS' | 'FAIL' | null;
+  finalOutcome: 'SELECTED' | 'REJECTED' | 'PENDING';
+  basis: string;
+  finalStatus: string;
+  recruiterMismatch: boolean;
+}

@@ -36,7 +36,7 @@ public class DefaultWorkbookLoader {
 
     public DefaultWorkbookLoader(ExcelUploadStore store, ResourceLoader resourceLoader,
                                  @Value("${panelytics.ingestion.default-workbook.location:}") String location,
-                                 @Value("${panelytics.ingestion.default-workbook.r1r2-sheet:R1_R2_Interviews}") String r1r2Sheet,
+                                 @Value("${panelytics.ingestion.default-workbook.r1r2-sheet:R1_R2}") String r1r2Sheet,
                                  @Value("${panelytics.ingestion.default-workbook.teched-sheet:TechEd}") String techEdSheet) {
         this.store = store;
         this.resourceLoader = resourceLoader;

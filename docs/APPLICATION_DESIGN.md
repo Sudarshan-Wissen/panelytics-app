@@ -2,7 +2,7 @@
 
 **Branch:** `feature-grid-ui-changes`
 **Prepared:** 24 Sep 2026 · **Updated:** 7 Oct 2026
-**Companion:** `docs/FUNCTIONAL_SPEC.md`, `docs/PRD.md`
+**Companion:** `docs/FUNCTIONAL_SPEC.md`, `docs/PRD_PANEL_ANALYTICS.md`
 **Doc type:** Reflects the repository as read. Sections marked "Agreed change"
 were implemented on 7 Oct 2026 (`docs/IMPLEMENTATION_PLAN.md`) except API-mode
 ingestion; `docs/FUNCTIONAL_SPEC.md` defines the behaviour
@@ -92,7 +92,8 @@ it is reference-only and not imported by either project.
 | `persistence/` | JPA entities (`InterviewEntity`, `PanelistEntity`, `DirectorEntity`, `UploadBatchEntity`) and Spring Data repositories. Deliberately denormalized (panelist/skill/round stored as plain strings) to match the Excel source shape. | 🟡 Written, not yet Maven-verified |
 | `service/StatsService.java` | The single seam between persistence and the domain core; reads `ExcelUploadStore` first, falls back to the database. `PeriodResolver` computes YTD/QTD/YTY boundaries. | 🟡 Written, not yet Maven-verified |
 | `service/ExcelUploadStore.java` | In-memory singleton holding the most recently uploaded workbook's parsed rows. Never written to the database; a new upload replaces it outright. | 🟡 Written, not yet Maven-verified |
-| `api/` | `StatsController` (funnel table, Group By, row drill-down), `PendingController`, `UploadController`, `DirectorController`, plus `api/dto/*` response records. | 🟡 Written, not yet Maven-verified |
+| `api/` | `StatsController` (funnel table, Group By, row drill-down), `PendingController`, `RecruiterController` (Recruiters tab), `UploadController`, `DirectorController`, plus `api/dto/*` response records. | 🟡 Written, not yet Maven-verified |
+| Recruiter analysis | `domain/RecruiterStatsAggregator` (framework-free: each candidate credited to the recruiter on their earliest R1 — the export's `Not Scheduled` counting as none — outcomes through the unchanged `CandidateProfileBuilder`/`FinalOutcomeResolver`, and every TechEd Final Status wording funnelled into five groups), `service/RecruiterStatsService` (same source and period filter as `StatsService`), `api/RecruiterController`. Panel code paths are untouched; `PanelStatsRegressionTest` pins the panel output for the sample workbook. See `docs/PRD_RECRUITER_ANALYSIS.md`. | ✅ Tested (JUnit) |
 
 > **Why this split matters.** Everything under `domain/` was compiled and run
 > with plain `javac`/`java` in the environment this was built in (no route to
@@ -204,8 +205,11 @@ src/
 ├── pages/
 │   ├── HomePage.tsx           renders Hero from features/landing
 │   ├── DashboardPage.tsx      ingestion controls, KPI strip, Group By / period filters
-│   └── ResultsGrid.tsx        the ag-Grid table: sort, search, pagination, row expansion,
+│   ├── ResultsGrid.tsx        the ag-Grid table: sort, search, pagination, row expansion,
 │                              verdict popover, custom-column support
+│   ├── PendingTable.tsx       the Pending tab
+│   ├── RecruiterGrid.tsx      the Recruiters tab grid (reuses ResultsGrid's theme and styles)
+│   └── RecruiterKpiCards.tsx  the KPI strip while the Recruiters tab is open
 ├── features/landing/          Hero, HeroVisual, RatioGuideModal
 ├── features/navigation/       Navbar, ThemeToggle
 ├── providers/theme-provider.tsx   light/dark theme, persisted to localStorage
@@ -288,6 +292,8 @@ persisted `custom_formulas`) is specified in
 | `GET /api/stats` | The funnel table / Group By / YTD-QTD-YTY view. Params: `groupBy` (comma-separated `PANELIST,SKILL,ROUND,DIRECTOR`), `period` (`YTD`, `QTD`, or `YTY`, overrides `from`/`to`), `from`/`to` (ISO dates), `includePending`, and the Final-select toggles `techEdSelect`/`r2Fallback`/`finalStatusJoined`. |
 | `GET /api/stats/rows` | Row-expansion drill-down: the individual interviews behind one aggregated row. Takes the row's `email` as `panelist`, its `interviewSets` values as repeatable `interviewSet` params, and its `round`, so the returned list reconciles exactly with the row it came from. |
 | `GET /api/pending` | Candidates with no terminal outcome yet. |
+| `GET /api/recruiters/stats` | The Recruiters tab: one row per recruiter for the period. Same period and final-select params as `/api/stats`. |
+| `GET /api/recruiters/candidates` | The candidates behind one recruiter row. Requires `recruiter`. |
 | `GET` / `POST /api/directors`, `/api/directors/mapping` | Backing for the Panel-to-Director mapping admin screen (frontend side is still a stub). |
 
 `frontend/src/api/types.ts` mirrors these response shapes field-for-field and
@@ -406,5 +412,5 @@ fallback on this branch, so a backend that isn't running surfaces as a real
 - `backend/README.md`, `frontend/README.md`: per-project build and
   verification notes.
 - `CLAUDE.md`: repository map and working conventions for this codebase.
-- Companion document: `docs/PRD.md` (problem statement, personas, feature
+- Companion document: `docs/PRD_PANEL_ANALYTICS.md` (problem statement, personas, feature
   scope, roadmap, open product decisions).

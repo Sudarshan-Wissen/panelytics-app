@@ -94,7 +94,7 @@ panelytics:
     # real; application-dev.yml turns it on with the sample.
     default-workbook:
       location: ${PANELYTICS_DEFAULT_WORKBOOK:}
-      r1r2-sheet: R1_R2_Interviews
+      r1r2-sheet: R1_R2
       teched-sheet: TechEd
 
   # Zoho Recruit (TechEd lookup). Credentials come only from the environment —

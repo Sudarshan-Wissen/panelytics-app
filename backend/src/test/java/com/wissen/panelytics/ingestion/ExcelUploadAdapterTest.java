@@ -19,6 +19,7 @@ import java.util.Set;
 import static com.wissen.panelytics.ingestion.zoho.ZohoTestSupport.queryParam;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -94,6 +95,44 @@ class ExcelUploadAdapterTest {
         assertEquals(1, techEd.size());
         assertEquals("Panelist T", techEd.get(0).panelist());
         assertFalse(techEd.get(0).techEdUnassigned());
+    }
+
+    @Test
+    void scheduledByIsReadTrimmedFromTheR1R2SheetAndBlankBecomesNull() throws Exception {
+        InputStream workbook = r1r2Workbook(
+                new String[]{"Interviewer", "Candidate", "Interview Set Name", "Result", "Interview", "Scheduled By"},
+                new String[]{PANELIST, A, "R1 Java", "HIRE", "01-Sep-26", "  Recruiter A  "},
+                new String[]{PANELIST, B, "R1 Java", "REJECT", "01-Sep-26", "   "});
+
+        List<InterviewRow> rows = new ExcelUploadAdapter(workbook, "R1_R2", "TechEd").fetch();
+
+        assertEquals("Recruiter A", rows.stream().filter(r -> r.candidate().equals(A)).findFirst().orElseThrow().scheduledBy());
+        assertNull(rows.stream().filter(r -> r.candidate().equals(B)).findFirst().orElseThrow().scheduledBy());
+        assertNull(techEd(rows).get(0).scheduledBy(), "TechEd rows never carry a recruiter");
+    }
+
+    @Test
+    void aMissingScheduledByColumnStillUploadsWithNoRecruiter() throws Exception {
+        List<InterviewRow> rows = new ExcelUploadAdapter(workbook(), "R1_R2", "TechEd").fetch();
+
+        assertEquals(3, rows.size());
+        assertTrue(rows.stream().allMatch(r -> r.scheduledBy() == null));
+    }
+
+    /** An R1/R2 sheet with the given header and rows, plus a TechEd sheet with one reject for B. */
+    private static InputStream r1r2Workbook(String[] header, String[]... rows) throws Exception {
+        try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            Sheet r1r2 = wb.createSheet("R1_R2");
+            write(r1r2, 0, header);
+            for (int i = 0; i < rows.length; i++) {
+                write(r1r2, i + 1, rows[i]);
+            }
+            Sheet techEd = wb.createSheet("TechEd");
+            write(techEd, 0, "CandidateEmail", "TechED Decision", "Candidate Name", "Final Status", "Profile Shared Date");
+            write(techEd, 1, B, "TechEd Reject", "", "", "05-Sep-26");
+            wb.write(out);
+            return new ByteArrayInputStream(out.toByteArray());
+        }
     }
 
     @Test

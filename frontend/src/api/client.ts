@@ -4,6 +4,8 @@ import type {
   GroupDimension,
   InterviewDetailResponse,
   PendingCandidateResponse,
+  RecruiterCandidateResponse,
+  RecruiterRowResponse,
   UploadResponse,
 } from './types';
 
@@ -249,4 +251,48 @@ export async function fetchPending(query: PendingQuery): Promise<PendingCandidat
   }
 
   return (await response.json()) as PendingCandidateResponse[];
+}
+
+export interface RecruiterStatsQuery {
+  from?: string; // ISO date
+  to?: string; // ISO date
+  includePending?: boolean;
+}
+
+/** GETs /api/recruiters/stats — one row per recruiter for the period (the Recruiters tab). */
+export async function fetchRecruiterStats(query: RecruiterStatsQuery): Promise<RecruiterRowResponse[]> {
+  const params = new URLSearchParams();
+  if (query.from) params.set('from', query.from);
+  if (query.to) params.set('to', query.to);
+  if (query.includePending !== undefined) params.set('includePending', String(query.includePending));
+
+  const response = await apiFetch(`/api/recruiters/stats?${params.toString()}`);
+
+  if (!response.ok) {
+    throw new ApiError(await errorMessage(response, `Fetching recruiter stats failed with status ${response.status}`));
+  }
+
+  return (await response.json()) as RecruiterRowResponse[];
+}
+
+export interface RecruiterCandidatesQuery {
+  /** The row's `recruiter` value, or "Unassigned". */
+  recruiter: string;
+  from?: string; // ISO date
+  to?: string; // ISO date
+}
+
+/** GETs /api/recruiters/candidates — the candidates behind one recruiter row (row expansion). */
+export async function fetchRecruiterCandidates(query: RecruiterCandidatesQuery): Promise<RecruiterCandidateResponse[]> {
+  const params = new URLSearchParams({ recruiter: query.recruiter });
+  if (query.from) params.set('from', query.from);
+  if (query.to) params.set('to', query.to);
+
+  const response = await apiFetch(`/api/recruiters/candidates?${params.toString()}`);
+
+  if (!response.ok) {
+    throw new ApiError(await errorMessage(response, `Fetching the recruiter's candidates failed with status ${response.status}`));
+  }
+
+  return (await response.json()) as RecruiterCandidateResponse[];
 }

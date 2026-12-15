@@ -99,6 +99,7 @@ public class ExcelUploadAdapter implements DataSourceAdapter {
                 String rawSetName = str(row, r1r2Header.get("Interview Set Name"));
                 String rawResult = str(row, r1r2Header.get("Result"));
                 String techedAssignee = str(row, r1r2Header.get("Teched"));
+                String scheduledBy = str(row, r1r2Header.get("Scheduled By"));
 
                 if (candidate == null || candidate.isBlank() || interviewer == null || interviewer.isBlank()) {
                     continue; // can't join without both — surfaced as a warning at the service layer
@@ -119,7 +120,8 @@ public class ExcelUploadAdapter implements DataSourceAdapter {
 
                 LocalDate date = parseDate(row, r1r2Header.get("Interview"));
                 rows.add(new InterviewRow(interviewer.trim(), candidateEmail, "", skill, round, outcome,
-                        date, rawSetName, "", false, ResultStatusLabeler.r1r2Label(rawResult)));
+                        date, rawSetName, "", false, ResultStatusLabeler.r1r2Label(rawResult),
+                        scheduledBy == null || scheduledBy.isBlank() ? null : scheduledBy.trim()));
             }
 
             if (zohoClient != null) {

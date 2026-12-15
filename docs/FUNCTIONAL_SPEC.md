@@ -64,7 +64,8 @@ Columns are matched by header text, so their order does not matter.
 
 | Sheet | Column | Used for |
 | --- | --- | --- |
-| R1/R2 | Interviewer | Panelist (an email; the display name is derived from it) |
+| R1/R2 | Interviewer | Panelist (an email in the real export; the display name is derived from it) |
+| R1/R2 | Scheduled By | The recruiter for recruiter analysis. "Not Scheduled" means none |
 | R1/R2 | Candidate | Candidate email, the key that joins rounds together |
 | R1/R2 | Interview Set Name | Round and skill, e.g. "R1 Java Revamped" |
 | R1/R2 | Result | Pass or fail outcome |
@@ -420,6 +421,57 @@ A separate Pending tab lists every candidate whose final outcome is still Pendin
 
 It follows the same Time Period filter and sorts by Days waiting, longest first. The backend already has `GET /api/pending`.
 
+## Recruiter analysis
+
+The Recruiters tab shows each recruiter's hiring funnel. It was added on 14 Dec 2026 and does not change any panel rule, number or view; the full requirements are in docs/PRD\_RECRUITER\_ANALYSIS.md.
+
+### Attribution
+
+A candidate belongs to the recruiter in the R1/R2 sheet's `Scheduled By` column on their **earliest R1 row**. That recruiter is credited with all the candidate's interviews (R1, R2 and TechEd) and the candidate's final outcome.
+
+- Blank on that row: the next R1 row with a value. No R1 row at all: the earliest R2 row with a value. Nothing: "Unassigned". A missing column makes every candidate Unassigned and does not fail the upload.
+- The export writes **"Not Scheduled"** where no recruiter scheduled the interview. That reads as blank, not as a person, so the candidate still takes the recruiter named on another of their rows.
+- The recruiter is worked out from all loaded data, so a candidate keeps their R1 recruiter in a period that does not contain the R1.
+- Names are trimmed and grouped ignoring case and extra spaces; the first spelling seen is shown.
+- An interview scheduled by someone other than the candidate's recruiter is a **recruiter mismatch**. It still counts for the candidate's recruiter and is flagged in the row expansion.
+- The 90-day recruiter lock (a candidate can move to a new recruiter after 90 days) is planned for phase 2.
+
+### Period and outcomes
+
+Interviews are filtered by the selected period exactly as for panels, and undated rows are left out. Round results and final outcomes use the Candidate profile and Final outcome rules above on the candidate's in-period interviews, with the same R2 fallback and Joined settings. Candidates, Selected, Rejected and Pending therefore add up to the same totals as the panel view and the Pending tab.
+
+### Metrics per recruiter
+
+| Metric | Definition |
+| --- | --- |
+| Candidates | Candidates credited to the recruiter with an interview in the period |
+| Interviews | Their R1, R2 and TechEd interviews in the period |
+| R1, R2, TechEd Clear Rate | Candidates who passed that round ÷ candidates with a result in that round. Per candidate, not per interview |
+| Selected, Rejected, Pending | Final outcomes |
+| Conversion Rate | Selected ÷ (Selected + Rejected), plus Pending when "Include pending" is on |
+| Final Status groups | Every TechEd "Final Status" wording funnels into five counts — see below |
+| Top drop-off | The round where most Rejected candidates failed (TechEd, then R2, then R1, as in Final outcome); ties go to the earlier round |
+
+Rates are rounded to one decimal place and show "—" when their denominator is zero.
+
+### Final Status groups
+
+The source sheet carries many wordings, and more will appear over time. Recruiter analysis funnels them into five groups by keyword, ignoring case; anything unrecognised falls into "In progress" rather than being dropped. This grouping is used **only** on the Recruiters tab — panel analytics still reads Final Status through the unchanged "contains Joined means Selected" rule.
+
+| Group | Matches | Wordings seen so far |
+| --- | --- | --- |
+| Joined | contains "joined" | Joined |
+| Dropped after select | contains "drop", "no show" or "declined" | Select Drop, No Show, Offer Declined |
+| Document mismatch | contains "document" | Documents Not Matched |
+| Rejected | contains "reject" | Teched Reject, TechEd Reject, CR1 Reject |
+| In progress | anything else that is not blank | Offer Extended, Client Feedback Awaited, Position went on Hold |
+
+A row with no Final Status counts in none of them. When no loaded TechEd row carries a Final Status at all — TechEd from Zoho, or a sheet without the column — the five counts are all zero and the tab says so, rather than implying nothing happened.
+
+### Recruiters tab
+
+A third tab next to Results and Pending candidates. Group By is hidden on this tab; Time Period and Include pending apply. The KPI cards show Recruiters, Candidates, Interviews and Overall Conversion Rate. The grid has one row per recruiter, most candidates first and Unassigned always last, with search, sorting and paging. Expanding a recruiter shows a funnel table (R1, R2, TechEd, Final) and the candidate list with each candidate's round results, final outcome and mismatch flag. The backend serves `GET /api/recruiters/stats` and `GET /api/recruiters/candidates`.
+
 ## Known gaps and open product decisions
 
 The product decisions in this document are settled. Items 1–14 and 16 were built and verified on 7 Oct 2026 (see docs/IMPLEMENTATION\_PLAN.md). Item 15 waits on the open decisions below.
@@ -473,5 +525,7 @@ This document is the source of truth for product behaviour. It is kept in the re
 | R2 fallback | Optional rule that treats R2 as final when there is no TechEd decision; off by default |
 | Verdict | The 0–100 composite score and its Good, OK or Bad band |
 | Low sample | A row with fewer than 5 interviews; its band is withheld |
+| Recruiter | The `Scheduled By` value on a candidate's earliest R1; credited with all the candidate's interviews and their outcome |
+| Conversion Rate | Of a recruiter's resolved candidates, the share Selected |
 
 Sources: `backend/.../domain/` (RoundDetector, ResultMapper, FinalOutcomeResolver, StatsAggregator, NextGateResolver), `frontend/src/pages/ResultsGrid.tsx`, `frontend/src/pages/DashboardPage.tsx`, `frontend/src/utils/customRatio.ts`, VERDICT\_TABLE\_SPEC.md, branch feature-grid-ui-changes. This document was drafted with AI help from the code; a Wissen reviewer should validate it before it is shared.

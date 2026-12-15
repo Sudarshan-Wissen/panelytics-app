@@ -102,18 +102,20 @@ the rules above.
 
 | Method | Path | Purpose |
 |---|---|---|
-| `POST` | `/api/uploads` | Upload the same two-sheet R1/R2 + TechEd workbook the original tool accepted. `multipart/form-data`: `file`, `r1r2Sheet`, `techEdSheet` (optional). Session-based, not persisted — see note below. |
+| `POST` | `/api/uploads` | Upload the same two-sheet R1/R2 + TechEd workbook the original tool accepted (the real export names its sheets `R1_R2` and `TechEd`). `multipart/form-data`: `file`, `r1r2Sheet`, `techEdSheet` (optional). Session-based, not persisted — see note below. |
 | `GET` | `/api/uploads/current` | The workbook stats are served from: `{filename, rowCount, defaultWorkbook, earliestInterviewDate, latestInterviewDate}`, or `204` when none. `defaultWorkbook` is true for the startup workbook from `panelytics.ingestion.default-workbook.location` (dev: the bundled `classpath:sample/Panel_stats.xlsx`; off elsewhere unless `PANELYTICS_DEFAULT_WORKBOOK` is set), which the first upload replaces. |
 | `GET` | `/api/stats` | One row per bucket of the `groupBy` (comma-separated `PANELIST,SKILL,ROUND,DIRECTOR`). Query params: `period` (`YTD`\|`QTD`\|`YTY`, overrides `from`/`to`), `from`/`to` (ISO dates), `includePending` (default `false`: pending candidates left out of Hit Ratio), `r2Fallback` (default `false`), `finalStatusJoined` (default `true`). Each row carries `passRatePct`, `deviationPp`, `prMedianPct`, `verdict` (score, band, inputs), `panelCount`, `panelsBySkill`, and a per-round breakdown (`r1`/`r2`/`techEd`: interviews, passes, rejects, pass rate, deviation, PRMedian, selected). |
 | `GET` | `/api/stats/rows` | The interviews behind one aggregated row (row expansion). |
 | `GET` | `/api/pending` | Candidates with no final outcome yet, with the panelist who passed them in their latest round, the last round passed and days waiting — longest wait first. |
+| `GET` | `/api/recruiters/stats` | The Recruiters tab: one row per recruiter (`Scheduled By` on the candidate's earliest R1, worked out over all loaded data; the export's `Not Scheduled` counts as no recruiter), with candidates, interviews (R1/R2/TechEd), per-candidate R1/R2/TechEd clear rates, Selected/Rejected/Pending, `conversionRatePct`, the five Final Status counts (`statusJoined`, `statusDroppedAfterSelect`, `statusDocumentMismatch`, `statusRejected`, `statusInProgress`, with `finalStatusAvailable`), top drop-off and recruiter mismatches. Same `period`/`from`/`to`/`includePending`/`r2Fallback`/`finalStatusJoined` params and defaults as `/api/stats`. See `docs/PRD_RECRUITER_ANALYSIS.md`. |
+| `GET` | `/api/recruiters/candidates` | The candidates behind one recruiter row (row expansion). `recruiter` is required (a row's `recruiter`, matched ignoring case, or `Unassigned`); same period and final-select params. |
 | `GET` / `POST` | `/api/directors`, `/api/directors/mapping` | Legacy admin endpoints. Not part of the agreed design: director mapping will come from a director API; until then every panelist is "Unassigned". |
 
 **Excel upload is session-based, not persisted.** `/api/uploads` parses the
 workbook and holds the rows in an in-memory `ExcelUploadStore` singleton —
 it never writes to `InterviewEntity`/the database. A new upload replaces the
 previous one outright, and a backend restart clears it. `/api/stats` and
-`/api/pending` (via `StatsService`) read from that in-memory store whenever
+`/api/pending` (via `StatsService`), and `/api/recruiters/*` (via `RecruiterStatsService`), read from that in-memory store whenever
 it has data, falling back to the database otherwise. The database stays
 reserved for live API ingestion (Interview Ninja / Zoho, Phase 4) — once
 those adapters write real rows there, this same fallback picks them up with

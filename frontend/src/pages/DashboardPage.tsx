@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { ApiError, fetchCurrentWorkbook, fetchPending, fetchStats, uploadWorkbook } from '../api/client';
+import { ApiError, fetchCurrentWorkbook, fetchPending, fetchRecruiterStats, fetchStats, uploadWorkbook } from '../api/client';
 import type {
   AggregatedRowResponse,
   CurrentWorkbookResponse,
   PendingCandidateResponse,
+  RecruiterRowResponse,
   UploadResponse,
 } from '../api/types';
 import { RatioGuideModal } from '../features/landing';
@@ -21,6 +22,8 @@ import {
   type PeriodSelection,
 } from '../utils/dashboardShared';
 import { PendingTable } from './PendingTable';
+import { RecruiterGrid } from './RecruiterGrid';
+import { RecruiterKpiCards } from './RecruiterKpiCards';
 import { ResultsGrid } from './ResultsGrid';
 import styles from './DashboardPage.module.css';
 
@@ -67,11 +70,15 @@ export function DashboardPage() {
   const [statsRefreshToken, setStatsRefreshToken] = useState(0);
   const [isRatioGuideOpen, setIsRatioGuideOpen] = useState(false);
 
-  // Results grid vs the Pending tab (docs/FUNCTIONAL_SPEC.md, Dashboard behaviour).
-  const [activeTab, setActiveTab] = useState<'results' | 'pending'>('results');
+  // Results grid, the Pending tab, or the Recruiters tab (docs/FUNCTIONAL_SPEC.md, Dashboard behaviour;
+  // docs/PRD_RECRUITER_ANALYSIS.md).
+  const [activeTab, setActiveTab] = useState<'results' | 'pending' | 'recruiters'>('results');
   const [pendingRows, setPendingRows] = useState<PendingCandidateResponse[] | null>(null);
   const [pendingLoading, setPendingLoading] = useState(false);
   const [pendingError, setPendingError] = useState<string | null>(null);
+  const [recruiterRows, setRecruiterRows] = useState<RecruiterRowResponse[] | null>(null);
+  const [recruiterLoading, setRecruiterLoading] = useState(false);
+  const [recruiterError, setRecruiterError] = useState<string | null>(null);
 
   const [customColumns, setCustomColumns] = useState<CustomRatioColumn[]>([]);
   const customColIdRef = useRef(0);
@@ -154,6 +161,31 @@ export function DashboardPage() {
       cancelled = true;
     };
   }, [activeTab, period, hasLiveData, statsRefreshToken]);
+
+  // Recruiters tab: fetched only while it's open, like the Pending tab; Include pending changes
+  // the Conversion Rate, so it reloads on that too.
+  useEffect(() => {
+    if (!hasLiveData || activeTab !== 'recruiters') return;
+    let cancelled = false;
+    (async () => {
+      setRecruiterLoading(true);
+      setRecruiterError(null);
+      try {
+        const { from, to } = periodToRange(period);
+        const rows = await fetchRecruiterStats({ from, to, includePending });
+        if (!cancelled) setRecruiterRows(rows);
+      } catch (err) {
+        if (!cancelled) {
+          setRecruiterError(err instanceof ApiError ? err.message : 'Unexpected error while loading recruiter stats.');
+        }
+      } finally {
+        if (!cancelled) setRecruiterLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, period, includePending, hasLiveData, statsRefreshToken]);
 
   const handleFileUpload = (file: File) => {
     setUploadedFile({
@@ -519,7 +551,10 @@ export function DashboardPage() {
         </section>
       )}
 
-      {/* 4. Key Performance Indicators Grid */}
+      {/* 4. Key Performance Indicators Grid — recruiter cards on the Recruiters tab, panel cards otherwise */}
+      {activeTab === 'recruiters' ? (
+        <RecruiterKpiCards rows={recruiterRows} period={period} includePending={includePending} />
+      ) : (
       <section className={styles.kpiGrid}>
         <div className={styles.kpiCard}>
           <div className={styles.kpiHeader}>
@@ -603,9 +638,11 @@ export function DashboardPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* 5. Filter & Group By Bar */}
       <section className={styles.filterBar}>
+        {activeTab !== 'recruiters' && (
         <div className={styles.filterGroup}>
           <span className={styles.filterLabel}>Group By:</span>
           <div className={styles.segmentedControl}>
@@ -620,6 +657,7 @@ export function DashboardPage() {
             ))}
           </div>
         </div>
+        )}
 
         <div className={styles.filterGroup}>
           <span className={styles.filterLabel}>Time Period:</span>
@@ -691,11 +729,11 @@ export function DashboardPage() {
             checked={includePending}
             onChange={(e) => setIncludePending(e.target.checked)}
           />
-          Include pending in Hit Ratio
+          {activeTab === 'recruiters' ? 'Include pending in Conversion Rate' : 'Include pending in Hit Ratio'}
         </label>
       </section>
 
-      {/* 6. Results grid or the Pending tab */}
+      {/* 6. Results grid, the Pending tab, or the Recruiters tab */}
       <div className={`${styles.segmentedControl} ${styles.viewTabs}`} role="tablist" aria-label="Dashboard view">
         <button
           role="tab"
@@ -713,10 +751,28 @@ export function DashboardPage() {
         >
           Pending candidates
         </button>
+        <button
+          role="tab"
+          aria-selected={activeTab === 'recruiters'}
+          className={`${styles.segmentBtn} ${activeTab === 'recruiters' ? styles.segmentBtnActive : ''}`}
+          onClick={() => setActiveTab('recruiters')}
+        >
+          Recruiters
+        </button>
       </div>
 
       {activeTab === 'pending' && (
         <PendingTable rows={pendingRows} loading={pendingLoading} error={pendingError} period={period} />
+      )}
+
+      {activeTab === 'recruiters' && (
+        <RecruiterGrid
+          rows={recruiterRows}
+          loading={recruiterLoading}
+          error={recruiterError}
+          period={period}
+          includePending={includePending}
+        />
       )}
 
       {/* Panel Analytics Table — ag-Grid powered, see ResultsGrid.tsx */}

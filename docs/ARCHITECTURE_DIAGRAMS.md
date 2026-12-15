@@ -2,7 +2,7 @@
 
 **Branch:** `feature-grid-ui-changes`
 **Prepared:** 24 Sep 2026 · **Updated:** 7 Oct 2026
-**Companion:** `docs/FUNCTIONAL_SPEC.md`, `docs/APPLICATION_DESIGN.md`, `docs/PRD.md`
+**Companion:** `docs/FUNCTIONAL_SPEC.md`, `docs/APPLICATION_DESIGN.md`, `docs/PRD_PANEL_ANALYTICS.md`
 **Scope:** As-built, not target architecture (except where marked "target state")
 
 This page has two levels. The **high-level section** is the system-context
@@ -342,6 +342,6 @@ in its own label. Summarized here:
 - `docs/APPLICATION_DESIGN.md`: the companion document this diagram set
   drops one level below (system overview, API reference, data model, build
   status).
-- `docs/PRD.md`: product scope and roadmap this architecture supports.
+- `docs/PRD_PANEL_ANALYTICS.md`: product scope and roadmap this architecture supports.
 - `panelytics_production_architecture_plan.md`: the target-state
   architecture these diagrams are progressing toward.

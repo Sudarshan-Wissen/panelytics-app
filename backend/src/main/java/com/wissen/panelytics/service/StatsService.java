@@ -209,7 +209,7 @@ public class StatsService {
         return map;
     }
 
-    private static InterviewRow toDomain(InterviewEntity e) {
+    static InterviewRow toDomain(InterviewEntity e) {
         return new InterviewRow(
                 e.getPanelist(), e.getCandidate(), e.getCandidateName() == null ? "" : e.getCandidateName(),
                 e.getSkill(), e.getRound(), e.getOutcome(), e.getInterviewDate(),
