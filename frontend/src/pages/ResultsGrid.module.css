@@ -59,21 +59,25 @@
   justify-content: center;
 }
 
-/* Panelist Skills cell — a wrapped list of .skillTag pills, since one row can span more than one
-   skill (AggregatedRowResponse.skills). */
+/* Panelist Skills cell — one line, never wrapped: a wrapped list grows past the grid's fixed row
+   height and spills over the neighbouring rows (see SkillsCellRenderer). The first pill shrinks
+   and ellipses; the `+n` pill never does. */
 .skillsCell {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.3rem;
   align-items: center;
-  padding: 0.35rem 0;
+  /* Fill the cell: without a height the renderer's div is only as tall as the pill and sits
+     against the top of the row, leaving all the slack underneath. */
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
 /* Deliberately subtle — an outline rather than DashboardPage.module.css's .skillMini solid fill,
    since a whole column of solid-color blocks reads as too heavy/loud here. */
 .skillTag {
-  display: inline-flex;
-  align-items: center;
+  display: block;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 0.05rem 0.45rem;
@@ -83,6 +87,17 @@
   background: transparent;
   line-height: 1.5;
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The overflow count keeps its full width while the skill name beside it shrinks. */
+.skillTagMore {
+  flex: none;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border-color: var(--border-subtle);
 }
 
 /* Long text in an expansion child table (a panelist's skill list) — one line, full text on hover,

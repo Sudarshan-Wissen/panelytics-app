@@ -99,7 +99,7 @@
   font-weight: 500;
   color: var(--muted-foreground);
   text-decoration: none;
-  transition: all 0.2s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .navLink:hover {
@@ -108,8 +108,8 @@
 }
 
 .navLinkActive {
-  color: var(--brand-navy);
-  background-color: rgba(26, 45, 88, 0.08);
+  color: var(--primary);
+  background-color: var(--brand-navy-soft);
   font-weight: 600;
 }
 

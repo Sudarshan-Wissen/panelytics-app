@@ -440,21 +440,20 @@ export interface RecruiterGridProps {
 export function RecruiterGrid({ rows, loading, error, period, includePending }: RecruiterGridProps) {
   const [expandedRowKeys, setExpandedRowKeys] = useState<Set<string>>(new Set());
   const [candidatesCache, setCandidatesCache] = useState<Record<string, CandidatesState>>({});
-  const [sortKey, setSortKey] = useState<string | null>(null);
-  const [sortDir, setSortDir] = useState<SortDirection>('asc');
+  const [sort, setSort] = useState<{ key: string | null; dir: SortDirection }>({ key: null, dir: 'asc' });
+  const { key: sortKey, dir: sortDir } = sort;
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const gridApiRef = useRef<GridApi<GridRow> | null>(null);
 
+  // One updater for key and direction — see the matching note in ResultsGrid: a setSortDir call
+  // nested inside the setSortKey updater toggles twice under StrictMode and cancels itself out.
   const handleSort = useCallback((key: string) => {
-    setSortKey((prevKey) => {
-      if (prevKey === key) {
-        setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
-        return prevKey;
-      }
-      setSortDir('asc');
-      return key;
-    });
+    setSort((prev) =>
+      prev.key === key
+        ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+        : { key, dir: 'asc' },
+    );
     setPage(1);
   }, []);
 

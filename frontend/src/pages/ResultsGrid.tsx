@@ -67,10 +67,11 @@ export const gridTheme = themeQuartz.withParams({
   columnBorder: false,
   rowBorder: true,
   headerRowBorder: true,
-  cellHorizontalPadding: '1.25rem',
-  rowHeight: 54,
-  headerHeight: 46,
-  rowHoverColor: { ref: 'foregroundColor', mix: 0.02 },
+  cellHorizontalPadding: '1rem',
+  rowHeight: 48,
+  headerHeight: 40,
+  rowHoverColor: 'var(--surface-hover)',
+  selectedRowBackgroundColor: 'var(--brand-navy-soft)',
   oddRowBackgroundColor: 'transparent',
   spacing: 8,
 });
@@ -667,18 +668,24 @@ function PanelistNameCellRenderer(props: CustomCellRendererProps<GridRow>) {
   return <span className={styles.panelistName}>{row.name ?? '—'}</span>;
 }
 
-/** Interviewer skills — a wrapped list of pills, since one row can span more than one (see AggregatedRowResponse.skills). */
+/**
+ * Interviewer skills (see AggregatedRowResponse.skills). One row can carry six or more, and this
+ * column is ~150px wide, so the pills are kept to a single line: the first one, then a `+n` count.
+ * Wrapping them instead overflows the grid row — six pills stack to ~148px inside a 48px row and
+ * bleed over the rows above and below. The full list is in the title and in the row expansion.
+ */
 function SkillsCellRenderer(props: CustomCellRendererProps<GridRow>) {
   const row = dataRowOf(props);
   if (!row) return null;
   if (row.skills.length === 0) return <span>—</span>;
+  const [first, ...rest] = row.skills;
+  const all = row.skills.join(', ');
   return (
-    <div className={gridStyles.skillsCell}>
-      {row.skills.map((skill) => (
-        <span key={skill} className={gridStyles.skillTag}>
-          {skill}
-        </span>
-      ))}
+    <div className={gridStyles.skillsCell} title={all}>
+      <span className={gridStyles.skillTag}>{first}</span>
+      {rest.length > 0 && (
+        <span className={`${gridStyles.skillTag} ${gridStyles.skillTagMore}`}>+{rest.length}</span>
+      )}
     </div>
   );
 }
@@ -1116,22 +1123,22 @@ export function ResultsGrid({
   const [rowDetailsCache, setRowDetailsCache] = useState<Record<string, RowDetailsState>>({});
   const [childData, setChildData] = useState<Partial<Record<GroupByOption, ChildDataState>>>({});
   const [verdictPopover, setVerdictPopover] = useState<VerdictPopoverState | null>(null);
-  const [sortKey, setSortKey] = useState<string | null>(null);
-  const [sortDir, setSortDir] = useState<SortDirection>('asc');
+  const [sort, setSort] = useState<{ key: string | null; dir: SortDirection }>({ key: null, dir: 'asc' });
+  const { key: sortKey, dir: sortDir } = sort;
   const [page, setPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
 
   const gridApiRef = useRef<GridApi<GridRow> | null>(null);
 
+  // Key and direction move together in one updater. They used to be two states, with setSortDir
+  // called from inside the setSortKey updater — under StrictMode React runs an updater twice, so
+  // the nested toggle fired twice and a second click on the same column landed back on 'asc'.
   const handleSort = useCallback((key: string) => {
-    setSortKey((prevKey) => {
-      if (prevKey === key) {
-        setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
-        return prevKey;
-      }
-      setSortDir('asc');
-      return key;
-    });
+    setSort((prev) =>
+      prev.key === key
+        ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+        : { key, dir: 'asc' },
+    );
     setPage(1);
   }, []);
 

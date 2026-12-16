@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
 import { ApiError, fetchCurrentWorkbook, fetchPending, fetchRecruiterStats, fetchStats, uploadWorkbook } from '../api/client';
 import type {
   AggregatedRowResponse,
@@ -49,6 +56,9 @@ export function DashboardPage() {
   // File state
   const [uploadedFile, setUploadedFile] = useState<UploadedFileMeta | null>(null);
   const [isDragOver, setIsDragOver] = useState<boolean>(false);
+  // Presentation only: the upload panel is disclosed on request rather than sitting
+  // above the analysis permanently. Dragging a file anywhere on the page opens it too.
+  const [showUpload, setShowUpload] = useState(false);
 
   // Sheet names the backend needs to locate the two tabs inside the workbook.
   // Defaults match the sample workbook (Book 35.xlsx) used to exercise this locally.
@@ -255,6 +265,51 @@ export function DashboardPage() {
     setIsDragOver(false);
   };
 
+  // Dragging a workbook anywhere over the page opens the upload panel and arms the
+  // dropzone, so the file never has to be aimed at a permanently visible target.
+  const isFileDrag = (e: DragEvent<HTMLDivElement>) =>
+    Array.from(e.dataTransfer.types ?? []).includes('Files');
+
+  const handleWorkspaceDragOver = (e: DragEvent<HTMLDivElement>) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    setIngestionMode('file');
+    setShowUpload(true);
+    setIsDragOver(true);
+  };
+
+  const handleWorkspaceDragLeave = (e: DragEvent<HTMLDivElement>) => {
+    // Only when the pointer leaves the page, not when it crosses a child boundary.
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    setIsDragOver(false);
+  };
+
+  const handleWorkspaceDrop = (e: DragEvent<HTMLDivElement>) => {
+    if (!isFileDrag(e)) return;
+    e.preventDefault();
+    setIsDragOver(false);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleFileUpload(e.dataTransfer.files[0]);
+    }
+  };
+
+  // Arrow-key navigation across the view tabs, as the tablist role implies.
+  // Must match the visual order of the tab rail below.
+  const TAB_ORDER = ['results', 'recruiters', 'pending'] as const;
+  const handleTabKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const i = TAB_ORDER.indexOf(activeTab);
+    let next: number | null = null;
+    if (e.key === 'ArrowRight') next = (i + 1) % TAB_ORDER.length;
+    else if (e.key === 'ArrowLeft') next = (i - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = TAB_ORDER.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    const id = TAB_ORDER[next];
+    setActiveTab(id);
+    document.getElementById(`tab-${id}`)?.focus();
+  };
+
   const triggerApiError = () => {
     setApiStatus('error');
     setIngestionMode('file');
@@ -279,153 +334,110 @@ export function DashboardPage() {
   const quarterOptions = recentQuarters(8);
 
   return (
-    <div className={styles.dashboardPage}>
-      {/* 1. Header Section */}
-      <section className={styles.headerSection}>
-        <div className={styles.headerTop}>
-          <div className={styles.titleGroup}>
-            <h1 className={styles.pageTitle}>
-              Hiring Analytics Dashboard
-              <span className={styles.badge}>
-                <span className={styles.pulseDot} />
-                {ingestionMode === 'api' ? 'Live API Connected' : 'Excel File Mode'}
-              </span>
-            </h1>
-            <p className={styles.pageSubtitle}>
-              Real-time calibration metrics, interviewer hit ratios, and multi-round recruitment funnel tracking.
-            </p>
-          </div>
+    <div
+      className={`${styles.dashboardPage} ${isDragOver ? styles.dashboardPageDragging : ''}`}
+      onDragOver={handleWorkspaceDragOver}
+      onDragLeave={handleWorkspaceDragLeave}
+      onDrop={handleWorkspaceDrop}
+    >
+      <a className="skipLink" href="#analysis">Skip to analysis</a>
 
-          {/* Single-Select Toggle Approach (One data source active at a time) */}
-          <div className={styles.modeSwitcherWrapper}>
-            <div className={styles.modeSwitcher} role="tablist" aria-label="Data Ingestion Source Mode">
+      {/* 1. Page header. Status is stated once, in the source bar below. */}
+      <header className={styles.pageHeader}>
+        <p className={styles.overline}>Wissen Panelytics</p>
+        <h1 className={styles.pageTitle}>Panel analytics</h1>
+        <p className={styles.pageSubtitle}>
+          Pass rate, hit ratio and funnel drop-off for every interview panel,
+          benchmarked against the median for the round.
+        </p>
+      </header>
+
+      {/* 2. Data source: one line, replacing the former title badge, banner and notice. */}
+      <section
+        className={`${styles.sourceBar} ${apiStatus === 'error' ? styles.sourceBarError : ''}`}
+        aria-label="Data source"
+      >
+        <div className={styles.sourceIdentity}>
+          <span
+            className={`${styles.sourceDot} ${apiStatus === 'error' ? styles.sourceDotError : ''}`}
+            aria-hidden="true"
+          />
+          <span className={styles.sourceKind}>
+            {ingestionMode === 'api' ? 'Live API' : 'Excel workbook'}
+          </span>
+          <span className={styles.sourceDetail}>
+            {apiStatus === 'error' ? (
+              'Not reachable. Upload a workbook to carry on.'
+            ) : loadedWorkbook ? (
+              <>
+                {loadedWorkbook.filename}
+                {loadedWorkbook.defaultWorkbook && <span className={styles.sampleTag}>sample</span>}
+                <span className={styles.sourceSep} aria-hidden="true">·</span>
+                <span data-numeric>{loadedWorkbook.rowCount.toLocaleString()}</span> rows
+                {loadedWorkbook.earliestInterviewDate && loadedWorkbook.latestInterviewDate && (
+                  <>
+                    <span className={styles.sourceSep} aria-hidden="true">·</span>
+                    <span data-numeric>{loadedWorkbook.earliestInterviewDate}</span>
+                    <span className={styles.sourceTo}>to</span>
+                    <span data-numeric>{loadedWorkbook.latestInterviewDate}</span>
+                  </>
+                )}
+              </>
+            ) : (
+              'Nothing loaded yet.'
+            )}
+          </span>
+        </div>
+
+        <div className={styles.sourceActions}>
+          {apiStatus === 'error' ? (
+            <button type="button" className={styles.sourceAction} onClick={restoreApi}>
+              Retry connection
+            </button>
+          ) : (
+            <div className={styles.modeSwitcher} role="group" aria-label="Data ingestion source">
               <button
-                role="tab"
-                aria-selected={ingestionMode === 'api'}
+                type="button"
+                aria-pressed={ingestionMode === 'api'}
                 className={`${styles.modeBtn} ${ingestionMode === 'api' ? styles.modeBtnActive : ''}`}
-                onClick={() => {
-                  if (apiStatus === 'error') restoreApi();
-                  else setIngestionMode('api');
-                }}
+                onClick={() => setIngestionMode('api')}
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-                  <path d="M21 3v5h-5" />
-                </svg>
-                Live API Mode
+                Live API
               </button>
-
               <button
-                role="tab"
-                aria-selected={ingestionMode === 'file'}
+                type="button"
+                aria-pressed={ingestionMode === 'file'}
                 className={`${styles.modeBtn} ${ingestionMode === 'file' ? styles.modeBtnActive : ''}`}
                 onClick={() => setIngestionMode('file')}
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="17 8 12 3 7 8" />
-                  <line x1="12" y1="3" x2="12" y2="15" />
-                </svg>
-                Excel Upload
+                Excel
               </button>
-            </div>
-
-            {ingestionMode === 'api' && apiStatus === 'connected' && (
-              <button
-                className={styles.simulateErrorBtn}
-                title="Simulate API connection failure"
-                onClick={triggerApiError}
-              >
-                Simulate API Error
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* 2. Active Data Source Status Banner */}
-        {ingestionMode === 'api' && apiStatus === 'connected' && (
-          <div className={`${styles.sourceBanner} ${styles.sourceBannerApi}`}>
-            <div className={styles.bannerContent}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg>
-              <div>
-                <span className={styles.bannerTitle}>Active Data Source: Live Wissen Ingestion API</span>
-                <span className={styles.bannerSubtext}> — Auto-syncing R1, R2, and TechEd rounds in real time.</span>
-              </div>
-            </div>
-            <button className={styles.switchModeLink} onClick={() => setIngestionMode('file')}>
-              Switch to File Mode →
-            </button>
-          </div>
-        )}
-
-        {apiStatus === 'error' && (
-          <div className={`${styles.sourceBanner} ${styles.sourceBannerError}`}>
-            <div className={styles.bannerContent}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ef4444" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-              <div>
-                <span className={styles.bannerTitle}>API Connection Unavailable</span>
-                <span className={styles.bannerSubtext}> — Switched to Excel File Ingestion Mode. Drop your file below.</span>
-              </div>
-            </div>
-            <button className={styles.switchModeLink} onClick={restoreApi}>
-              Retry API Connection
-            </button>
-          </div>
-        )}
-
-        {ingestionMode === 'file' && apiStatus !== 'error' && (
-          <div className={`${styles.sourceBanner} ${styles.sourceBannerFile}`}>
-            <div className={styles.bannerContent}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <polyline points="14 2 14 8 20 8" />
-              </svg>
-              <div>
-                <span className={styles.bannerTitle}>Active Data Source: Manual Excel Ingestion</span>
-                <span className={styles.bannerSubtext}> — Upload a new .xlsx file anytime to refresh analytics.</span>
-              </div>
-            </div>
-            <button className={styles.switchModeLink} onClick={() => setIngestionMode('api')}>
-              Switch to Live API →
-            </button>
-          </div>
-        )}
-      </section>
-
-      {/* 3. Excel File Upload Interface (Only displayed when File Mode is toggled active) */}
-      {ingestionMode === 'file' && (
-        <section className={styles.uploadSection}>
-          <div className={styles.uploadHeader}>
-            <h2 className={styles.uploadTitle}>Upload Panel Statistics File (.xlsx)</h2>
-            {ingestStatus === 'success' && (
-              <span style={{ fontSize: '0.8rem', color: '#16a34a', fontWeight: 600 }}>
-                ✓ File Ingested
-              </span>
-            )}
-          </div>
-
-          {!uploadedFile && loadedWorkbook && (
-            <div className={`${styles.ingestStatus} ${styles.loadedWorkbookNotice}`} role="status">
-              {loadedWorkbook.defaultWorkbook ? (
-                <>
-                  Showing <strong>sample data</strong> from {loadedWorkbook.filename} ({loadedWorkbook.rowCount} rows).
-                  Upload your own workbook below to replace it.
-                </>
-              ) : (
-                <>
-                  Showing {loadedWorkbook.filename} ({loadedWorkbook.rowCount} rows). Upload another workbook to replace it.
-                </>
-              )}
             </div>
           )}
 
+          {ingestionMode === 'file' && (
+            <button
+              type="button"
+              className={styles.sourceAction}
+              aria-expanded={showUpload}
+              aria-controls="upload-panel"
+              onClick={() => setShowUpload((v) => !v)}
+            >
+              {showUpload ? 'Close' : loadedWorkbook ? 'Replace file' : 'Upload file'}
+            </button>
+          )}
+
+          {ingestionMode === 'api' && apiStatus === 'connected' && (
+            <button type="button" className={styles.sourceActionQuiet} onClick={triggerApiError}>
+              Test error state
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* 3. Upload. Disclosed on request, or by dragging a file anywhere onto the page. */}
+      {ingestionMode === 'file' && showUpload && (
+        <section className={styles.uploadSection} id="upload-panel" aria-label="Upload a workbook">
           {!uploadedFile ? (
             <div
               className={`${styles.uploadDropzone} ${isDragOver ? styles.uploadDropzoneActive : ''}`}
@@ -437,9 +449,11 @@ export function DashboardPage() {
                 type="file"
                 accept=".xlsx,.xls"
                 className={styles.fileInput}
+                aria-label="Choose an Excel workbook"
                 onChange={handleFileInputChange}
               />
               <svg
+                aria-hidden="true"
                 className={styles.uploadIcon}
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
@@ -454,10 +468,10 @@ export function DashboardPage() {
                 <line x1="12" y1="3" x2="12" y2="15" />
               </svg>
               <p className={styles.uploadTextMain}>
-                Drag & drop your Excel file here, or click to browse
+                Drop an .xlsx file here, or click to browse
               </p>
               <p className={styles.uploadTextSub}>
-                Supports standard Wissen Panelytics workbook (.xlsx) with R1, R2, and TechEd sheets
+                Needs a sheet of R1 and R2 rounds. A TechEd sheet is optional.
               </p>
             </div>
           ) : (
@@ -551,104 +565,49 @@ export function DashboardPage() {
         </section>
       )}
 
-      {/* 4. Key Performance Indicators Grid — recruiter cards on the Recruiters tab, panel cards otherwise */}
-      {activeTab === 'recruiters' ? (
-        <RecruiterKpiCards rows={recruiterRows} period={period} includePending={includePending} />
-      ) : (
-      <section className={styles.kpiGrid}>
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span className={styles.kpiTitle}>Total Interviews</span>
-            <div className={styles.kpiIconWrapper}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-            </div>
-          </div>
-          <div className={styles.kpiValue}>{statsRows ? totalInterviews : '—'}</div>
-          <div className={styles.kpiFooter}>
-            <span className={styles.trendNeutral}>
-              {statsRows ? periodLabel(period) : 'Upload a file to see live data'}
-            </span>
-          </div>
-        </div>
+      {/* 4. View tabs. The primary navigation of the workspace, so it sits above the
+          filters that act on it and is the only underlined rail on the page. */}
+      <div
+        className={styles.tabRail}
+        role="tablist"
+        aria-label="Dashboard view"
+        onKeyDown={handleTabKeyDown}
+      >
+        {([
+          { id: 'results', label: 'Panel Stats', count: statsRows?.length ?? null },
+          { id: 'recruiters', label: 'Recruiter Stats', count: recruiterRows?.length ?? null },
+          { id: 'pending', label: 'Pending Candidates', count: pendingRows?.length ?? null },
+        ] as const).map((tab) => (
+          <button
+            key={tab.id}
+            id={`tab-${tab.id}`}
+            role="tab"
+            type="button"
+            aria-selected={activeTab === tab.id}
+            aria-controls="analysis"
+            tabIndex={activeTab === tab.id ? 0 : -1}
+            className={`${styles.tab} ${activeTab === tab.id ? styles.tabActive : ''}`}
+            onClick={() => setActiveTab(tab.id)}
+          >
+            <span>{tab.label}</span>
+            {tab.count !== null && (
+              <span className={styles.tabCount} data-numeric>{tab.count}</span>
+            )}
+          </button>
+        ))}
+      </div>
 
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span className={styles.kpiTitle}>Overall Hit Ratio</span>
-            <div className={styles.kpiIconWrapper}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 6v6l4 2" />
-              </svg>
-            </div>
-          </div>
-          <div className={styles.kpiValue}>
-            {overallHitRatio !== null ? `${overallHitRatio.toFixed(1)}%` : '—'}
-          </div>
-          <div className={styles.kpiFooter}>
-            <span className={styles.trendNeutral}>
-              {overallHitRatio === null
-                ? 'No data yet'
-                : overallHitRatio >= 50
-                  ? 'Strong'
-                  : overallHitRatio >= 30
-                    ? 'Watch'
-                    : 'Miscalibrated'}
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span className={styles.kpiTitle}>Overall Pass Rate</span>
-            <div className={styles.kpiIconWrapper}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                <polyline points="22 4 12 14.01 9 11.01" />
-              </svg>
-            </div>
-          </div>
-          <div className={styles.kpiValue}>
-            {overallPassRate !== null ? `${overallPassRate.toFixed(1)}%` : '—'}
-          </div>
-          <div className={styles.kpiFooter}>
-            <span className={styles.trendNeutral}>
-              {statsRows ? `${totalPasses} of ${totalInterviews} passed` : 'No data yet'}
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.kpiCard}>
-          <div className={styles.kpiHeader}>
-            <span className={styles.kpiTitle}>{GROUP_LABEL[groupBy]}s</span>
-            <div className={styles.kpiIconWrapper}>
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
-                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-              </svg>
-            </div>
-          </div>
-          <div className={styles.kpiValue}>{statsRows ? statsRows.length : '—'}</div>
-          <div className={styles.kpiFooter}>
-            <span className={styles.trendNeutral}>{statsRows ? 'In selected period' : 'No data yet'}</span>
-          </div>
-        </div>
-      </section>
-      )}
-
-      {/* 5. Filter & Group By Bar */}
-      <section className={styles.filterBar}>
+      {/* 5. Filters for the active tab. */}
+      <section className={styles.filterBar} aria-label="Filters">
         {activeTab !== 'recruiters' && (
         <div className={styles.filterGroup}>
-          <span className={styles.filterLabel}>Group By:</span>
-          <div className={styles.segmentedControl}>
+          <span className={styles.filterLabel} id="group-by-label">Group by</span>
+          <div className={styles.segmentedControl} role="group" aria-labelledby="group-by-label">
             {(Object.keys(GROUP_LABEL) as GroupByOption[]).map((mode) => (
               <button
                 key={mode}
+                type="button"
+                aria-pressed={groupBy === mode}
                 className={`${styles.segmentBtn} ${groupBy === mode ? styles.segmentBtnActive : ''}`}
                 onClick={() => setGroupBy(mode)}
               >
@@ -660,11 +619,13 @@ export function DashboardPage() {
         )}
 
         <div className={styles.filterGroup}>
-          <span className={styles.filterLabel}>Time Period:</span>
-          <div className={styles.segmentedControl}>
+          <span className={styles.filterLabel} id="period-label">Period</span>
+          <div className={styles.segmentedControl} role="group" aria-labelledby="period-label">
             {(Object.keys(PERIOD_KIND_LABEL) as PeriodKind[]).map((kind) => (
               <button
                 key={kind}
+                type="button"
+                aria-pressed={period.kind === kind}
                 className={`${styles.segmentBtn} ${period.kind === kind ? styles.segmentBtnActive : ''}`}
                 onClick={() => setPeriod((p) => ({ ...p, kind }))}
               >
@@ -733,61 +694,82 @@ export function DashboardPage() {
         </label>
       </section>
 
-      {/* 6. Results grid, the Pending tab, or the Recruiters tab */}
-      <div className={`${styles.segmentedControl} ${styles.viewTabs}`} role="tablist" aria-label="Dashboard view">
-        <button
-          role="tab"
-          aria-selected={activeTab === 'results'}
-          className={`${styles.segmentBtn} ${activeTab === 'results' ? styles.segmentBtnActive : ''}`}
-          onClick={() => setActiveTab('results')}
-        >
-          Results
-        </button>
-        <button
-          role="tab"
-          aria-selected={activeTab === 'pending'}
-          className={`${styles.segmentBtn} ${activeTab === 'pending' ? styles.segmentBtnActive : ''}`}
-          onClick={() => setActiveTab('pending')}
-        >
-          Pending candidates
-        </button>
-        <button
-          role="tab"
-          aria-selected={activeTab === 'recruiters'}
-          className={`${styles.segmentBtn} ${activeTab === 'recruiters' ? styles.segmentBtnActive : ''}`}
-          onClick={() => setActiveTab('recruiters')}
-        >
-          Recruiters
-        </button>
+      {/* 6. Summary figures for the active tab. One band divided by rules rather than
+          four free-floating cards, so the lead metric can carry more weight. */}
+      {activeTab === 'recruiters' ? (
+        <RecruiterKpiCards rows={recruiterRows} period={period} includePending={includePending} />
+      ) : (
+        <section className={styles.statStrip} aria-label="Summary">
+          <div className={`${styles.stat} ${styles.statLead}`}>
+            <span className={styles.statLabel}>Interviews</span>
+            <span className={styles.statValue} data-numeric>
+              {statsRows ? totalInterviews.toLocaleString() : '—'}
+            </span>
+            <span className={styles.statMeta}>
+              {statsRows ? periodLabel(period) : 'No workbook loaded'}
+            </span>
+          </div>
+
+          <div className={styles.stat}>
+            <span className={styles.statLabel}>Hit ratio</span>
+            <span className={styles.statValue} data-numeric>
+              {overallHitRatio !== null ? `${overallHitRatio.toFixed(1)}%` : '—'}
+            </span>
+            <span className={styles.statMeta}>
+              {statsRows ? `${totalSelected.toLocaleString()} selected of ${totalResolved.toLocaleString()} resolved` : '—'}
+            </span>
+          </div>
+
+          <div className={styles.stat}>
+            <span className={styles.statLabel}>Pass rate</span>
+            <span className={styles.statValue} data-numeric>
+              {overallPassRate !== null ? `${overallPassRate.toFixed(1)}%` : '—'}
+            </span>
+            <span className={styles.statMeta}>
+              {statsRows ? `${totalPasses.toLocaleString()} passed of ${totalInterviews.toLocaleString()}` : '—'}
+            </span>
+          </div>
+
+          <div className={styles.stat}>
+            <span className={styles.statLabel}>{GROUP_LABEL[groupBy]}s</span>
+            <span className={styles.statValue} data-numeric>
+              {statsRows ? statsRows.length.toLocaleString() : '—'}
+            </span>
+            <span className={styles.statMeta}>{statsRows ? 'In this period' : '—'}</span>
+          </div>
+        </section>
+      )}
+
+      {/* 7. The analysis itself: results grid, Pending tab, or Recruiters tab. */}
+      <div id="analysis" role="tabpanel" aria-labelledby={`tab-${activeTab}`} tabIndex={-1}>
+        {activeTab === 'pending' && (
+          <PendingTable rows={pendingRows} loading={pendingLoading} error={pendingError} period={period} />
+        )}
+
+        {activeTab === 'recruiters' && (
+          <RecruiterGrid
+            rows={recruiterRows}
+            loading={recruiterLoading}
+            error={recruiterError}
+            period={period}
+            includePending={includePending}
+          />
+        )}
+
+        {/* Panel Analytics Table — ag-Grid powered, see ResultsGrid.tsx */}
+        {activeTab === 'results' && (
+          <ResultsGrid
+            statsRows={statsRows}
+            statsLoading={statsLoading}
+            statsError={statsError}
+            groupBy={groupBy}
+            period={period}
+            includePending={includePending}
+            customColumns={customColumns}
+            onOpenRatioGuide={() => setIsRatioGuideOpen(true)}
+          />
+        )}
       </div>
-
-      {activeTab === 'pending' && (
-        <PendingTable rows={pendingRows} loading={pendingLoading} error={pendingError} period={period} />
-      )}
-
-      {activeTab === 'recruiters' && (
-        <RecruiterGrid
-          rows={recruiterRows}
-          loading={recruiterLoading}
-          error={recruiterError}
-          period={period}
-          includePending={includePending}
-        />
-      )}
-
-      {/* Panel Analytics Table — ag-Grid powered, see ResultsGrid.tsx */}
-      {activeTab === 'results' && (
-        <ResultsGrid
-          statsRows={statsRows}
-          statsLoading={statsLoading}
-          statsError={statsError}
-          groupBy={groupBy}
-          period={period}
-          includePending={includePending}
-          customColumns={customColumns}
-          onOpenRatioGuide={() => setIsRatioGuideOpen(true)}
-        />
-      )}
 
       <RatioGuideModal
         isOpen={isRatioGuideOpen}

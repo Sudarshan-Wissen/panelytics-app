@@ -19,7 +19,7 @@ product), `FUNCTIONAL_SPEC.md` (outcome rules this feature reuses),
 ## 1. Summary
 
 Panelytics today answers "how are our interview **panels** performing?". This
-feature adds a **Recruiters** tab that answers "how is each **recruiter's**
+feature adds a **Recruiter Stats** tab that answers "how is each **recruiter's**
 pipeline performing?": how many interviews each recruiter's candidates had,
 how many of their candidates cleared R1, R2 and TechEd, how many were finally
 selected, how many are still in flight, and where most of their candidates
@@ -212,8 +212,8 @@ Results or Pending tabs changes.
 
 ### 7.1 Placement and controls
 
-- A third tab, **Recruiters**, next to **Results** and **Pending candidates**
-  in the existing tab control.
+- A tab, **Recruiter Stats**, in the existing tab control. The tabs read, in
+  order: **Panel Stats**, **Recruiter Stats**, **Pending Candidates**.
 - **Time Period** and **Include pending** apply to the Recruiters tab. On this
   tab the checkbox reads "Include pending in Conversion Rate".
 - **Group By** does not apply to the Recruiters tab and is hidden while it is
@@ -318,7 +318,7 @@ analytics is unaffected, and every candidate is "Unassigned".
    recruiter coming from an R1 outside the period; recruiter totals matching
    panel totals for the same period.
 4. The Recruiters tab renders with the sample workbook, in light and dark
-   themes, with the same visual design as the Results tab.
+   themes, with the same visual design as the Panel Stats tab.
 5. `mvn clean test` passes in `backend/`; `npm run build` and `npm run lint`
    pass in `frontend/`.
 

@@ -224,9 +224,10 @@ Current actual structure:
   PRMedian, Deviation and the Verdict arrive from the API, computed by
   `domain/PassRateBenchmark` and `domain/VerdictScorer` on the backend.
   Change a metric definition there (with its tests), not in the grid.
-- `src/pages/PendingTable.tsx` — the Pending tab.
-- `src/pages/RecruiterGrid.tsx` + `RecruiterKpiCards.tsx` — the Recruiters
-  tab (third tab; Group By is hidden while it's open). It imports
+- `src/pages/PendingTable.tsx` — the Pending Candidates tab (third tab).
+- `src/pages/RecruiterGrid.tsx` + `RecruiterKpiCards.tsx` — the Recruiter
+  Stats tab (second tab; Group By is hidden while it's open). Tabs, in
+  order: Panel Stats, Recruiter Stats, Pending Candidates. It imports
   `gridTheme`, `RowDetailsSkeleton` and `compareSortValues` from
   `ResultsGrid.tsx` and reuses its CSS modules so the two grids look the
   same. Metrics come from `/api/recruiters/*`; the grid only formats them.
