@@ -1,0 +1,28 @@
+# Render Blueprint — DEMO ONLY.
+# Render is not a Wissen-approved environment: upload only sample
+# (Book 35.xlsx) or pseudonymized workbooks here, never real candidate data.
+# Steps: DEPLOYMENT.md, "Demo on Render".
+services:
+  - type: web
+    name: panelytics-demo
+    runtime: docker
+    plan: free
+    region: singapore          # closest Render region to India
+    branch: dec-develop
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeploy: true
+    healthCheckPath: /actuator/health/readiness
+    envVars:
+      # username:bcrypt-hash pairs. Entered in the Render dashboard, never here.
+      - key: PANELYTICS_USERS
+        sync: false
+      # Sized for the free tier's 512 MB: smaller heap, serial GC, and a cap
+      # on class metadata so the process stays under the limit.
+      - key: JAVA_TOOL_OPTIONS
+        value: >-
+          -XX:MaxRAMPercentage=55 -XX:+UseSerialGC -Xss512k
+          -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=48m
+          -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError
+      - key: PANELYTICS_SESSION_TIMEOUT
+        value: 1h

@@ -1,0 +1,111 @@
+/*
+ * ag-Grid-specific chrome that the Theming API (see gridTheme in ResultsGrid.tsx) can't express as
+ * a param: text-transform/letter-spacing on header labels, and the full-width detail row's own
+ * background (there's no <td> for `.detailRow td` to target once row-expansion is implemented via
+ * ag-Grid Community's Full Width Rows instead of a real table row).
+ */
+
+.gridShell {
+  width: 100%;
+}
+
+/* Reuses DashboardPage.module.css's .sortableHeader/.sortHeaderInner/.sortArrow for layout and
+   color — this just adds the uppercase/letter-spacing treatment `.dataTable th` used to provide
+   for free via a real <th>. */
+.headerLabelText {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* Recessed relative to both the grid's row background (--card) and its header (--muted), so the
+   expanded area reads as a drawer pulled out from underneath the panelist row rather than a flat
+   continuation of it — the round-breakdown/interview tables inside then sit on top of this as
+   their own --card-colored insets (see .roundBreakdownCard / DashboardPage.module.css's
+   .detailScroll), giving the whole expansion a clear background/card/table-header depth order. */
+.detailFullWidth {
+  width: 100%;
+  background-color: var(--background);
+  border-top: 1px solid var(--border);
+}
+
+.roundBreakdownCard {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+/* The Round cell (R1/R2/TechEd) in the round breakdown mini-table — a small accent pill (same
+   language as .skillTag/.skillMini) rather than plain bold text, so the round is easy to pick out
+   at a glance instead of blending into the surrounding .mono numeric cells. */
+.roundBreakdownRoundCell {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--accent-soft);
+  color: var(--accent-foreground);
+  border-radius: var(--radius-sm);
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Interview Taken/Pending/Selected/Rejected — plain counts read better centered under their
+   header than left-aligned, especially next to text columns (Panelist/Skills) and bar-chart
+   columns (Selection Rate/Hit Ratio) of very different widths; left alignment made the whole
+   row of numbers look ragged. Applied to the ag-Grid cell itself via colDef.cellClass. */
+.numericCell {
+  display: flex;
+  justify-content: center;
+}
+
+/* Panelist Skills cell — one line, never wrapped: a wrapped list grows past the grid's fixed row
+   height and spills over the neighbouring rows (see SkillsCellRenderer). The first pill shrinks
+   and ellipses; the `+n` pill never does. */
+.skillsCell {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.3rem;
+  align-items: center;
+  /* Fill the cell: without a height the renderer's div is only as tall as the pill and sits
+     against the top of the row, leaving all the slack underneath. */
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Deliberately subtle — an outline rather than DashboardPage.module.css's .skillMini solid fill,
+   since a whole column of solid-color blocks reads as too heavy/loud here. */
+.skillTag {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.05rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  background: transparent;
+  line-height: 1.5;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The overflow count keeps its full width while the skill name beside it shrinks. */
+.skillTagMore {
+  flex: none;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  border-color: var(--border-subtle);
+}
+
+/* Long text in an expansion child table (a panelist's skill list) — one line, full text on hover,
+   so the Verdict column stays in view instead of being pushed into horizontal scroll. */
+.truncateCell {
+  display: block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

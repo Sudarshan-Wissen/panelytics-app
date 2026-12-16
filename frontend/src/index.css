@@ -15,11 +15,12 @@ html {
   overflow-x: hidden;
   font-size: 16px;
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   width: 100%;
-  min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
   background-color: var(--bg);
   color: var(--ink);
@@ -30,14 +31,83 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Custom scrollbars */
+/* Headings keep the body face; only their rhythm is set here. Each component
+   owns its own size, weight and colour. */
+h1, h2, h3, h4, h5, h6 {
+  line-height: var(--leading-tight);
+  /* inherit, not --foreground: a heading inside a dark panel must keep that
+     panel's text colour rather than reverting to the page ink. */
+  color: inherit;
+}
+
+/* Figures line up down a column. Inter's tabular figures do this without
+   switching face, so numbers stay in the body font. */
+.num,
+[data-numeric] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--primary);
+  text-underline-offset: 0.18em;
+}
+
+/* --------------------------------------------------------------------------
+   Focus: one visible ring for the whole app, never removed.
+   -------------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Skip link for keyboard users — visible only once focused. */
+.skipLink {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-4);
+  z-index: var(--z-modal);
+  padding: var(--space-2) var(--space-4);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base);
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform var(--transition-base);
+}
+
+.skipLink:focus-visible {
+  transform: translateY(0);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Scrollbars
+   -------------------------------------------------------------------------- */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -47,4 +117,21 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--brand-gray-4);
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion: a single app-wide switch, so no component can opt out of
+   honouring the preference by forgetting its own media query.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

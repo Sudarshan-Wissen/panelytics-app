@@ -1,34 +1,80 @@
-CandidateEmail,Candidate Name,TechED Decision,Profile Shared Date,Final Status
-ananya.nambiar@gmail.com,Ananya Nambiar,TechEd Select,18-Mar-26,Offer Extended
-ananya.bose@gmail.com,Ananya Bose,TechEd Select,21-Mar-26,Joined
-ananya.menon@gmail.com,Ananya Menon,TechEd Select,24-Mar-26,Offer Declined
-ananya.bhatt@gmail.com,Ananya Bhatt,TechEd Reject - Knowledge Gap,27-Mar-26,Joined
-ananya.chawla@gmail.com,Ananya Chawla,TechEd Select,30-Mar-26,
-ananya.saxena@gmail.com,Ananya Saxena,TechEd Select,02-Apr-26,
-ananya.joshi@gmail.com,Ananya Joshi,TechEd Select,05-Apr-26,
-ananya.bansal@gmail.com,Ananya Bansal,TechEd Reject - Knowledge Gap,08-Apr-26,
-vivek.chawla@gmail.com,Vivek Chawla,TechEd Select,30-Apr-26,
-vivek.bansal@gmail.com,Vivek Bansal,TechEd Reject - Knowledge Gap,06-May-26,
-vivek.dutta@gmail.com,Vivek Dutta,TechEd Reject - Knowledge Gap,08-May-26,
-vivek.agarwal@gmail.com,Vivek Agarwal,TechEd Select,19-May-26,
-ishaan.bose@gmail.com,Ishaan Bose,TechEd Select,25-May-26,
-ishaan.menon@gmail.com,Ishaan Menon,TechEd Select,28-May-26,
-ishaan.bhatt@gmail.com,Ishaan Bhatt,TechEd Select,31-May-26,
-ishaan.chawla@gmail.com,Ishaan Chawla,TechEd Select,03-Jun-26,
-ishaan.saxena@gmail.com,Ishaan Saxena,TechEd Reject - Knowledge Gap,06-Jun-26,Joined
-ishaan.joshi@gmail.com,Ishaan Joshi,TechEd Reject - Knowledge Gap,09-Jun-26,Documents Not Matched
-ishaan.bansal@gmail.com,Ishaan Bansal,TechEd Select,12-Jun-26,
-ishaan.dutta@gmail.com,Ishaan Dutta,TechEd Reject - Knowledge Gap,15-Jun-26,
-ishaan.kaur@gmail.com,Ishaan Kaur,TechEd Select,23-Jun-26,
-ishaan.trivedi@gmail.com,Ishaan Trivedi,TechEd Select,26-Jun-26,
-ishaan.agarwal@gmail.com,Ishaan Agarwal,TechEd Select,29-Jun-26,
-ishaan.tiwari@gmail.com,Ishaan Tiwari,TechEd Select,02-Jul-26,
-kritika.nambiar@gmail.com,Kritika Nambiar,TechEd Select,05-Jul-26,Documents Not Matched
-kritika.bose@gmail.com,Kritika Bose,TechEd Reject - Knowledge Gap,08-Jul-26,
-kritika.menon@gmail.com,Kritika Menon,TechEd Select,11-Jul-26,
-kritika.bhatt@gmail.com,Kritika Bhatt,TechEd Select,14-Jul-26,
-kritika.bhatt@gmail.com,Kritika Bhatt,TechEd Reject - Knowledge Gap,15-Jul-26,
-kritika.pillai@gmail.com,Kritika Pillai,TechEd Scheduled,23-Jul-26,
-kritika.kaur@gmail.com,Kritika Kaur,TechEd Select,28-Jul-26,
-kritika.trivedi@gmail.com,Kritika Trivedi,TechEd Select,31-Jul-26,Joined
-kritika.agarwal@gmail.com,Kritika Agarwal,TechEd Reject - Knowledge Gap,03-Aug-26,
+Month,Profile Shared Date,CandidateEmail,Candidate Name,Recruiters,TechED Decision,Wissen SPOC,Client,Submission Date,Submission Status,Final Status
+July,16-Jul-26,pooja.wadhwa@gmail.com,Pooja Wadhwa,Kavya,TechED KG,Kumarpal,Statestreet,22-Jul-26,,
+July,16-Jul-26,aarav.chandra@gmail.com,Aarav Chandra,Tanvi,TechED Select,Kumarpal,Statestreet,20-Jul-26,Client Select,Select Drop
+July,21-Jul-26,mihir.jain@gmail.com,Mihir Jain,Faisal,TechEd Select,Rishi,,24-Jul-26,Client Select,Offer Extended
+July,25-Jul-26,manav.lamba@gmail.com,Manav Lamba,Kavya,TechED Select,,,28-Jul-26,Position went on Hold,
+July,25-Jul-26,tushar.dutta@gmail.com,Tushar Dutta,Faisal,TechED KG,,,28-Jul-26,,Teched Reject
+August,12-Aug-26,trisha.bhatt@gmail.com,Trisha Bhatt,Faisal,TechED Reject,Shikhar,Statestreet,14-Aug-26,,
+August,12-Aug-26,payal.ghosh@gmail.com,Payal Ghosh,Kavya,TechEd Reject,,,13-Aug-26,Client Select,Joined
+August,14-Aug-26,harsh.rao@gmail.com,Harsh Rao,Kavya,TechEd Select,Kumarpal,,16-Aug-26,Client Select,Documents Not Matched
+August,15-Aug-26,siddharth.chopra@gmail.com,Siddharth Chopra,Kavya,TechED KG,Shikhar,Statestreet,19-Aug-26,,TechEd Reject
+August,15-Aug-26,rohan.hegde@gmail.com,Rohan Hegde,Kavya,TechEd Reject,Rishi,,20-Aug-26,CR1 Reject,CR1 Reject
+August,21-Aug-26,nikhil.iyer@gmail.com,Nikhil Iyer,Faisal,TechEd Select,Rishi,,22-Aug-26,Client Select,Offer Declined
+August,27-Aug-26,siddharth.upadhyay@gmail.com,Siddharth Upadhyay,Kavya,TechED Reject,,Statestreet,02-Sep-26,,Teched Reject
+August,28-Aug-26,shaurya.qureshi@gmail.com,Shaurya Qureshi,Faisal,TechED Select ,,,03-Sep-26,,No Show
+September,05-Sep-26,riya.oberoi@gmail.com,Riya Oberoi,Kavya,TechEd Reject,Rishi,Morgan Stanley,06-Sep-26,,Teched Reject
+September,05-Sep-26,lavanya.trivedi@gmail.com,Lavanya Trivedi,Imran,TechED Select ,,Statestreet,11-Sep-26,Client Select,Offer Declined
+September,05-Sep-26,ishita.upadhyay@gmail.com,Ishita Upadhyay,Faisal,TechEd Select,,,08-Sep-26,Client Select,Offer Extended
+September,06-Sep-26,juhi.lamba@gmail.com,Juhi Lamba,Kavya,TechED Select ,,,11-Sep-26,Client Select,Joined
+September,07-Sep-26,sahil.deshmukh@gmail.com,Sahil Deshmukh,Ritu,TechEd Select,,,13-Sep-26,Client Select,Documents Not Matched
+September,09-Sep-26,vaishali.dutta@gmail.com,Vaishali Dutta,Kavya,TechEd Select,,,15-Sep-26,Client Select,Joined
+September,09-Sep-26,ishita.upadhyay@gmail.com,Ishita Upadhyay,Faisal,TechEd Reject,,,10-Sep-26,,Teched Reject
+September,13-Sep-26,parth.bhatt@gmail.com,Parth Bhatt,Kavya,TechED Reject,,Morgan Stanley,16-Sep-26,,
+September,13-Sep-26,simran.bhatt@gmail.com,Simran Bhatt,Kavya,TechED Select ,Rishi,Statestreet,18-Sep-26,Position went on Hold,
+September,13-Sep-26,ananya.kapoor@gmail.com,Ananya Kapoor,Ritu,TechEd Select,Rishi,Morgan Stanley,19-Sep-26,Client Select,Offer Extended
+September,14-Sep-26,tara.sethi@gmail.com,Tara Sethi,Kavya,TechED Select,Kumarpal,Statestreet,20-Sep-26,Client Select,Joined
+September,15-Sep-26,kiara.agarwal@gmail.com,Kiara Agarwal,Ritu,TechEd Select,,,16-Sep-26,Client Select,Joined
+September,17-Sep-26,arnav.wadhwa@gmail.com,Arnav Wadhwa,Faisal,TechED Reject,Shikhar,Statestreet,20-Sep-26,,
+September,20-Sep-26,arnav.chandra@gmail.com,Arnav Chandra,Kavya,TechEd Select,Shikhar,Morgan Stanley,22-Sep-26,Client Select,Joined
+September,22-Sep-26,harsh.mohan@gmail.com,Harsh Mohan,Sharmista,TechEd Select,,,24-Sep-26,Client Select,Joined
+September,24-Sep-26,mihir.zaveri@gmail.com,Mihir Zaveri,Tanvi,TechED Reject,Kumarpal,Morgan Stanley,29-Sep-26,,Teched Reject
+September,25-Sep-26,siddharth.engineer@gmail.com,Siddharth Engineer,Faisal,TechED KG,Rishi,,30-Sep-26,,Teched Reject
+September,27-Sep-26,omkar.nambiar@gmail.com,Omkar Nambiar,Tanvi,TechED Select,Shikhar,Statestreet,29-Sep-26,Client Feedback Awaited,Client Feedback Awaited
+October,04-Oct-26,sara.hegde@gmail.com,Sara Hegde,Faisal,TechED KG,Kumarpal,Statestreet,07-Oct-26,CR1 Reject,CR1 Reject
+October,05-Oct-26,saanvi.sethi@gmail.com,Saanvi Sethi,Faisal,TechED Select ,Kumarpal,Morgan Stanley,08-Oct-26,Position went on Hold,
+October,06-Oct-26,payal.trivedi@gmail.com,Payal Trivedi,Kavya,TechEd Reject,Rishi,,08-Oct-26,,Teched Reject
+October,07-Oct-26,abhay.jain@gmail.com,Abhay Jain,Ritu,TechED Select,Shikhar,,10-Oct-26,Client Select,Joined
+October,08-Oct-26,sahil.qureshi@gmail.com,Sahil Qureshi,Kavya,TechED Select ,Kumarpal,,13-Oct-26,Client Select,Joined
+October,10-Oct-26,naman.bhatt@gmail.com,Naman Bhatt,Faisal,TechEd Reject,Kumarpal,Statestreet,12-Oct-26,,TechEd Reject
+October,10-Oct-26,nandini.zaveri@gmail.com,Nandini Zaveri,Faisal,TechED Reject,Shikhar,,15-Oct-26,CR1 Reject,CR1 Reject
+October,10-Oct-26,"
+IRA.WADHWA@GMAIL.COM",Ira Wadhwa,Tanvi,TechEd Select,,,16-Oct-26,Client Select,Joined
+October,12-Oct-26,naman.rao@gmail.com,Naman Rao,Kavya,TechED Select,Rishi,,13-Oct-26,Client Select,Offer Declined
+October,12-Oct-26,kiara.bhatt@gmail.com,Kiara Bhatt,Faisal,TechED Select ,Rishi,Statestreet,14-Oct-26,Client Feedback Awaited,Client Feedback Awaited
+October,16-Oct-26,harsh.trivedi@gmail.com,Harsh Trivedi,Kavya,TechEd Reject,Rishi,Morgan Stanley,22-Oct-26,,Teched Reject
+October,18-Oct-26,raghav.zaveri@gmail.com,Raghav Zaveri,Tanvi,TechEd Select,Kumarpal,Morgan Stanley,24-Oct-26,Client Select,Joined
+October,20-Oct-26,bhavna.lamba@gmail.com,Bhavna Lamba,Kavya,TechED Select,Rishi,,23-Oct-26,Client Select,Documents Not Matched
+October,20-Oct-26,bhavna.mohan@gmail.com,Bhavna Mohan,Faisal,TechED KG,Kumarpal,Morgan Stanley,25-Oct-26,,
+October,21-Oct-26,nandini.fernandes@gmail.com,Nandini Fernandes,Kavya,TechED Reject,Kumarpal,Morgan Stanley,22-Oct-26,,Teched Reject
+October,24-Oct-26,yash.chandra@gmail.com,Yash Chandra,Ritu,TechED Select ,Rishi,Morgan Stanley,26-Oct-26,Position went on Hold,
+November,02-Nov-26,omkar.dutta@gmail.com,Omkar Dutta,Ritu,TechED KG,Rishi,Statestreet,03-Nov-26,,
+November,03-Nov-26,simran.wadhwa@gmail.com,Simran Wadhwa,Suresh,TechED Select,,Statestreet,06-Nov-26,Client Seleted without interview,Joined
+November,03-Nov-26,charu.deshmukh@gmail.com,Charu Deshmukh,Imran,TechEd Select,Rishi,,04-Nov-26,Client Select,Offer Extended
+November,05-Nov-26,ved.wadhwa@gmail.com,Ved Wadhwa,Kavya,TechED Reject,Shikhar,Statestreet,06-Nov-26,,
+November,06-Nov-26,abhay.bhatt@gmail.com,Abhay Bhatt,Faisal,TechEd Reject,Rishi,Statestreet,10-Nov-26,,Teched Reject
+November,14-Nov-26,harsh.engineer@gmail.com,Harsh Engineer,Kavya,TechEd Reject,,Statestreet,18-Nov-26,,Teched Reject
+November,16-Nov-26,tara.oberoi@gmail.com,Tara Oberoi,Kavya,TechEd Reject,Kumarpal,Morgan Stanley,18-Nov-26,,
+November,17-Nov-26,ishita.banerjee@gmail.com,Ishita Banerjee,Kavya,TechED Reject,,,18-Nov-26,CR1 Reject,CR1 Reject
+November,20-Nov-26,bhavna.pillai@gmail.com,Bhavna Pillai,Kavya,TechEd Select,Kumarpal,Statestreet,23-Nov-26,Client Feedback Awaited,Client Feedback Awaited
+November,21-Nov-26,nandini.kapoor@gmail.com,Nandini Kapoor,Imran,TechEd Reject,Kumarpal,Morgan Stanley,24-Nov-26,,TechEd Reject
+November,26-Nov-26,ananya.verma@gmail.com,Ananya Verma,Imran,TechED Select,Kumarpal,,29-Nov-26,Client Select,Offer Declined
+November,27-Nov-26,trisha.jain@gmail.com,Trisha Jain,Faisal,TechED Reject,Rishi,,01-Dec-26,,
+November,28-Nov-26,zoya.chandra@gmail.com,Zoya Chandra,Suresh,TechED KG,Shikhar,,30-Nov-26,,
+November,28-Nov-26,pooja.chopra@gmail.com,Pooja Chopra,Faisal,TechEd Select,,Morgan Stanley,01-Dec-26,Position went on Hold,
+November,29-Nov-26,diya.bhatt@gmail.com,Diya Bhatt,Faisal,TechEd Select,,Morgan Stanley,30-Nov-26,Client Select,Joined
+December,01-Dec-26,aarav.nambiar@gmail.com,Aarav Nambiar,Kavya,TechED KG,Kumarpal,Statestreet,05-Dec-26,,Teched Reject
+December,01-Dec-26,yash.chopra@gmail.com,Yash Chopra,Imran,TechED Select,Kumarpal,Statestreet,05-Dec-26,Client Feedback Awaited,Client Feedback Awaited
+December,04-Dec-26,varun.deshmukh@gmail.com,Varun Deshmukh,Kavya,TechED Scheduled,,,05-Dec-26,Client Feedback Awaited,Client Feedback Awaited
+December,07-Dec-26,arnav.yadav@gmail.com,Arnav Yadav,Imran,TechED Select ,Kumarpal,Statestreet,08-Dec-26,Client Select,Documents Not Matched
+December,10-Dec-26,yash.zaveri@gmail.com,Yash Zaveri,Kavya,TechEd Reject,Rishi,,11-Dec-26,,Teched Reject
+December,11-Dec-26,arnav.iyer@gmail.com,Arnav Iyer,Kavya,TechED Select ,Kumarpal,,16-Dec-26,Client Select,Select Drop
+December,14-Dec-26,manav.chandra@gmail.com,Manav Chandra,Kavya,TechEd Reject,Shikhar,Statestreet,16-Dec-26,,TechEd Reject
+December,14-Dec-26,naman.oberoi@gmail.com,Naman Oberoi,Kavya,TechEd Reject,Kumarpal,,17-Dec-26,CR1 Reject,CR1 Reject
+December,14-Dec-26,siddharth.oberoi@gmail.com,Siddharth Oberoi,Faisal,TechED Reject,Rishi,Morgan Stanley,19-Dec-26,,TechEd Reject
+December,14-Dec-26,vaishali.verma@gmail.com,Vaishali Verma,Faisal,TechED KG,Shikhar,Statestreet,20-Dec-26,,Teched Reject
+December,14-Dec-26,ishita.chandra@gmail.com,Ishita Chandra,Faisal,TechEd Select,Shikhar,,15-Dec-26,Client Select,Select Drop
+December,14-Dec-26,rohan.fernandes@gmail.com,Rohan Fernandes,Tanvi,TechEd Select,Shikhar,Statestreet,16-Dec-26,,No Show
+December,14-Dec-26,diya.yadav@gmail.com,Diya Yadav,Tanvi,TechED Select ,Rishi,Statestreet,15-Dec-26,Position went on Hold,
+December,14-Dec-26,tushar.yadav@gmail.com,Tushar Yadav,Imran,TechED Select ,Rishi,Morgan Stanley,19-Dec-26,Client Select,Documents Not Matched
+December,15-Dec-26,trisha.lamba@gmail.com,Trisha Lamba,Faisal,TechED Select,,Morgan Stanley,18-Dec-26,,No Show
+December,15-Dec-26,yash.qureshi@gmail.com,Yash Qureshi,Faisal,TechED Reject,,Morgan Stanley,20-Dec-26,CR1 Reject,CR1 Reject

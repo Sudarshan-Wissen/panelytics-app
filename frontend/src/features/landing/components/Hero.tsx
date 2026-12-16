@@ -11,15 +11,20 @@ export function Hero() {
     <section className={styles.heroSection} aria-label="Panelytics Hero Introduction">
       {/* 1. Centered Hero Main Content */}
       <div className={styles.contentColumn}>
-        {/* Pill Badge */}
+        {/* Pill Badge. The sparkle this used to carry said nothing about the
+            product; a bar mark at least names what the tool does. */}
         <div className={styles.pillBadge}>
           <svg
             className={styles.sparkleIcon}
             xmlns="http://www.w3.org/2000/svg"
             viewBox="0 0 24 24"
-            fill="currentColor"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
           >
-            <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z" />
+            <path d="M5 20V13M12 20V6M19 20v-9" />
           </svg>
           <span>Wissen Interview Panel Analytics</span>
         </div>
@@ -32,7 +37,8 @@ export function Hero() {
 
         {/* Description / Subtitle */}
         <p className={styles.subtitle}>
-          Panelytics surfaces pass rates, hit ratios, and interviewer calibration gaps across R1, R2, and TechEd rounds via live API integrations or direct file uploads.
+          Panelytics reads your interview export and shows pass rates, hit ratios and
+          where candidates drop out across R1, R2 and TechEd — panel by panel.
         </p>
 
         {/* Action CTAs */}
@@ -85,14 +91,14 @@ export function Hero() {
       {/* 3. Info Bar Section with One-Line Description Above Bar */}
       <div className={styles.bottomSection}>
         <p className={styles.infoBarLead}>
-          Built for scale — delivering real-time interviewer calibration and multi-round analytics
+          What it measures
         </p>
 
         <div className={styles.bottomBarWrapper}>
           <div className={styles.statsRow}>
             <div className={styles.statCard}>
-              <span className={styles.statValue}>API & File Upload</span>
-              <span className={styles.statLabel}>Dual Ingestion Mode</span>
+              <span className={styles.statValue}>Excel Upload</span>
+              <span className={styles.statLabel}>Workbook Ingestion</span>
             </div>
             <div className={styles.statCard}>
               <span className={styles.statValue}>R1 / R2 / TechEd</span>
@@ -103,8 +109,8 @@ export function Hero() {
               <span className={styles.statLabel}>Core Calibration</span>
             </div>
             <div className={styles.statCard}>
-              <span className={styles.statValue}>Real-Time</span>
-              <span className={styles.statLabel}>Instant Analytics</span>
+              <span className={styles.statValue}>Verdict</span>
+              <span className={styles.statLabel}>Median Benchmark</span>
             </div>
           </div>
         </div>

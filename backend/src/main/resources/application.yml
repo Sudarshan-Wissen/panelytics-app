@@ -1,14 +1,15 @@
-# Local/dev defaults. Override every one of these via environment
-# variables in staging/production — never commit real credentials here.
-# See panelytics_production_architecture_plan.md §8: secrets belong in
-# Key Vault, not in application.yml.
+# Production-safe defaults. Local development runs with the `dev` profile
+# (application-dev.yml), which `mvn spring-boot:run` turns on via pom.xml.
+# Never commit real credentials here: every secret comes from an environment
+# variable (in Azure, Key Vault references on the App Service). See
+# panelytics_production_architecture_plan.md §8 and DEPLOYMENT.md.
 spring:
   application:
     name: panelytics-backend
 
-  # Dev default: in-memory H2, zero setup. Point this at Azure Database
-  # for PostgreSQL (or on-prem Postgres) for anything beyond local dev —
-  # swap the driver/url/dialect below, nothing else in the app changes.
+  # In-memory H2, zero setup. The database is unused until a live adapter
+  # (Phase 4) exists — Excel uploads live in ExcelUploadStore, not here.
+  # Override with SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD.
   datasource:
     url: jdbc:h2:mem:panelytics;DB_CLOSE_DELAY=-1
     driver-class-name: org.h2.Driver
@@ -30,8 +31,82 @@ spring:
       max-request-size: 25MB
 
 server:
-  port: 8080
+  port: ${PORT:8080}
+  shutdown: graceful
+  # Trust X-Forwarded-* from the platform's TLS-terminating proxy, so redirects,
+  # HSTS and secure cookies see the original https scheme.
+  forward-headers-strategy: framework
+  compression:
+    enabled: true
+  error:
+    include-message: never
+    include-stacktrace: never
+  servlet:
+    session:
+      timeout: ${PANELYTICS_SESSION_TIMEOUT:2h}
+      cookie:
+        name: PANELYTICS_SESSION
+        http-only: true
+        secure: ${PANELYTICS_COOKIE_SECURE:true}
+        same-site: lax
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+
+panelytics:
+  # Sign-in accounts, as comma-separated "username:bcrypt-hash" pairs. No
+  # accounts stops startup outside the dev profile — there is no built-in default. Generate a
+  # hash with `java -jar panelytics-backend.jar hash-password`.
+  security:
+    users: ${PANELYTICS_USERS:}
+    max-failed-logins: 5
+    lockout-duration: 15m
+    # Only needed when the frontend is served from a different origin than this
+    # API. The packaged image serves both from one origin, so leave it empty.
+    cors-allowed-origins: ${PANELYTICS_CORS_ALLOWED_ORIGINS:}
+
+  # Self-service sign-up from the login page. Off unless turned on here or with
+  # PANELYTICS_REGISTRATION_ENABLED; the frontend reads the flag from
+  # GET /api/auth/config and only shows "Create an account" when it is on.
+  # Registered accounts are stored in the database (registered_users) and can
+  # sign in immediately; only emails on allowed-email-domain may register.
+  registration:
+    enabled: ${PANELYTICS_REGISTRATION_ENABLED:false}
+    allowed-email-domain: ${PANELYTICS_REGISTRATION_DOMAIN:wissen.com}
+    min-password-length: 8
+
+  # TechEd source for Excel uploads: false = the workbook's TechEd sheet,
+  # true = look up every R1/R2 candidate email in Zoho Recruit.
+  ingestion:
+    teched-from-zoho: false
+    # Workbook loaded at startup so the dashboard isn't empty before anyone
+    # uploads; the first upload replaces it. Any Spring resource location, e.g.
+    # classpath:sample/Panel_stats.xlsx (the bundled sample) or file:/data/x.xlsx.
+    # Off by default so a deployment never shows sample numbers as if they were
+    # real; application-dev.yml turns it on with the sample.
+    default-workbook:
+      location: ${PANELYTICS_DEFAULT_WORKBOOK:}
+      r1r2-sheet: R1_R2
+      teched-sheet: TechEd
+
+  # Zoho Recruit (TechEd lookup). Credentials come only from the environment —
+  # never write the values here. Without them the app still starts; only a Zoho
+  # TechEd lookup fails. Every other key under panelytics.zoho has a default in
+  # ZohoProperties.
+  zoho:
+    client-id: ${ZOHO_CLIENT_ID:}
+    client-secret: ${ZOHO_CLIENT_SECRET:}
+    refresh-token: ${ZOHO_REFRESH_TOKEN:}
 
 logging:
   level:
+    root: INFO
     com.wissen.panelytics: INFO

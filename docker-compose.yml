@@ -1,0 +1,11 @@
+# Run the production image locally:  cp .env.example .env  (fill it in), then
+#   docker compose up --build
+# and open http://localhost:8080. See DEPLOYMENT.md.
+services:
+  panelytics:
+    build: .
+    image: panelytics:local
+    ports:
+      - "8080:8080"
+    env_file: .env
+    restart: unless-stopped

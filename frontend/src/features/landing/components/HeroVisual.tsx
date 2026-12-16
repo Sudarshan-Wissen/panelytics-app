@@ -51,18 +51,19 @@ export function HeroVisual() {
       {/* Panelist & Session Header */}
       <div className={styles.cardHeader}>
         <div className={styles.panelistInfo}>
-          <div className={styles.avatar} title="Lead Interviewer Profile">
-            SG
+          <div className={styles.avatar} aria-hidden="true">
+            AV
           </div>
           <div className={styles.panelistMeta}>
-            <span className={styles.panelistName}>Sudarshan Garg</span>
+            {/* Invented panelist: no real name belongs in a marketing sample. */}
+            <span className={styles.panelistName}>Amit Verma</span>
             <span className={styles.panelistTrack}>System Design Track • 42 Interviews</span>
           </div>
         </div>
 
         <div className={styles.signalBadge}>
           <span className={styles.liveDot} />
-          <span>Live Metrics</span>
+          <span>Sample panel</span>
         </div>
       </div>
 

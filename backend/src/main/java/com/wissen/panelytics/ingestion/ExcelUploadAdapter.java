@@ -1,11 +1,13 @@
 package com.wissen.panelytics.ingestion;
 
 import com.wissen.panelytics.domain.ResultMapper;
+import com.wissen.panelytics.domain.ResultStatusLabeler;
 import com.wissen.panelytics.domain.RoundDetector;
 import com.wissen.panelytics.domain.SkillExtractor;
 import com.wissen.panelytics.domain.model.InterviewRow;
 import com.wissen.panelytics.domain.model.Round;
 import com.wissen.panelytics.domain.model.RowOutcome;
+import com.wissen.panelytics.ingestion.zoho.ZohoRecruitClient;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DateUtil;
@@ -13,6 +15,8 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.InputStream;
 import java.time.LocalDate;
@@ -41,16 +45,28 @@ import java.util.Map;
  */
 public class ExcelUploadAdapter implements DataSourceAdapter {
 
+    private static final Logger log = LoggerFactory.getLogger(ExcelUploadAdapter.class);
     private static final DateTimeFormatter DD_MON_YY = DateTimeFormatter.ofPattern("dd-MMM-yy", Locale.ENGLISH);
 
     private final InputStream workbookStream;
     private final String r1r2SheetName;
     private final String techEdSheetName; // nullable — TechEd sheet is optional per upload
+    private final ZohoRecruitClient zohoClient; // nullable — null means TechEd comes from the sheet
 
     public ExcelUploadAdapter(InputStream workbookStream, String r1r2SheetName, String techEdSheetName) {
+        this(workbookStream, r1r2SheetName, techEdSheetName, null);
+    }
+
+    /**
+     * With a non-null {@code zohoClient}, TechEd rows come from Zoho Recruit — every R1/R2
+     * candidate email is looked up through {@link ZohoAdapter} — and the TechEd sheet is not read.
+     */
+    public ExcelUploadAdapter(InputStream workbookStream, String r1r2SheetName, String techEdSheetName,
+                              ZohoRecruitClient zohoClient) {
         this.workbookStream = workbookStream;
         this.r1r2SheetName = r1r2SheetName;
         this.techEdSheetName = techEdSheetName;
+        this.zohoClient = zohoClient;
     }
 
     @Override
@@ -83,6 +99,7 @@ public class ExcelUploadAdapter implements DataSourceAdapter {
                 String rawSetName = str(row, r1r2Header.get("Interview Set Name"));
                 String rawResult = str(row, r1r2Header.get("Result"));
                 String techedAssignee = str(row, r1r2Header.get("Teched"));
+                String scheduledBy = str(row, r1r2Header.get("Scheduled By"));
 
                 if (candidate == null || candidate.isBlank() || interviewer == null || interviewer.isBlank()) {
                     continue; // can't join without both — surfaced as a warning at the service layer
@@ -103,10 +120,19 @@ public class ExcelUploadAdapter implements DataSourceAdapter {
 
                 LocalDate date = parseDate(row, r1r2Header.get("Interview"));
                 rows.add(new InterviewRow(interviewer.trim(), candidateEmail, "", skill, round, outcome,
-                        date, rawSetName, "", false));
+                        date, rawSetName, "", false, ResultStatusLabeler.r1r2Label(rawResult),
+                        scheduledBy == null || scheduledBy.isBlank() ? null : scheduledBy.trim()));
             }
 
-            if (techEdSheetName != null && !techEdSheetName.isBlank()) {
+            if (zohoClient != null) {
+                // TechEd from Zoho: look up every R1/R2 candidate email, attributing skill and
+                // panelist from the same maps the sheet path uses below.
+                List<InterviewRow> techEdRows =
+                        new ZohoAdapter(zohoClient, candidateSkill.keySet(), candidateSkill, techEdAssignment).fetch();
+                log.info("TechEd from Zoho: {} rows (TechEd decisions) for {} R1/R2 candidates",
+                        techEdRows.size(), candidateSkill.size());
+                rows.addAll(techEdRows);
+            } else if (techEdSheetName != null && !techEdSheetName.isBlank()) {
                 Sheet techEdSheet = workbook.getSheet(techEdSheetName);
                 if (techEdSheet == null) {
                     throw new IngestionException("TechEd sheet '" + techEdSheetName + "' not found in workbook");
@@ -133,7 +159,7 @@ public class ExcelUploadAdapter implements DataSourceAdapter {
 
                     rows.add(new InterviewRow(panelist, candidateEmail, candidateName == null ? "" : candidateName,
                             skill, Round.TECHED, outcome, date, "TechEd", finalStatus == null ? "" : finalStatus,
-                            unassigned));
+                            unassigned, ResultStatusLabeler.techEdLabel(rawDecision)));
                 }
             }
 
@@ -182,7 +208,12 @@ public class ExcelUploadAdapter implements DataSourceAdapter {
         }
     }
 
-    /** Maps header cell text -> column index, so column order in the workbook doesn't matter. */
+    /**
+     * Maps header cell text -> column index, so column order in the workbook doesn't matter.
+     * Matching ignores case: real workbooks spell the TechEd-panelist column "TechEd" where the
+     * spec says "Teched", and an exact match silently credited every TechEd row to
+     * "Unassigned TechEd panelist".
+     */
     private static final class HeaderIndex {
         private final Map<String, Integer> indexByName = new HashMap<>();
 
@@ -191,14 +222,18 @@ public class ExcelUploadAdapter implements DataSourceAdapter {
             if (headerRow == null) return idx;
             for (Cell cell : headerRow) {
                 if (cell.getCellType() == CellType.STRING) {
-                    idx.indexByName.put(cell.getStringCellValue().trim(), cell.getColumnIndex());
+                    idx.indexByName.put(key(cell.getStringCellValue()), cell.getColumnIndex());
                 }
             }
             return idx;
         }
 
         Integer get(String name) {
-            return indexByName.get(name);
+            return indexByName.get(key(name));
+        }
+
+        private static String key(String header) {
+            return header.trim().toLowerCase(Locale.ROOT);
         }
     }
 }

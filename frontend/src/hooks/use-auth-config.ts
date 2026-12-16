@@ -1,0 +1,23 @@
+import { useEffect, useState } from 'react';
+import { fetchAuthConfig, type AuthConfig } from '../api/client';
+
+/** The backend's public sign-in settings; null while loading or if the backend is unreachable. */
+export function useAuthConfig(): AuthConfig | null {
+  const [config, setConfig] = useState<AuthConfig | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchAuthConfig()
+      .then((value) => {
+        if (!cancelled) setConfig(value);
+      })
+      .catch(() => {
+        // Unreachable backend: leave registration hidden; signing in will surface the error.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return config;
+}

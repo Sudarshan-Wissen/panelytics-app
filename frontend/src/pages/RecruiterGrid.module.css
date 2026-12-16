@@ -1,0 +1,42 @@
+/* Recruiters tab — only what RecruiterGrid needs beyond DashboardPage.module.css and
+   ResultsGrid.module.css, which it shares with the Results grid. Tokens from styles/tokens.css only. */
+
+/* "Unassigned" is a bucket, not a person: same weight as a name, muted and italic. */
+.unassignedName {
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+/* Pending / joined / mismatch summary under the funnel table. */
+.funnelNotes {
+  margin: 0.5rem 0 0;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+/* Candidate name with the email underneath, in the expansion's candidate list. */
+.candidateCell {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.candidateEmail {
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+
+/* Data-quality flag, styled like the grid's skill tags but in the watch colour. */
+.flag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--watch-border);
+  border-radius: var(--radius-sm);
+  padding: 0.05rem 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--watch);
+  background: var(--watch-bg);
+  line-height: 1.5;
+  white-space: nowrap;
+}
