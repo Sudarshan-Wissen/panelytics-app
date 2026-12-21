@@ -56,7 +56,7 @@ Azure AD / Entra ID single sign-on.
 | `PANELYTICS_USERS` | yes | Sign-in accounts (above). Empty stops the app from starting. |
 | `PANELYTICS_REGISTRATION_ENABLED` | no | Default `false`. `true` shows "Create an account" on the login page; anyone with an email on the allowed domain can then sign up and sign in immediately. Accounts are stored in the database, so use Postgres, not the in-memory H2 default. |
 | `PANELYTICS_REGISTRATION_DOMAIN` | no | Email domain allowed to register (default `wissen.com`). |
-| `PANELYTICS_DEFAULT_WORKBOOK` | no | Workbook to load at startup so the dashboard isn't empty, e.g. `classpath:sample/Panel_stats.xlsx` (the bundled sample) or `file:/data/panel.xlsx`. Unset = start empty. Leave it unset in production unless everyone knows the numbers are sample data. |
+| `PANELYTICS_DEFAULT_WORKBOOK` | no | Workbook to load at startup so the dashboard isn't empty, e.g. `classpath:sample/sample_panel_stats.xlsx` (the bundled sample) or `file:/data/panel.xlsx`. Unset = start empty. Leave it unset in production unless everyone knows the numbers are sample data. |
 | `PORT` | no | HTTP port inside the container (default `8080`). |
 | `PANELYTICS_COOKIE_SECURE` | no | Default `true`. Set `false` only for plain-http local runs. |
 | `PANELYTICS_SESSION_TIMEOUT` | no | Idle session timeout (default `2h`). |

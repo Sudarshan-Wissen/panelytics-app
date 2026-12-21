@@ -21,7 +21,7 @@ import type {
   InterviewDetailResponse,
   NextGateStatus,
   RoundStats,
-  VerdictBand as VerdictBandApi,
+  ScoreStatus,
 } from '../api/types';
 import {
   evaluateFormula,
@@ -146,6 +146,21 @@ function roundTakenLabel(row: AggregatedRowResponse): string {
 
 const ROUND_ORDER = ['R1', 'R2', 'TECHED'];
 
+/**
+ * The three round PRMedians every Deviation on this table is measured against. They are a property
+ * of the round, not of a row, so the same three values sit on every row of the response — read the
+ * first row that carries each one. Null when no panelist had enough interviews in that round.
+ */
+function roundBenchmarks(rows: AggregatedRowResponse[] | null): Array<[string, number]> {
+  if (!rows || rows.length === 0) return [];
+  const out: Array<[string, number]> = [];
+  for (const round of ROUND_ORDER) {
+    const median = rows.map((r) => roundStatsFor(r, round).prMedianPct).find((m) => m !== null && m !== undefined);
+    if (median !== null && median !== undefined) out.push([ROUND_LABEL[round] ?? round, median]);
+  }
+  return out;
+}
+
 /** row.rounds (AggregatedRowResponse), in pipeline order — 1-3 entries, only the rounds this row actually has data for. */
 function orderedRounds(row: AggregatedRowResponse): string[] {
   return ROUND_ORDER.filter((r) => row.rounds.includes(r));
@@ -160,9 +175,15 @@ function roundStatsFor(row: AggregatedRowResponse, round: string): RoundStats {
 
 const MIN_SAMPLE_INTERVIEWS = 5; // mirrors PassRateBenchmark.MIN_SAMPLE_INTERVIEWS on the backend — popover copy only
 
-type VerdictBand = 'good' | 'ok' | 'bad' | 'insufficient';
-
-/** The four 0–100 inputs behind the composite verdict, as computed by the backend's VerdictScorer. */
+/**
+ * The Panel Score, straight from the API (docs/FUNCTIONAL_SPEC.md, Panel Score) — scored
+ * server-side by VerdictScorer so the grid, a future report and the tests all share one
+ * definition. This file only formats it.
+ *
+ * Product decision (16 Dec 2026): the score is reported as a number out of 100 and is never turned
+ * into a Good/OK/Bad label, nor into a green/amber/red mark, which would be the same label by
+ * another route. `status` describes the *data* behind the score, not the panel.
+ */
 interface VerdictBreakdown {
   hitRatio: number | null;
   calibration: number | null;
@@ -170,36 +191,19 @@ interface VerdictBreakdown {
   sampleConfidence: number;
 }
 
-interface Verdict {
-  label: string;
-  band: VerdictBand;
+interface PanelScore {
   score: number | null;
-  /** Score computed but withheld from the Good/OK/Bad band because the sample is thin. */
+  status: ScoreStatus;
+  /** Score computed, but from fewer than MIN_SAMPLE_INTERVIEWS interviews. */
   provisional: boolean;
   breakdown: VerdictBreakdown;
 }
 
-const VERDICT_LABEL: Record<VerdictBandApi, string> = {
-  GOOD: 'Good',
-  OK: 'OK',
-  BAD: 'Bad',
-  LOW_SAMPLE: 'Low sample',
-  INSUFFICIENT_DATA: 'Insufficient data',
-};
-
-/**
- * The row's Verdict, straight from the API (docs/FUNCTIONAL_SPEC.md, Verdict) — scored server-side
- * by VerdictScorer so the grid, a future report and the tests all share one definition. This only
- * maps it onto the popover/pill vocabulary.
- */
-function getVerdict(row: AggregatedRowResponse): Verdict {
+function getPanelScore(row: AggregatedRowResponse): PanelScore {
   const v = row.verdict;
-  const band: VerdictBand =
-    v.band === 'GOOD' ? 'good' : v.band === 'OK' ? 'ok' : v.band === 'BAD' ? 'bad' : 'insufficient';
   return {
-    label: VERDICT_LABEL[v.band],
-    band,
     score: v.score,
+    status: v.status,
     provisional: v.provisional,
     breakdown: {
       hitRatio: v.hitRatio,
@@ -210,73 +214,44 @@ function getVerdict(row: AggregatedRowResponse): Verdict {
   };
 }
 
-const BAND_PILL_CLASS: Record<VerdictBand, string> = {
-  good: styles.signalGood,
-  ok: styles.signalWatch,
-  bad: styles.signalPoor,
-  insufficient: styles.signalNeutral,
-};
-
-const BAND_RING_CLASS: Record<VerdictBand, string> = {
-  good: styles.scoreRingGood,
-  ok: styles.scoreRingOk,
-  bad: styles.scoreRingBad,
-  insufficient: styles.scoreRingNeutral,
-};
-
-const BAND_FILL_CLASS: Record<VerdictBand, string> = {
-  good: styles.popBarFillGood,
-  ok: styles.popBarFillOk,
-  bad: styles.popBarFillBad,
-  insufficient: styles.popBarFillNeutral,
-};
+/** The short note that sits next to the number when the data behind it is thin or missing. */
+function scoreQualifier(panelScore: PanelScore): string | null {
+  if (panelScore.score === null) return null;
+  return panelScore.provisional || panelScore.status === 'LOW_SAMPLE' ? 'low sample' : null;
+}
 
 function formatSubScore(value: number | null): string {
   return value === null ? '—' : value.toFixed(1);
 }
 
-/** Shape icons so a verdict is never read from color alone (--watch and --poor sit close in hue). */
-function VerdictIcon({ band }: { band: VerdictBand }) {
-  const common = {
-    xmlns: 'http://www.w3.org/2000/svg',
-    width: 12,
-    height: 12,
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true,
-  };
-  if (band === 'good') {
-    return (
-      <svg {...common} strokeWidth={2.5}>
-        <polyline points="20 6 9 17 4 12" />
-      </svg>
-    );
-  }
-  if (band === 'ok') {
-    return (
-      <svg {...common} strokeWidth={2.5}>
-        <line x1="5" y1="12" x2="19" y2="12" />
-      </svg>
-    );
-  }
-  if (band === 'bad') {
-    return (
-      <svg {...common} strokeWidth={2.2}>
-        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" />
-        <line x1="12" y1="9" x2="12" y2="13" />
-        <line x1="12" y1="17" x2="12.01" y2="17" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...common} strokeWidth={2.2} strokeDasharray="3 2.5">
-      <circle cx="12" cy="12" r="10" />
-    </svg>
-  );
+/**
+ * Where a 0-100 value sits on the breakdown card's scale. This is the only place a Panel Score
+ * number turns into a colour, and it is deliberately confined to the popover: the grid cell stays
+ * neutral so the table never labels a panel at a glance (see the note in DashboardPage.module.css).
+ * Each input is coloured by its own value, so the card shows which one is dragging the score.
+ */
+type Tone = 'good' | 'ok' | 'bad' | 'none';
+
+function toneOf(value: number | null): Tone {
+  if (value === null) return 'none';
+  if (value >= 75) return 'good';
+  if (value >= 50) return 'ok';
+  return 'bad';
 }
+
+const RING_CLASS: Record<Tone, string> = {
+  good: styles.scoreRingGood,
+  ok: styles.scoreRingOk,
+  bad: styles.scoreRingBad,
+  none: styles.scoreRingNeutral,
+};
+
+const BAR_CLASS: Record<Tone, string> = {
+  good: styles.popBarFillGood,
+  ok: styles.popBarFillOk,
+  bad: styles.popBarFillBad,
+  none: styles.popBarFillNeutral,
+};
 
 function ThresholdBar({ score }: { score: number }) {
   const clamped = Math.max(0, Math.min(100, score));
@@ -300,17 +275,107 @@ function ThresholdBar({ score }: { score: number }) {
   );
 }
 
-const VERDICT_BAR_ROWS: Array<[string, keyof VerdictBreakdown]> = [
-  ['Hit Ratio (40%)', 'hitRatio'],
-  ['Pass Rate calibration vs PRMedian (25%)', 'calibration'],
-  ['Downstream: cleared next round (25%)', 'downstreamSurvival'],
-  ['Sample size (10%)', 'sampleConfidence'],
+/** label, full description for the hover, breakdown key. Labels are kept short enough to stay on
+ *  one line in the 280px popover; the full wording lives in the title and in the Ratio Guide. */
+const VERDICT_BAR_ROWS: Array<[string, string, keyof VerdictBreakdown]> = [
+  ['Hit Ratio (40%)', 'Of the candidates this row passed, the share finally selected', 'hitRatio'],
+  [
+    'PRMedian Calibration (25%)',
+    'How close this row\u2019s Pass Rate is to its PRMedian: max(0, 100 \u2212 |Deviation| \u00f7 PRMedian \u00d7 100)',
+    'calibration',
+  ],
+  ['Cleared next round (25%)', 'Of this row\u2019s passes, the share that cleared the very next gate', 'downstreamSurvival'],
+  ['Sample size (10%)', 'Interviews \u00f7 10, capped at 100 \u2014 full marks at 10 interviews', 'sampleConfidence'],
 ];
+
+
+/**
+ * A plain-language reading of one row, built from its Deviation, Hit Ratio and cleared-next-round
+ * figures. Deliberately drawn from those three and never from the Panel Score itself: they are
+ * plain arithmetic over this row's own interviews, whereas the composite's weights have never been
+ * checked against hiring outcomes (docs/FUNCTIONAL_SPEC.md, Panel Score).
+ *
+ * Every sentence is an observation about the numbers, not a verdict on the person running the
+ * panel, and the closing line asks for a conversation rather than an action. Keep it that way —
+ * and keep it free of pronouns for the panelist, since a name does not tell you anyone's pronouns.
+ */
+function panelReading(row: AggregatedRowResponse, breakdown: VerdictBreakdown): string[] {
+  const dev = row.deviationPp;
+  const hit = breakdown.hitRatio;
+  const next = breakdown.downstreamSurvival;
+  const out: string[] = [];
+
+  // 1. How the bar compares with peers in the same round.
+  const calibration =
+    dev === null
+      ? null
+      : dev <= -20
+        ? 'strict'
+        : dev <= -5
+          ? 'slightly strict'
+          : dev < 5
+            ? 'in line'
+            : dev < 20
+              ? 'slightly generous'
+              : 'generous';
+  if (calibration === 'in line') {
+    out.push('This panel passes at about the same rate as its peers in this round.');
+  } else if (calibration !== null) {
+    const more = calibration.endsWith('generous') ? 'more' : 'fewer';
+    const qualifier = calibration.startsWith('slightly') ? 'slightly ' : 'far ';
+    out.push(`This panel passes ${qualifier}${more} candidates than its peers in this round.`);
+  }
+
+  // 2. Whether the candidates it passes hold up afterwards.
+  if (hit === null) {
+    out.push(
+      row.passes === 0
+        ? 'It has not passed anyone in this period, so there is nothing to say about how its passes hold up.'
+        : `The ${row.pendingCount} candidate${row.pendingCount === 1 ? '' : 's'} it passed ${row.pendingCount === 1 ? 'has' : 'have'} no final outcome yet, so there is nothing to say about how the passes hold up.`
+    );
+  } else if (hit >= 65) {
+    out.push(`Most of the candidates it passes are selected in the end (${hit.toFixed(0)}%).`);
+  } else if (hit >= 40) {
+    out.push(`About half of the candidates it passes are selected in the end (${hit.toFixed(0)}%).`);
+  } else {
+    out.push(`Few of the candidates it passes are selected in the end (${hit.toFixed(0)}%).`);
+  }
+
+  // 3. Where they are lost, when the next gate and the final outcome disagree.
+  if (hit !== null && next !== null) {
+    if (next - hit >= 25) {
+      out.push('They mostly clear the next round, so they are being lost later in the process.');
+    } else if (hit - next >= 25) {
+      out.push('The next round is where most of them are lost.');
+    }
+  }
+
+  // 4. What, if anything, is worth raising.
+  const weak = hit !== null && hit < 40;
+  const holdsUp = hit !== null && hit >= 65;
+  const off = calibration === 'strict' || calibration === 'generous';
+  if (weak && off) {
+    out.push('Both are worth a conversation.');
+  } else if (weak) {
+    out.push('Worth a conversation about what is being assessed here.');
+  } else if (off && holdsUp) {
+    // Only claim the passes hold up when they demonstrably do — never when Hit Ratio is null,
+    // which is the case for a panel that has passed nobody at all.
+    out.push('The gap against peers is worth a conversation, even though the passes hold up.');
+  } else if (off) {
+    out.push('The gap against peers is worth a conversation.');
+  }
+
+  if (row.interviews < MIN_SAMPLE_INTERVIEWS) {
+    out.push(`All of this rests on ${row.interviews} interview${row.interviews === 1 ? '' : 's'}, so treat it as provisional.`);
+  }
+  return out;
+}
 
 interface VerdictPopoverState {
   rowKey: string;
   row: AggregatedRowResponse;
-  verdict: Verdict;
+  panelScore: PanelScore;
   rect: DOMRect;
 }
 
@@ -341,23 +406,23 @@ function computeVerdictPopoverStyle(rect: DOMRect): CSSProperties {
   };
 }
 
-/** The composite verdict's breakdown popover — VERDICT_TABLE_SPEC.md §3, matching the "Panel Verdict Table Design" canvas. */
+/** The Panel Score's breakdown popover — VERDICT_TABLE_SPEC.md §3, with the Good/OK/Bad band removed. */
 function VerdictPopover({
   row,
-  verdict,
+  panelScore,
   style,
 }: {
   row: AggregatedRowResponse;
-  verdict: Verdict;
+  panelScore: PanelScore;
   style: CSSProperties;
 }) {
-  const { band, score, label, provisional, breakdown } = verdict;
+  const { score, provisional, breakdown } = panelScore;
   return (
     <div
       className={styles.verdictPopover}
       style={style}
       role="dialog"
-      aria-label="Verdict breakdown"
+      aria-label="Panel Score breakdown"
       onClick={(e) => e.stopPropagation()}
     >
       <div className={styles.verdictPopoverName}>{rowLabel(row)}</div>
@@ -366,20 +431,18 @@ function VerdictPopover({
         {row.interviews} interviews
       </div>
       <div className={styles.verdictPopoverScore}>
-        <div className={`${styles.scoreRing} ${BAND_RING_CLASS[band]}`}>{score === null ? '—' : score}</div>
+        <div className={`${styles.scoreRing} ${RING_CLASS[toneOf(score)]}`}>{score === null ? '—' : score}</div>
         <div>
-          <div className={styles.verdictPopoverScoreLabel}>Composite verdict score</div>
-          <div className={styles.verdictPopoverWord}>
-            <VerdictIcon band={band} />
-            {label}
-          </div>
+          <div className={styles.verdictPopoverScoreLabel}>Panel Score (out of 100)</div>
           {score === null && (
             <div className={styles.verdictPopoverNote}>
               Not enough to score yet: needs passes with a final outcome and a PRMedian for this round
             </div>
           )}
           {provisional && (
-            <div className={styles.verdictPopoverNote}>Under {MIN_SAMPLE_INTERVIEWS} interviews — score is provisional</div>
+            <div className={styles.verdictPopoverNote}>
+              Under {MIN_SAMPLE_INTERVIEWS} interviews — the score rests on a thin sample
+            </div>
           )}
         </div>
       </div>
@@ -393,15 +456,15 @@ function VerdictPopover({
             <ThresholdBar score={score} />
           </div>
           <div className={styles.verdictPopoverBars}>
-            {VERDICT_BAR_ROWS.map(([labelText, key]) => (
+            {VERDICT_BAR_ROWS.map(([labelText, description, key]) => (
               <div className={styles.popBarRow} key={labelText}>
-                <div className={styles.popBarTop}>
-                  <span>{labelText}</span>
+                <div className={styles.popBarTop} title={description}>
+                  <span className={styles.popBarLabel}>{labelText}</span>
                   <span>{formatSubScore(breakdown[key])}</span>
                 </div>
                 <div className={styles.popBarTrack}>
                   <div
-                    className={`${styles.popBarFill} ${BAND_FILL_CLASS[band]}`}
+                    className={`${styles.popBarFill} ${BAR_CLASS[toneOf(breakdown[key])]}`}
                     style={{ width: `${Math.max(0, Math.min(100, breakdown[key] ?? 0))}%` }}
                   />
                 </div>
@@ -411,8 +474,10 @@ function VerdictPopover({
         </>
       )}
       <div className={styles.verdictPopoverFooter}>
-        Weighted sum of the four inputs above, rounded to the nearest whole point. Bad/OK/Good cutoffs sit at 50 and
-        75{row.interviews < MIN_SAMPLE_INTERVIEWS ? `; rows under ${MIN_SAMPLE_INTERVIEWS} interviews are withheld regardless` : ''}.
+        <span className={styles.verdictPopoverReadingLabel}>Reading</span>
+        {panelReading(row, breakdown).map((sentence) => (
+          <span key={sentence}>{sentence} </span>
+        ))}
       </div>
     </div>
   );
@@ -528,7 +593,7 @@ function getSortValue(
     case 'selected':
       return row.selectedCount;
     case 'verdict':
-      return getVerdict(row).score;
+      return getPanelScore(row).score;
     default: {
       if (!key.startsWith('custom:')) return null;
       const col = customColumns.find((c) => `custom:${c.id}` === key);
@@ -629,7 +694,7 @@ function dataRowOf(params: { data?: GridRow }): AggregatedRowResponse | null {
 
 interface GridContext {
   expandedRowKeys: Set<string>;
-  onVerdictClick: (rowKey: string, row: AggregatedRowResponse, verdict: Verdict, rect: DOMRect) => void;
+  onVerdictClick: (rowKey: string, row: AggregatedRowResponse, panelScore: PanelScore, rect: DOMRect) => void;
 }
 
 function contextOf(params: { context?: unknown }): GridContext {
@@ -693,11 +758,27 @@ function SkillsCellRenderer(props: CustomCellRendererProps<GridRow>) {
 const DEVIATION_HALF_RANGE_PP = 40; // fixed so bars stay comparable across rows (VERDICT_TABLE_SPEC.md §7)
 
 /**
- * Deviation from PRMedian: the signed number in neutral text, plus a diverging bar centred on the
- * benchmark (left = rejects more than peers, right = passes more). Colour encodes magnitude only:
- * within ±10 pp good, within ±20 pp watch, beyond that poor.
+ * The hover text behind a Deviation. It names the benchmark, because "−41.0 pp" on its own leaves
+ * the reader unable to tell whether the panel was measured against 30% or 70%.
  */
-function DeviationMark({ value }: { value: number | null }) {
+function deviationTitle(value: number, median: number | null | undefined, scope: string | undefined): string {
+  const direction =
+    value < 0 ? 'Passes fewer candidates than peers' : value > 0 ? 'Passes more candidates than peers' : 'At the benchmark';
+  if (median === null || median === undefined) return `${direction} in the same round`;
+  const where = scope ? `${scope} PRMedian` : 'PRMedian';
+  return `${direction}. ${where} ${median.toFixed(1)}%, this row ${(median + value).toFixed(1)}%.`;
+}
+
+/**
+ * Deviation from PRMedian: the signed number in neutral text, plus a diverging bar centred on the
+ * benchmark (left = rejects more than peers, right = passes more).
+ *
+ * Colour encodes magnitude only: within ±10 pp good, within ±20 pp watch, beyond that poor. This is
+ * the original mark (VERDICT_TABLE_SPEC.md §7), kept on the user's call (16 Dec 2026) after a
+ * neutral version and a navy/orange diverging version were both tried and read worse. It is the one
+ * place outside the Panel Score breakdown card where a row carries a semantic colour.
+ */
+function DeviationMark({ value, median, scope }: { value: number | null; median?: number | null; scope?: string }) {
   if (value === null) return <span>—</span>;
   const magnitude = Math.abs(value);
   const fillClass =
@@ -707,13 +788,7 @@ function DeviationMark({ value }: { value: number | null }) {
   return (
     <span
       className={styles.deviationCell}
-      title={
-        value < 0
-          ? 'Passes fewer candidates than peers in the same round'
-          : value > 0
-            ? 'Passes more candidates than peers in the same round'
-            : 'At the benchmark'
-      }
+      title={deviationTitle(value, median, scope)}
     >
       <span className={styles.deviationValue}>
         {sign}
@@ -730,14 +805,17 @@ function DeviationMark({ value }: { value: number | null }) {
   );
 }
 
-/** The Verdict as a plain pill — for the child tables inside Skill / Director expansions. */
-function VerdictPill({ row }: { row: AggregatedRowResponse }) {
-  const verdict = getVerdict(row);
+/** The Panel Score as a plain mark — for the child tables inside Skill / Director expansions. */
+function PanelScorePill({ row }: { row: AggregatedRowResponse }) {
+  const panelScore = getPanelScore(row);
+  const qualifier = scoreQualifier(panelScore);
+  if (panelScore.score === null) {
+    return <span className={`${styles.statusPill} ${styles.scorePillEmpty}`}>Not scored</span>;
+  }
   return (
-    <span className={`${styles.statusPill} ${BAND_PILL_CLASS[verdict.band]}`}>
-      <VerdictIcon band={verdict.band} />
-      {verdict.label}
-      {verdict.score !== null && <span className={styles.verdictScore}>{verdict.score}</span>}
+    <span className={`${styles.statusPill} ${styles.scorePill}`}>
+      {panelScore.score}
+      {qualifier && <span className={styles.scoreQualifier}>{qualifier}</span>}
     </span>
   );
 }
@@ -745,26 +823,28 @@ function VerdictPill({ row }: { row: AggregatedRowResponse }) {
 function DeviationCellRenderer(props: CustomCellRendererProps<GridRow>) {
   const row = dataRowOf(props);
   if (!row) return null;
-  return <DeviationMark value={row.deviationPp} />;
+  return <DeviationMark value={row.deviationPp} median={row.prMedianPct} scope={roundTakenLabel(row)} />;
 }
 
-function VerdictCellRenderer(props: CustomCellRendererProps<GridRow>) {
+/** The Panel Score cell: the number, clickable for the breakdown. No band, no judgement colour. */
+function PanelScoreCellRenderer(props: CustomCellRendererProps<GridRow>) {
   if (!props.data || props.data.kind !== 'data') return null;
   const { row, rowKey } = props.data;
   const { onVerdictClick } = contextOf(props);
-  const verdict = getVerdict(row);
+  const panelScore = getPanelScore(row);
+  const qualifier = scoreQualifier(panelScore);
   return (
     <button
       type="button"
-      className={`${styles.statusPill} ${styles.verdictPillButton} ${BAND_PILL_CLASS[verdict.band]}`}
+      className={`${styles.statusPill} ${styles.verdictPillButton} ${panelScore.score === null ? styles.scorePillEmpty : styles.scorePill}`}
+      title="Open the Panel Score breakdown"
       onClick={(e) => {
         e.stopPropagation();
-        onVerdictClick(rowKey, row, verdict, e.currentTarget.getBoundingClientRect());
+        onVerdictClick(rowKey, row, panelScore, e.currentTarget.getBoundingClientRect());
       }}
     >
-      <VerdictIcon band={verdict.band} />
-      {verdict.label}
-      {verdict.score !== null && <span className={styles.verdictScore}>{verdict.score}</span>}
+      {panelScore.score === null ? 'Not scored' : panelScore.score}
+      {qualifier && <span className={styles.scoreQualifier}>{qualifier}</span>}
     </button>
   );
 }
@@ -773,7 +853,7 @@ function VerdictCellRenderer(props: CustomCellRendererProps<GridRow>) {
  *  Pass Rate / Deviation from PRMedian / Selected, docs/FUNCTIONAL_SPEC.md) with one line per round the panelist has data for, straight off
  *  AggregatedRowResponse's r1/r2/techEd (the Group By Panelist API response — no extra fetch).
  *  Deliberately a separate mini-table rather than reusing the main columns, since most of those
- *  (Panelist Email, Skills, Pending, Hit Ratio, Verdict) don't apply at a single-round level. */
+ *  (Panelist Email, Skills, Pending, Hit Ratio, Panel Score) don't apply at a single-round level. */
 function RoundBreakdownFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
   if (!props.data || props.data.kind !== 'roundBreakdown') return null;
   const { parentRow: row } = props.data;
@@ -817,8 +897,12 @@ function RoundBreakdownFullWidthRenderer(props: CustomCellRendererProps<GridRow>
                       <td className={styles.mono}>{stats.passes}</td>
                       <td className={styles.mono}>{stats.rejects}</td>
                       <td className={styles.mono}>{rate !== null ? `${rate.toFixed(1)}%` : '—'}</td>
-                      <td title={stats.prMedianPct !== null ? `${ROUND_LABEL[round] ?? round} PRMedian: ${stats.prMedianPct.toFixed(1)}%` : 'No PRMedian for this round yet'}>
-                        <DeviationMark value={stats.deviationPp} />
+                      <td>
+                        <DeviationMark
+                          value={stats.deviationPp}
+                          median={stats.prMedianPct}
+                          scope={ROUND_LABEL[round] ?? round}
+                        />
                       </td>
                       <td className={styles.mono}>{stats.selected}</td>
                     </tr>
@@ -947,7 +1031,7 @@ function ChildrenFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
                     <th>Pass Rate</th>
                     <th>Deviation from PRMedian</th>
                     <th>Hit Ratio</th>
-                    <th>Verdict</th>
+                    <th>Panel Score</th>
                   </tr>
                 )}
               </thead>
@@ -977,11 +1061,11 @@ function ChildrenFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
                       <td className={styles.mono}>{c.interviews}</td>
                       <td className={styles.mono}>{pct(c.passRatePct)}</td>
                       <td>
-                        <DeviationMark value={c.deviationPp} />
+                        <DeviationMark value={c.deviationPp} median={c.prMedianPct} scope={roundTakenLabel(c)} />
                       </td>
                       <td className={styles.mono}>{pct(c.hitRatioPct)}</td>
                       <td>
-                        <VerdictPill row={c} />
+                        <PanelScorePill row={c} />
                       </td>
                     </tr>
                   )
@@ -1123,6 +1207,7 @@ export function ResultsGrid({
   const [rowDetailsCache, setRowDetailsCache] = useState<Record<string, RowDetailsState>>({});
   const [childData, setChildData] = useState<Partial<Record<GroupByOption, ChildDataState>>>({});
   const [verdictPopover, setVerdictPopover] = useState<VerdictPopoverState | null>(null);
+  const benchmarks = useMemo(() => roundBenchmarks(statsRows), [statsRows]);
   const [sort, setSort] = useState<{ key: string | null; dir: SortDirection }>({ key: null, dir: 'asc' });
   const { key: sortKey, dir: sortDir } = sort;
   const [page, setPage] = useState(1);
@@ -1231,13 +1316,13 @@ export function ResultsGrid({
   };
 
   const handleVerdictClick = useCallback(
-    (rowKey: string, row: AggregatedRowResponse, verdict: Verdict, rect: DOMRect) => {
-      setVerdictPopover((prev) => (prev?.rowKey === rowKey ? null : { rowKey, row, verdict, rect }));
+    (rowKey: string, row: AggregatedRowResponse, panelScore: PanelScore, rect: DOMRect) => {
+      setVerdictPopover((prev) => (prev?.rowKey === rowKey ? null : { rowKey, row, panelScore, rect }));
     },
     []
   );
 
-  // Verdict popover closes on any click outside it (the pill's own click handler stops
+  // Panel Score popover closes on any click outside it (the pill's own click handler stops
   // propagation, so this only ever fires for genuinely outside clicks), on Escape, or on
   // scroll/resize (its fixed position is computed once at open time, from the trigger's rect,
   // so it wouldn't track the trigger if the table or page scrolled while it stayed open).
@@ -1589,10 +1674,10 @@ export function ResultsGrid({
     if (groupBy === 'panelist') {
       cols.push({
         colId: 'verdict',
-        ...sortableHeader('Verdict', 'verdict'),
+        ...sortableHeader('Panel Score', 'verdict'),
         width: 190,
         minWidth: 190,
-        cellRenderer: VerdictCellRenderer,
+        cellRenderer: PanelScoreCellRenderer,
       });
     }
 
@@ -1662,6 +1747,21 @@ export function ResultsGrid({
           </button>
         </div>
       </div>
+
+      {benchmarks.length > 0 && (
+        <div
+          className={styles.benchmarkStrip}
+          title={`Median Pass Rate of panelists with ${MIN_SAMPLE_INTERVIEWS}+ interviews in each round, ${periodLabel(period)}. Every Deviation below is measured against these. Full definition in the Ratio Guide.`}
+        >
+          <span className={styles.benchmarkLabel}>PRMedian benchmark</span>
+          {benchmarks.map(([round, median]) => (
+            <span className={styles.benchmarkItem} key={round}>
+              <span className={styles.benchmarkRound}>{round}</span>
+              <span className={styles.benchmarkValue}>{median.toFixed(1)}%</span>
+            </span>
+          ))}
+        </div>
+      )}
 
       <div className={styles.tableWrapper}>
         {statsLoading && <p className={styles.tableEmptyState}>Loading stats…</p>}
@@ -1738,7 +1838,7 @@ export function ResultsGrid({
         createPortal(
           <VerdictPopover
             row={verdictPopover.row}
-            verdict={verdictPopover.verdict}
+            panelScore={verdictPopover.panelScore}
             style={computeVerdictPopoverStyle(verdictPopover.rect)}
           />,
           document.body

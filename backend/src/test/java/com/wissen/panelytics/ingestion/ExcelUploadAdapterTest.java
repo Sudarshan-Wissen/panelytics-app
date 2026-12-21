@@ -72,7 +72,7 @@ class ExcelUploadAdapterTest {
 
     @Test
     void headersMatchIgnoringCaseSoATitleCaseTechEdColumnStillAttributesTheTechEdPanelist() throws Exception {
-        // Real workbooks (Panel_stats.xlsx) spell the column "TechEd", not "Teched", and use plain
+        // Real workbooks (sample_panel_stats.xlsx) spell the column "TechEd", not "Teched", and use plain
         // names as interviewers. An exact header match left every TechEd row unassigned.
         InputStream workbook;
         try (XSSFWorkbook wb = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {

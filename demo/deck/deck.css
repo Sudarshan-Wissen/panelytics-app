@@ -1,0 +1,164 @@
+:root {
+  --navy: #1A2D58;
+  --paper: #F6F5F1;
+  --ink: #1A2D58;
+  --body: #454C5C;
+  --rule: #D9D7D0;
+  --orange: #FF7E3E;
+  --orange-ink: #B4420A;
+  --orange-light: #FF9D6B;
+  --on-navy: #EDEEF2;
+  --on-navy-dim: #B3BBCC;
+}
+
+section {
+  box-sizing: border-box;
+  width: 1920px;
+  height: 1080px;
+  padding: 128px 128px 160px;
+  background: var(--paper);
+  font-family: 'Public Sans', Verdana, sans-serif;
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3 {
+  font-family: 'Rubik', Arial, sans-serif;
+  color: var(--ink);
+  margin: 0;
+}
+
+h1 { font-size: 84px; font-weight: 500; line-height: 1.08; letter-spacing: -0.02em; }
+h2 { font-size: 52px; font-weight: 500; line-height: 1.1; letter-spacing: -0.015em; }
+h3 { font-size: 28px; font-weight: 500; line-height: 1.2; }
+p  { margin: 0; font-size: 26px; line-height: 1.45; }
+
+.eyebrow {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--orange-ink);
+  margin: 0 0 28px;
+}
+
+/* Slide 1 sits on navy, so its colours are set against that. */
+.dark { background: var(--navy); color: var(--on-navy-dim); }
+.dark h1, .dark h2, .dark h3 { color: #FFFFFF; }
+.dark .eyebrow { color: var(--orange-light); }
+.dark .lede { color: var(--on-navy); }
+
+.lede { font-size: 30px; line-height: 1.4; max-width: 1180px; margin-top: 28px; }
+
+/* The four groupings on slide 1 */
+.cuts { display: flex; gap: 32px; margin-top: 112px; }
+.cut {
+  flex: 1;
+  padding: 34px 32px 44px;
+  border-top: 4px solid var(--orange);
+  background: rgba(255, 255, 255, 0.06);
+}
+.cut h3 { margin-bottom: 14px; }
+.cut p { font-size: 24px; line-height: 1.4; color: var(--on-navy-dim); }
+
+.periods {
+  position: absolute;
+  left: 128px;
+  bottom: 64px;
+  width: 1664px;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--on-navy-dim);
+}
+
+/* Measure tables on slides 2 and 3. Column widths are set so no cell runs past
+   two lines, which is what keeps six rows inside the slide. */
+.metrics { width: 100%; border-collapse: collapse; margin-top: 34px; table-layout: fixed; }
+.metrics th {
+  text-align: left;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--orange-ink);
+  padding: 0 32px 14px 0;
+  border-bottom: 2px solid var(--ink);
+}
+.metrics td {
+  font-size: 25px;
+  line-height: 1.34;
+  vertical-align: top;
+  padding: 24px 32px 24px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.metrics td:last-child, .metrics th:last-child { padding-right: 0; }
+.metrics .name { font-weight: 600; color: var(--ink); width: 290px; }
+.metrics .calc { width: 570px; }
+.metrics .read { color: var(--body); }
+.metrics tr:last-child td { border-bottom: none; }
+
+.note {
+  position: absolute;
+  left: 128px;
+  bottom: 64px;
+  width: 1664px;
+  font-size: 23px;
+  line-height: 1.4;
+  color: #6A7183;
+}
+
+/* ---- Demo slides -------------------------------------------------------- */
+
+.sub { font-size: 27px; line-height: 1.4; margin-top: 14px; max-width: 1500px; }
+
+/* Screenshots of the running app */
+.shot {
+  display: block;
+  margin: 30px auto 0;
+  object-fit: contain;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: #FFFFFF;
+}
+
+/* Three-step flow on the upload slide */
+.steps { display: flex; gap: 28px; margin-top: 56px; }
+.step { flex: 1; padding-top: 22px; border-top: 3px solid var(--navy); }
+.step b { display: block; font-size: 23px; font-weight: 600; color: var(--orange-ink); margin-bottom: 10px; }
+.step p { font-size: 25px; line-height: 1.35; }
+
+/* Left text / right screenshot */
+.split { display: flex; gap: 72px; margin-top: 24px; align-items: center; }
+.split-text { flex: 1; }
+.split p + p { margin-top: 22px; }
+
+/* A worked example, set apart from the body copy */
+.case {
+  margin-top: 26px;
+  padding: 26px 30px;
+  background: #FFFFFF;
+  border-left: 5px solid var(--orange);
+}
+.case b { color: var(--ink); font-weight: 600; }
+.case p { font-size: 25px; line-height: 1.4; }
+.case p + p { margin-top: 14px; }
+
+/* Two lists side by side */
+.cols { display: flex; gap: 80px; margin-top: 36px; }
+.col { flex: 1; }
+.col h3 { margin-bottom: 20px; color: var(--orange-ink); font-size: 24px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+.col ul { margin: 0; padding-left: 28px; }
+.col li { font-size: 26px; line-height: 1.38; margin-bottom: 16px; }
+
+/* Two numbers compared */
+.pair { display: flex; gap: 40px; margin-top: 30px; }
+.pair-item { flex: 1; padding: 26px 30px; background: #FFFFFF; border-top: 4px solid var(--orange); }
+.pair-item b { display: block; font-size: 26px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
+.pair-item p { font-size: 25px; line-height: 1.35; }
+
+/* Decisions row on the status slide */
+.asks { margin-top: 48px; }
+.asks-label { font-size: 24px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); }
+.asks .pair { margin-top: 18px; }
+
+.split .shot { margin: 0; flex: none; }

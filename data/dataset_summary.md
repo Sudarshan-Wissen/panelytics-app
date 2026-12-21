@@ -1,6 +1,6 @@
 # Panelytics Dataset Summary
 
-Reference for the bundled sample workbook `Panel_stats.xlsx` (repo root, and copied to
+Reference for the bundled sample workbook `sample_panel_stats.xlsx` (repo root, and copied to
 `backend/src/main/resources/sample/` so the dev dashboard is not empty at startup).
 
 **This is invented data.** Every candidate, panelist and recruiter in it is made up. It is shaped
@@ -8,14 +8,25 @@ after the real Interview Ninja export (`Book 35.xlsx`) — same sheet names, sam
 vocabulary, including the `Not Scheduled` placeholder and the inconsistent `TechEd`/`TechED`
 casing — so that code exercised against the sample behaves the same way against a real export.
 
-Regenerated 15 Dec 2026. `backend/.../service/SampleWorkbookCoverageTest.java` asserts that the
-sample still exercises each feature listed under "Feature coverage" below.
+Regenerated 16 Dec 2026 by `data/generate_sample_workbook.py`, which is the only way it should be
+changed: it builds the data scenario-first and refuses to write anything if one of the behaviours
+listed under "Feature coverage" is no longer represented. The seed is fixed, so two runs produce
+the same file.
+
+```
+python data/generate_sample_workbook.py
+cd backend && mvn test -Dtest=PanelStatsRegressionTest -Dregression.record=true
+```
+
+`backend/.../service/SampleWorkbookCoverageTest.java` asserts the same coverage from the Java side,
+against the real ingestion and aggregation code rather than the generator's own arithmetic.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `Panel_stats.xlsx` (repo root) | The workbook itself, and the only source of the extracts below |
+| `sample_panel_stats.xlsx` (repo root) | The workbook itself, and the only source of the extracts below |
+| `data/generate_sample_workbook.py` | The generator that writes all of the above |
 | `data/R1_R2.csv`, `data/TechEd.csv` | One CSV per sheet |
 | `data/panel_stats.json` | Both sheets as raw rows, header first |
 | `data/panel_stats_structured.json` | Both sheets as objects keyed by column name |
@@ -24,24 +35,27 @@ sample still exercises each feature listed under "Feature coverage" below.
 
 ## 1. Sheet: `R1_R2`
 
-- **Rows**: 469 (plus a header). 315 distinct candidates, 16 distinct interviewers.
-- **Interview dates**: 18 Jun 2026 – 14 Dec 2026, weighted towards recent weeks so the
+- **Rows**: 768 (plus a header). 522 distinct candidates, 20 distinct interviewers.
+- **Interview dates**: 15 Jun 2026 – 15 Dec 2026, weighted towards recent weeks so the
   dashboard's Last 30 Days, Month and Quarter periods all show data.
 
 | Column | Meaning |
 |---|---|
 | `Interviewer` | Panelist who ran the interview |
 | `Candidate` | Candidate email — the key that joins rounds and the TechEd sheet together |
-| `Interview` | Interview date |
-| `Result` | `HIRE` 213, `MUST_HIRE` 67, `REJECT` 80, `KNOWLEDGE_GAP` 108, `NA` 1 (NA is excluded on ingest) |
-| `Interview Set Name` | Round and skill, e.g. `R1 Java Revamped`. 41 distinct values |
-| `Candidate Experience Level` | `BEGINNER` 148, `INTERMEDIATE` 170, `EXPERIENCED` 151. Not read by the app |
-| `Scheduled By` | The recruiter. `Not Scheduled` on 56 rows, as the real export writes it |
-| `Teched` | The panelist who ran this candidate's TechEd round; blank on 2 rows |
+| `Interview` | Interview date, `DD-Mon-YY`; blank on one row |
+| `Result` | `HIRE` 371, `MUST_HIRE` 128, `REJECT` 141, `KNOWLEDGE_GAP` 127, `NA` 1 (NA is excluded on ingest) |
+| `Interview Set Name` | Round and skill, e.g. `R1 Java Revamped`. 80 distinct values |
+| `Candidate Experience Level` | `BEGINNER` / `INTERMEDIATE` / `EXPERIENCED`. Not read by the app |
+| `Scheduled By` | The recruiter. `Not Scheduled` on 13 rows, as the real export writes it; blank on one |
+| `Teched` | The panelist who ran this candidate's TechEd round; blank on 8 rows |
+
+Seven named recruiters: Arjun Pillai, Devendra Patil, Kavya Reddy, Megha Kulkarni, Suresh Bhat,
+Tanvi Saxena, Zoya Ansari — each with a deliberately different funnel shape (see §3).
 
 ## 2. Sheet: `TechEd`
 
-- **Rows**: 78 (plus a header). Deliberately carries extra columns around the five the app reads
+- **Rows**: 112 (plus a header). Deliberately carries extra columns around the five the app reads
   (`Month`, `Recruiters`, `Wissen SPOC`, `Client`, `Submission Date`, `Submission Status`), as the
   real export does, to prove the adapter matches by header name rather than column position.
 
@@ -49,7 +63,7 @@ sample still exercises each feature listed under "Feature coverage" below.
 |---|---|
 | `CandidateEmail` | Join key back to `R1_R2.Candidate` |
 | `Candidate Name` | Display name |
-| `TechED Decision` | `TechEd Select` / `TechED Select` 41, `TechEd Reject` / `TechED Reject` 26, `TechED KG` 10, `TechED Scheduled` 1 (Scheduled is excluded) |
+| `TechED Decision` | `TechEd Select` 45 / `TechED Select` 28, `TechEd Reject` 14 / `TechED Reject` 14, `TechED KG` 10, `TechED Scheduled` 1 (Scheduled is excluded) |
 | `Profile Shared Date` | Date used for the TechEd row |
 | `Final Status` | See below |
 
@@ -60,46 +74,58 @@ groups (`RecruiterStatsAggregator.FinalStatusGroup`); panel analytics only reads
 
 | Group | Wordings present | Count |
 |---|---|---|
-| Joined | `Joined` | 13 |
-| Dropped after select | `Select Drop` 3, `Offer Declined` 4, `No Show` 3 | 10 |
-| Document mismatch | `Documents Not Matched` | 5 |
-| Rejected | `Teched Reject` 14, `TechEd Reject` 5, `CR1 Reject` 6 | 25 |
-| In progress | `Offer Extended` 4, `Client Feedback Awaited` 5 | 9 |
-| (none) | blank | 16 |
+| Joined | `Joined` | 19 |
+| Dropped after select | `Select Drop` 15, `Offer Declined` 6, `No Show` 3 | 24 |
+| Document mismatch | `Documents Not Matched` | 9 |
+| Rejected | `TechEd Reject` 6, `Teched Reject` 4, `CR1 Reject` 3 | 13 |
+| In progress | `Offer Extended` 17, `Client Feedback Awaited` 7 | 24 |
+| (none) | blank | 23 |
 
 ---
 
 ## 3. Feature coverage
 
-The sample is generated to exercise these, and `SampleWorkbookCoverageTest` fails if one stops
-being represented.
+The generator refuses to write the workbook if any of these stops being represented, and
+`SampleWorkbookCoverageTest` fails if the Java side stops seeing it.
 
 **Ingestion** — all four R1/R2 result labels plus `NA`; every round-marker spelling the detector
-understands (`R1`, `R-1`, `Round 1`, `1st Round`, `First Round`, and the R2 equivalents); set
-names with no round marker at all (`Power BI Developer`, `Cloud Engineer`, `BA - Scrum Master`,
-`Devops Engineer`), which are skipped; a row with no interviewer and a row with no candidate,
-both skipped; a blank `Teched` column, which lands in the "Unassigned TechEd panelist" bucket; a
-TechEd row whose email has a leading newline and upper case, matched after trimming; extra
-columns on the TechEd sheet.
+understands (`R1`, `R-1`, `Round 1`, `1st Round`, `First Round`, a trailing `R1`, and the R2
+equivalents); set names with no round marker at all (`Power BI Developer`, `Cloud Engineer`,
+`BA - Scrum Master`, `Devops Engineer`), which are skipped; a row with no interviewer and a row
+with no candidate, both skipped; a row with no date; a blank `Teched` column, which lands in the
+"Unassigned TechEd panelist" bucket; a TechEd row whose email has a leading newline and upper
+case, matched after trimming; a candidate who appears only on the TechEd sheet; extra columns on
+the TechEd sheet.
 
 **Outcomes** — Selected, Rejected and Pending; both Pending reasons (awaiting R2, awaiting
 TechEd); a candidate whose two R1 rows disagree, folding to a fail; two conflicting TechEd
 decisions for one candidate; a `TechED Scheduled` row that is excluded, leaving the candidate
 Pending; a TechEd reject whose Final Status says `Joined`, where the Joined rule wins.
 
-**Metrics** — a PRMedian in each round; panels well below and well above it (deviations from
-−67 pp to +22 pp); every Verdict band, including Low sample (under 5 interviews) and Insufficient
-data (a panel that never passes anyone); panelists spanning several skills and several rounds; a
-skill covered by more than one panel, for Interviews per Panel.
+**Panel metrics** — a PRMedian in each round; panels well below and well above it (deviations from
+about −70 pp to +29 pp); Panel Scores spanning roughly 29 to 100, so the grid shows a weak, a
+middling and a strong panel; both score statuses that are not a plain score — `LOW_SAMPLE` (Tarun
+Gill, 3 interviews, which renders the score with "low sample" beside it) and `INSUFFICIENT_DATA`
+(Anjali Verma, 12 interviews and no passes at all, which renders "Not scored"); panelists covering
+several skills and taking both R1 and R2; a skill covered by more than one panel, for Interviews
+per Panel.
 
-**Recruiter analysis** — six named recruiters plus an Unassigned bucket; `Not Scheduled` rows the
-candidate's own recruiter is inherited through; candidates whose every row says `Not Scheduled`,
-which fall to Unassigned; a candidate named only on their R2 row; recruiters whose Top drop-off
-is R1, R2 and TechEd respectively; all five Final Status groups.
+Two panels, `Tony Stark` and `Omkar Deshpande`, are built to an exact funnel shape rather than
+drawn from the roster's rates, so each end of the Panel Score range is guaranteed whatever the
+random draw does.
 
-**One candidate, one recruiter.** No candidate in this sample is scheduled by two different
-people, per the product rule, so the recruiter-mismatch count reads zero throughout. That counter
-exists for the real export, where roughly one candidate in forty does have two.
+**Recruiter analysis** — seven named recruiters plus an Unassigned bucket; `Not Scheduled` rows
+the candidate's own recruiter is inherited through; candidates whose every row says
+`Not Scheduled`, which fall to Unassigned; a candidate named only on their R2 row; a blank
+`Scheduled By` that falls through to the next R1 row; recruiters whose Top drop-off is R1
+(Suresh Bhat), R2 (Megha Kulkarni) and TechEd (Kavya Reddy) respectively; a recruiter whose book
+is entirely still in flight (Zoya Ansari), so Conversion Rate and the later clear rates render as
+an em dash rather than a misleading zero; all five Final Status groups.
+
+**Recruiter mismatch.** A small number of candidates have their R1 and R2 scheduled by different
+people (16 Dec 2026 — the previous sample deliberately had none). The candidate still belongs to
+their R1 recruiter; the second name only shows up as the mismatch count in the row expansion. It
+stays a minority, as it is in the real export.
 
 ---
 

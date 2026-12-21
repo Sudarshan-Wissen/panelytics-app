@@ -38,8 +38,8 @@ export interface CurrentWorkbookResponse {
  * not every round in the pipeline. `r1`/`r2`/`techEd` break the row down per round regardless
  * of grouping — see `RoundStats`.
  *
- * `passRatePct`, `deviationPp`, `prMedianPct` and `verdict` are computed by the backend
- * (docs/FUNCTIONAL_SPEC.md, Ratios and metrics / Verdict). `deviationPp` is the interview-weighted
+ * `passRatePct`, `deviationPp`, `prMedianPct` and `verdict` (the Panel Score) are computed by the
+ * backend (docs/FUNCTIONAL_SPEC.md, Ratios and metrics / Panel Score). `deviationPp` is the interview-weighted
  * average of the row's per-round deviations from each round's PRMedian; `prMedianPct` is the
  * matching weighted PRMedian. `panelCount` / `panelsBySkill` are distinct panelists overall and per
  * display skill — the capacity figures for Group By Skill and Director.
@@ -72,17 +72,21 @@ export interface AggregatedRowResponse {
   panelsBySkill: Record<string, number>;
 }
 
-/** Mirrors backend/src/main/java/com/wissen/panelytics/api/dto/VerdictResponse.java. */
-export type VerdictBand = 'GOOD' | 'OK' | 'BAD' | 'LOW_SAMPLE' | 'INSUFFICIENT_DATA';
+/**
+ * Mirrors backend/src/main/java/com/wissen/panelytics/api/dto/VerdictResponse.java. How much data
+ * the Panel Score rests on — a statement about the data, never a label for the panel. There is
+ * deliberately no Good/OK/Bad value here (product decision, 16 Dec 2026).
+ */
+export type ScoreStatus = 'SCORED' | 'LOW_SAMPLE' | 'INSUFFICIENT_DATA';
 
 /**
  * Mirrors backend/src/main/java/com/wissen/panelytics/api/dto/VerdictResponse.java — the 0–100
- * composite and its four inputs (each 0–100, null when the row has nothing to compute it from).
- * `provisional` = a score exists but the band is withheld as LOW_SAMPLE.
+ * Panel Score and its four inputs (each 0–100, null when the row has nothing to compute it from).
+ * `provisional` = a score exists but it rests on fewer than 5 interviews.
  */
 export interface VerdictResponse {
   score: number | null;
-  band: VerdictBand;
+  status: ScoreStatus;
   provisional: boolean;
   hitRatio: number | null;
   calibration: number | null;

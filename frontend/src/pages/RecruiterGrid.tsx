@@ -14,6 +14,12 @@ import {
 } from 'ag-grid-community';
 import { ApiError, fetchRecruiterCandidates } from '../api/client';
 import type { RecruiterCandidateResponse, RecruiterRowResponse } from '../api/types';
+import {
+  evaluateFormula,
+  formulaReferencesNullVar,
+  type CustomRatioColumn,
+  type CustomRatioVars,
+} from '../utils/customRatio';
 import { periodLabel, periodToRange, type PeriodSelection } from '../utils/dashboardShared';
 import { RowDetailsSkeleton, compareSortValues, gridTheme, type SortDirection } from './ResultsGrid';
 import styles from './DashboardPage.module.css';
@@ -39,6 +45,46 @@ function pct(value: number | null): string {
 
 function ofLabel(cleared: number, total: number): string {
   return total > 0 ? `${cleared} of ${total}` : 'No candidates reached this round';
+}
+
+/**
+ * Maps a recruiter row onto the variable names custom formulas can reference. Keep this in step
+ * with RECRUITER_SAMPLE_VARS in customRatio.ts and the variable table in RatioGuideModal — a name
+ * missing from any of the three is a formula that validates and then silently reads as "—".
+ *
+ * The rates are null when their denominator is zero, which is why they are passed through as-is:
+ * formulaReferencesNullVar then blanks the cell instead of letting null coerce to 0.
+ */
+function rowToFormulaVars(row: RecruiterRowResponse): CustomRatioVars {
+  return {
+    Candidates: row.candidates,
+    Interviews: row.interviews,
+    R1Interviews: row.r1Interviews,
+    R2Interviews: row.r2Interviews,
+    TechEdInterviews: row.techEdInterviews,
+    R1Candidates: row.r1Candidates,
+    R1Cleared: row.r1Cleared,
+    R1ClearRate: row.r1ClearRatePct,
+    R2Candidates: row.r2Candidates,
+    R2Cleared: row.r2Cleared,
+    R2ClearRate: row.r2ClearRatePct,
+    TechEdCandidates: row.techEdCandidates,
+    TechEdSelected: row.techEdSelected,
+    TechEdClearRate: row.techEdClearRatePct,
+    Selected: row.selected,
+    Rejected: row.rejected,
+    Pending: row.pending,
+    ConversionRate: row.conversionRatePct,
+    Joined: row.statusJoined,
+    DroppedAfterSelect: row.statusDroppedAfterSelect,
+    DocumentMismatch: row.statusDocumentMismatch,
+    StatusRejected: row.statusRejected,
+    InProgress: row.statusInProgress,
+    RejectedAtR1: row.rejectedAtR1,
+    RejectedAtR2: row.rejectedAtR2,
+    RejectedAtTechEd: row.rejectedAtTechEd,
+    Mismatches: row.recruiterMismatches,
+  };
 }
 
 interface CandidatesState {
@@ -83,7 +129,11 @@ function dataRowOf(params: { data?: GridRow }): RecruiterRowResponse | null {
   return params.data && params.data.kind === 'data' ? params.data.row : null;
 }
 
-function getSortValue(row: RecruiterRowResponse, key: string): string | number | null {
+function getSortValue(
+  row: RecruiterRowResponse,
+  key: string,
+  customColumns: CustomRatioColumn[]
+): string | number | null {
   switch (key) {
     case 'recruiter':
       return row.recruiter;
@@ -105,8 +155,13 @@ function getSortValue(row: RecruiterRowResponse, key: string): string | number |
       return row.conversionRatePct;
     case 'dropoff':
       return row.topDropOff ? ['R1', 'R2', 'TECHED'].indexOf(row.topDropOff) : null;
-    default:
-      return null;
+    default: {
+      if (!key.startsWith('custom:')) return null;
+      const col = customColumns.find((c) => `custom:${c.id}` === key);
+      if (!col) return null;
+      const vars = rowToFormulaVars(row);
+      return formulaReferencesNullVar(col.formula, vars) ? null : evaluateFormula(col.formula, vars);
+    }
   }
 }
 
@@ -435,9 +490,20 @@ export interface RecruiterGridProps {
   period: PeriodSelection;
   /** Whether pending candidates count in Conversion Rate — only used to label the funnel's Final line. */
   includePending: boolean;
+  /** User-defined columns for this tab, built in the Ratio Guide against the recruiter variables. */
+  customColumns: CustomRatioColumn[];
+  onOpenRatioGuide: () => void;
 }
 
-export function RecruiterGrid({ rows, loading, error, period, includePending }: RecruiterGridProps) {
+export function RecruiterGrid({
+  rows,
+  loading,
+  error,
+  period,
+  includePending,
+  customColumns,
+  onOpenRatioGuide,
+}: RecruiterGridProps) {
   const [expandedRowKeys, setExpandedRowKeys] = useState<Set<string>>(new Set());
   const [candidatesCache, setCandidatesCache] = useState<Record<string, CandidatesState>>({});
   const [sort, setSort] = useState<{ key: string | null; dir: SortDirection }>({ key: null, dir: 'asc' });
@@ -516,9 +582,13 @@ export function RecruiterGrid({ rows, loading, error, period, includePending }: 
     if (!sortKey) return filteredRows;
     return [...filteredRows].sort((a, b) => {
       if (a.unassigned !== b.unassigned) return a.unassigned ? 1 : -1;
-      return compareSortValues(getSortValue(a, sortKey), getSortValue(b, sortKey), sortDir);
+      return compareSortValues(
+        getSortValue(a, sortKey, customColumns),
+        getSortValue(b, sortKey, customColumns),
+        sortDir
+      );
     });
-  }, [filteredRows, sortKey, sortDir]);
+  }, [filteredRows, sortKey, sortDir, customColumns]);
 
   const totalPages = sortedRows ? Math.max(1, Math.ceil(sortedRows.length / PAGE_SIZE)) : 1;
   const rangeStart = sortedRows && sortedRows.length > 0 ? (page - 1) * PAGE_SIZE + 1 : 0;
@@ -693,8 +763,22 @@ export function RecruiterGrid({ rows, loading, error, period, includePending }: 
         (r) => (r.topDropOff ? ROUND_LABEL[r.topDropOff] : '—'),
         (r) => `Rejected at R1 ${r.rejectedAtR1} · R2 ${r.rejectedAtR2} · TechEd ${r.rejectedAtTechEd}`
       ),
+      ...customColumns.map<ColDef<GridRow>>((col) => ({
+        colId: `custom:${col.id}`,
+        ...sortableHeader(col.name, `custom:${col.id}`, 'center', `Custom ratio: ${col.formula}`),
+        flex: 1,
+        minWidth: 140,
+        valueGetter: (p) => {
+          const row = dataRowOf(p);
+          if (!row) return '';
+          const vars = rowToFormulaVars(row);
+          if (formulaReferencesNullVar(col.formula, vars)) return '—';
+          const value = evaluateFormula(col.formula, vars);
+          return value !== null ? `${value.toFixed(col.decimals)}${col.suffix}` : '—';
+        },
+      })),
     ];
-  }, [sortKey, sortDir, handleSort]);
+  }, [sortKey, sortDir, handleSort, customColumns]);
 
   return (
     <section className={styles.tableContainer}>
@@ -749,6 +833,13 @@ export function RecruiterGrid({ rows, loading, error, period, includePending }: 
               )}
             </div>
           )}
+          <button className={styles.ratioGuideBtn} onClick={onOpenRatioGuide}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v5M12 8v.01" />
+            </svg>
+            Ratio Guide
+          </button>
         </div>
       </div>
 

@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The Verdict worked example in docs/FUNCTIONAL_SPEC.md, plus the band and gate rules. */
+/** The Panel Score worked example in docs/FUNCTIONAL_SPEC.md, plus the score-status and gate rules. */
 class VerdictScorerTest {
 
     private static final double EPS = 1e-9;
@@ -27,7 +27,7 @@ class VerdictScorerTest {
     private static final PassRateBenchmark R1_MEDIAN_50 = PassRateBenchmark.compute(fiveR1Panelists());
 
     @Test
-    void workedExamplePanelistCScoresSeventySixGood() {
+    void workedExamplePanelistCScoresSeventySix() {
         // 12 R1 interviews, 6 passes (50% = the median); of the 6, 4 passed R2;
         // final outcomes 3 Selected, 2 Rejected, 1 Pending; Hit Ratio with pending excluded = 60%.
         AggregatedRow c = r1Row(12, 6, 4, 60.0);
@@ -40,7 +40,7 @@ class VerdictScorerTest {
         assertEquals(0.0, v.deviation(), EPS);
         assertEquals(50.0, v.prMedian(), EPS);
         assertEquals(76, v.score());
-        assertEquals(Verdict.Band.GOOD, v.band());
+        assertEquals(Verdict.ScoreStatus.SCORED, v.status());
     }
 
     @Test
@@ -68,17 +68,29 @@ class VerdictScorerTest {
         assertEquals(0.0, VerdictScorer.score(extreme, PassRateBenchmark.compute(lowMedianPanelists())).calibration(), EPS);
     }
 
+    /**
+     * The score is a number and nothing else: a strong, a middling and a weak row all come back
+     * SCORED, with no Good/OK/Bad label anywhere (product decision, 16 Dec 2026 — see Verdict).
+     */
     @Test
-    void bandsSplitAtFiftyAndSeventyFive() {
-        assertEquals(Verdict.Band.GOOD, VerdictScorer.score(r1Row(10, 5, 5, 100.0), R1_MEDIAN_50).band());
-        assertEquals(Verdict.Band.OK, VerdictScorer.score(r1Row(10, 5, 2, 50.0), R1_MEDIAN_50).band());
-        assertEquals(Verdict.Band.BAD, VerdictScorer.score(r1Row(10, 1, 0, 0.0), R1_MEDIAN_50).band());
+    void scoresSpanTheRangeWithoutEverLabellingThePanel() {
+        Verdict strong = VerdictScorer.score(r1Row(10, 5, 5, 100.0), R1_MEDIAN_50);
+        Verdict middling = VerdictScorer.score(r1Row(10, 5, 2, 50.0), R1_MEDIAN_50);
+        Verdict weak = VerdictScorer.score(r1Row(10, 1, 0, 0.0), R1_MEDIAN_50);
+
+        assertEquals(100, strong.score());
+        assertEquals(65, middling.score());
+        assertEquals(15, weak.score());
+        for (Verdict v : List.of(strong, middling, weak)) {
+            assertEquals(Verdict.ScoreStatus.SCORED, v.status());
+            assertFalse(v.provisional());
+        }
     }
 
     @Test
     void underFiveInterviewsIsLowSampleWithAProvisionalScore() {
         Verdict v = VerdictScorer.score(r1Row(4, 2, 2, 100.0), R1_MEDIAN_50);
-        assertEquals(Verdict.Band.LOW_SAMPLE, v.band());
+        assertEquals(Verdict.ScoreStatus.LOW_SAMPLE, v.status());
         assertTrue(v.provisional());
         assertEquals(40.0, v.sample(), EPS);
     }
@@ -86,7 +98,7 @@ class VerdictScorerTest {
     @Test
     void noPassesMeansInsufficientData() {
         Verdict v = VerdictScorer.score(r1Row(10, 0, 0, null), R1_MEDIAN_50);
-        assertEquals(Verdict.Band.INSUFFICIENT_DATA, v.band());
+        assertEquals(Verdict.ScoreStatus.INSUFFICIENT_DATA, v.status());
         assertNull(v.score());
         assertNull(v.downstream());
         assertFalse(v.provisional());
@@ -99,7 +111,7 @@ class VerdictScorerTest {
                 RoundBreakdown.EMPTY, new RoundBreakdown(10, 5, 5, Map.of(), 3, 2, 0, 3), RoundBreakdown.EMPTY, 1, Map.of());
         Verdict v = VerdictScorer.score(r2Only, R1_MEDIAN_50);
         assertNull(v.calibration());
-        assertEquals(Verdict.Band.INSUFFICIENT_DATA, v.band());
+        assertEquals(Verdict.ScoreStatus.INSUFFICIENT_DATA, v.status());
     }
 
     /** A panelist row covering R1 only. */

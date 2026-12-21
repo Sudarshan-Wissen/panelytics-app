@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DefaultWorkbookLoaderTest {
 
-    private static final String SAMPLE = "classpath:sample/Panel_stats.xlsx";
+    private static final String SAMPLE = "classpath:sample/sample_panel_stats.xlsx";
 
     private static DefaultWorkbookLoader loader(ExcelUploadStore store, String location) {
         return new DefaultWorkbookLoader(store, new DefaultResourceLoader(), location, "R1_R2", "TechEd");
@@ -23,7 +23,7 @@ class DefaultWorkbookLoaderTest {
 
         assertTrue(store.hasData());
         assertTrue(store.isDefaultWorkbook());
-        assertEquals("Panel_stats.xlsx", store.filename());
+        assertEquals("sample_panel_stats.xlsx", store.filename());
         assertNotNull(store.earliestInterviewDate());
     }
 

@@ -1,0 +1,33 @@
+<section id="status">
+<h2>Where it stands</h2>
+<div class="cols">
+<div class="col">
+<h3>Working today</h3>
+<ul>
+<li>Excel upload, with the full panel and recruiter analysis on top of it</li>
+<li>All four groupings, any time period, and the pending queue</li>
+<li>Sign-in, packaged as one container and ready for the infrastructure team</li>
+<li>Optional TechEd lookup from Zoho when the sheet does not carry it</li>
+</ul>
+</div>
+<div class="col">
+<h3>Still to come</h3>
+<ul>
+<li>Storing the weekly files, so trends can be read across months rather than one upload at a time</li>
+<li>Monthly report generation and scheduled email</li>
+<li>Panel-to-director mapping, which needs an API that does not exist yet</li>
+<li>Single sign-on, replacing the interim account list</li>
+</ul>
+</div>
+</div>
+<div class="asks">
+<p class="asks-label">Decisions needed to go further</p>
+<div class="pair">
+<div class="pair-item"><b>A database</b><p>So weekly files build up into history instead of replacing each other.</p></div>
+<div class="pair-item"><b>Security sign-off</b><p>Storing candidate records is a new kind of data for this tool to hold.</p></div>
+<div class="pair-item"><b>A director-mapping owner</b><p>The team that will provide the panel-to-director API.</p></div>
+</div>
+</div>
+<p class="note">Two caveats worth stating: nothing is stored between restarts yet, and the Panel Score weighting has not been validated against hiring outcomes, which is why it is shown without any grade.</p>
+<aside>Keep this slide short in the room. The question it should invite is whether storing history is worth prioritising, because that is what turns the tool from a weekly snapshot into something that shows whether a panel improved after feedback. The director mapping is blocked on another team, so flag it as a dependency rather than a build item.</aside>
+</section>

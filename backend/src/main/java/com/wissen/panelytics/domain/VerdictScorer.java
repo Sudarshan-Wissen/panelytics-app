@@ -26,10 +26,12 @@ import java.util.Map;
  *   <li>Sample — {@code min(100, Interviews ÷ 10 × 100)}.</li>
  * </ul>
  *
- * <p>Bands: Good ≥ 75, OK 50–74, Bad &lt; 50. Rows under {@link PassRateBenchmark#MIN_SAMPLE_INTERVIEWS}
- * interviews read Low sample whatever the score (the score is kept, marked provisional); rows where
- * the score can't be computed read Insufficient data. The weights are a proposal not yet validated
- * against outcomes.
+ * <p>The result is a number out of 100 and nothing else. Product decision (16 Dec 2026): there is no
+ * Good/OK/Bad band, so the app never labels a panel — see {@link Verdict}. {@link
+ * Verdict.ScoreStatus} only reports how much data the score rests on: rows under {@link
+ * PassRateBenchmark#MIN_SAMPLE_INTERVIEWS} interviews are LOW_SAMPLE (the score is still computed and
+ * marked provisional), and rows the score can't be computed for are INSUFFICIENT_DATA. The weights are
+ * a proposal not yet validated against outcomes.
  */
 public final class VerdictScorer {
 
@@ -61,22 +63,18 @@ public final class VerdictScorer {
                 ? null
                 : composite(hitRatio, calibration, downstream, sample);
 
-        Verdict.Band band;
+        Verdict.ScoreStatus status;
         boolean provisional = false;
         if (row.interviews() < PassRateBenchmark.MIN_SAMPLE_INTERVIEWS) {
-            band = Verdict.Band.LOW_SAMPLE;
+            status = Verdict.ScoreStatus.LOW_SAMPLE;
             provisional = score != null;
         } else if (score == null) {
-            band = Verdict.Band.INSUFFICIENT_DATA;
-        } else if (score >= 75) {
-            band = Verdict.Band.GOOD;
-        } else if (score >= 50) {
-            band = Verdict.Band.OK;
+            status = Verdict.ScoreStatus.INSUFFICIENT_DATA;
         } else {
-            band = Verdict.Band.BAD;
+            status = Verdict.ScoreStatus.SCORED;
         }
 
-        return new Verdict(score, band, provisional, hitRatio, calibration, downstream, sample, deviation, prMedian);
+        return new Verdict(score, status, provisional, hitRatio, calibration, downstream, sample, deviation, prMedian);
     }
 
     static int composite(double hitRatio, double calibration, double downstream, double sample) {

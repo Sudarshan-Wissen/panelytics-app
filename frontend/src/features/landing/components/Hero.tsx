@@ -109,7 +109,7 @@ export function Hero() {
               <span className={styles.statLabel}>Core Calibration</span>
             </div>
             <div className={styles.statCard}>
-              <span className={styles.statValue}>Verdict</span>
+              <span className={styles.statValue}>Panel Score</span>
               <span className={styles.statLabel}>Median Benchmark</span>
             </div>
           </div>

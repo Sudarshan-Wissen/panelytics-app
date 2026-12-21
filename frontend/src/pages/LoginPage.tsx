@@ -9,7 +9,7 @@ import styles from './LoginPage.module.css';
 const HIGHLIGHTS = [
   'Pass Rate and Hit Ratio for every panelist',
   'R1 → R2 → TechEd funnel drop-off',
-  'Verdicts benchmarked against the round median',
+  'A Panel Score benchmarked against the round median',
 ];
 
 /** The navy pitch panel beside the form; shared with RegisterPage. */

@@ -1,0 +1,57 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-16T08:37:28Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "Panelytics: what it measures",
+  "order": [
+    "scope",
+    "upload",
+    "dashboard",
+    "panels",
+    "verdict",
+    "recruiters",
+    "funnel",
+    "ratios",
+    "pending",
+    "status"
+  ],
+  "cover": "scope",
+  "sections": {
+    "s1": {
+      "description": "What the tool reads and the four ways it can be cut",
+      "start": "scope"
+    },
+    "s2": {
+      "description": "The panel view, its measures and how one panel reads",
+      "start": "dashboard"
+    },
+    "s3": {
+      "description": "The recruiter funnel and the candidates still waiting",
+      "start": "recruiters"
+    },
+    "s4": {
+      "description": "What works today and what is still to build",
+      "start": "status"
+    }
+  },
+  "faces": {
+    "rubik": {
+      "family": "Rubik",
+      "href": "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap"
+    },
+    "public-sans": {
+      "family": "Public Sans",
+      "href": "https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&display=swap"
+    }
+  },
+  "designSystems": []
+}

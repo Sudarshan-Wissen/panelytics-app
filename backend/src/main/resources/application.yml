@@ -89,7 +89,7 @@ panelytics:
     teched-from-zoho: false
     # Workbook loaded at startup so the dashboard isn't empty before anyone
     # uploads; the first upload replaces it. Any Spring resource location, e.g.
-    # classpath:sample/Panel_stats.xlsx (the bundled sample) or file:/data/x.xlsx.
+    # classpath:sample/sample_panel_stats.xlsx (the bundled sample) or file:/data/x.xlsx.
     # Off by default so a deployment never shows sample numbers as if they were
     # real; application-dev.yml turns it on with the sample.
     default-workbook:

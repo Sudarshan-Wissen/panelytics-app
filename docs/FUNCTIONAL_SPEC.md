@@ -6,7 +6,7 @@ Live version: [Panelytics — Functional Specification](https://claude.ai/code/a
 
 ## Purpose and audience
 
-Panelytics shows senior management which interview panels and skills need attention. It does this by turning raw R1, R2 and TechEd interview records into pass rates, hit ratios, funnel counts and a per-row verdict.
+Panelytics shows senior management which interview panels and skills need attention. It does this by turning raw R1, R2 and TechEd interview records into pass rates, hit ratios, funnel counts and a per-row Panel Score.
 
 It is an internal Wissen tool. Its readers are delivery and talent leaders, panel coordinators and directors who look after a group of panelists.
 
@@ -177,6 +177,8 @@ To compute it, take each panelist's Pass Rate in that round, sort them, and take
 
 A median is used rather than a mean so that one very strict or very lenient panel does not move the benchmark, and high-volume panels do not set the norm for everyone else.
 
+**On screen** (16 Dec 2026): the three round benchmarks are shown on a compact strip directly above the results table, on every Group By view — "PRMedian benchmark · R1 69.6% · R2 73.7% · TechEd 71.4%". Before that the number appeared only in a tooltip two levels deep, so a reader seeing "−41.0 pp" had no way to tell whether the panel had been measured against 30% or 70%. The strip carries the numbers only; the rule behind them is on its hover text and in the Ratio Guide rather than repeated as a paragraph on the page. The Deviation cell's own hover text now also names the benchmark and the row's own Pass Rate.
+
 ### Deviation from PRMedian
 
 How far a panelist's Pass Rate in a round sits from that round's PRMedian, in percentage points.
@@ -232,9 +234,13 @@ Five R1 panelists, each with at least 5 R1 interviews, have R1 Pass Rates of 10%
 
 For panelist C, whose 6 passes resolved to 3 Selected, 2 Rejected and 1 Pending, Hit Ratio is 3 ÷ 6 = 50% with pending included, or 3 ÷ 5 = 60% with pending excluded.
 
-## Verdict
+## Panel Score
 
-Each row gets a Verdict: a 0–100 composite score shown as **Good** (75–100), **OK** (50–74) or **Bad** (0–49). Rows under 5 interviews show **Low sample**, and rows the score cannot be computed for show **Insufficient data**. The score replaced the earlier rule-based Efficiency bands (Very Good, Good, Needs Improvement), which are no longer in the code.
+Each row gets a Panel Score: a 0–100 composite, shown as the number and nothing else.
+
+**The score carries no label** (product decision, 16 Dec 2026). The earlier Good / OK / Bad bands are gone from the UI and from the API, and so is the green / amber / red colouring that carried the same judgement by another route. The app reports what a panel's numbers are; it does not tell anyone whether a panel is good. The column reads **Panel Score**, the cell shows the figure, and the popover shows the four inputs behind it.
+
+What survives is a statement about the *data*, not the panel: rows under 5 interviews are marked **low sample** next to the score, and rows the score cannot be computed for read **Not scored**. The score replaced the earlier rule-based Efficiency bands (Very Good, Good, Needs Improvement), which are no longer in the code.
 
 ### Composite score
 
@@ -261,21 +267,47 @@ Hit Ratio has the highest weight on purpose. A panel that passes more than its p
 
 This keeps Downstream about the very next gate, so it measures something different from Hit Ratio, which looks at the final outcome.
 
-### Label rules
+### Score status
 
-The checks run in this order:
+The API returns a `status` alongside the score. It reports how much data the score rests on, and never ranks the panel:
 
-| Condition | Label | Score shown |
+| Condition | `status` | What the cell shows |
 | --- | --- | --- |
-| Interviews < 5 | Low sample (grey, dashed circle) | Shown in the popover as provisional |
-| Hit Ratio, Calibration or Downstream cannot be computed | Insufficient data (grey) | — |
-| Score ≥ 75 | Good (green, check) | Yes |
-| 50 ≤ Score < 75 | OK (amber, dash) | Yes |
-| Score < 50 | Bad (red, warning triangle) | Yes |
+| Interviews < 5 | `LOW_SAMPLE` | The score, with "low sample" beside it; the popover repeats the warning |
+| Hit Ratio, Calibration or Downstream cannot be computed | `INSUFFICIENT_DATA` | "Not scored" |
+| Otherwise | `SCORED` | The score |
 
-An input cannot be computed when the row has no passes, no final outcomes, or a PRMedian of 0. Each band has its own icon as well as a colour, so the label never depends on colour alone.
+An input cannot be computed when the row has no passes, no final outcomes, or a PRMedian of 0.
 
-Clicking a Verdict opens a popover with the score, where it falls on the 0 / 50 / 75 / 100 bands, and a bar for each of the four inputs. Sorting the Verdict column sorts by score, with blank scores always last.
+Clicking a Panel Score opens a popover with the score on a 0 / 50 / 75 / 100 track and a bar for each of the four inputs. Sorting the Panel Score column sorts by score, with blank scores always last.
+
+### Where colour is allowed
+
+The **Panel Score cell stays neutral**: a tinted chip in the table would grade the panel at a glance, which is the thing removing the band was for.
+
+Colour lives inside the breakdown popover, which a reader opens one row at a time. The score ring and each input bar are tinted by where that value falls on the 0 / 50 / 75 / 100 scale, so you can see which input is moving the score. No words accompany the colour.
+
+The **Deviation from PRMedian bar keeps its original colouring** by magnitude (within ±10 pp good, within ±20 pp watch, beyond that poor). A neutral version and a navy/orange diverging version were both tried on 16 Dec 2026 and the original read better, so it stands on the user's call. Pass / Fail marks on an individual interview inside a row expansion also keep their colour: those report what happened in one interview, not a view of the panel.
+
+The four input labels in the popover are kept short enough to stay on one line at its 280px width — "Hit Ratio (40%)", "PRMedian Calibration (25%)", "Cleared next round (25%)", "Sample size (10%)" — with the full definition on hover and in the Ratio Guide.
+
+### The reading
+
+The popover closes with a short plain-language **Reading** of the row (16 Dec 2026), in place of the note that used to explain the weighting. It is assembled from three sentences, in this order:
+
+| Part | Drawn from | Wording |
+| --- | --- | --- |
+| How the bar compares | Deviation | Within ±5 pp "about the same rate as its peers"; ±5 to ±20 pp "slightly fewer / slightly more"; beyond ±20 pp "far fewer / far more" |
+| Whether the passes hold up | Hit Ratio | ≥ 65% "most … are selected in the end"; 40–64% "about half"; < 40% "few". With no resolved outcomes it says so instead, and distinguishes a panel that passed nobody from one whose passes are all still pending |
+| Where they are lost | Cleared next round vs Hit Ratio | Only when the two disagree by 25 points or more: "they mostly clear the next round, so they are being lost later" or "the next round is where most of them are lost" |
+
+A closing line names what is worth raising: both when the panel is far from its peers *and* its passes are falling away, one or the other when only one holds, and nothing at all when neither does. Under 5 interviews it adds that the reading is provisional.
+
+Three rules govern the wording, and a change to `panelReading` in `ResultsGrid.tsx` should keep them:
+
+1. **It is built from Deviation, Hit Ratio and cleared-next-round, never from the Panel Score itself.** Those three are plain arithmetic over the row's own interviews; the composite's weights have never been checked against hiring outcomes.
+2. **Every sentence is an observation about the numbers, and the closing line asks for a conversation, not an action.** The app does not decide anything about a panel.
+3. **No pronouns for the panelist.** The row is "this panel"; a name does not tell you anyone's pronouns.
 
 ### Worked example (continued)
 
@@ -287,15 +319,19 @@ Panelist C from the ratios example takes R1 only: 12 interviews, 6 passes, Pass 
 | Calibration | 100 − (0 ÷ 50 × 100) | 100 | 25.0 |
 | Downstream | 4 ÷ 6 × 100 | 66.7 | 16.7 |
 | Sample | 12 ÷ 10, capped at 100 | 100 | 10.0 |
-| **Score** | | | **76 → Good** |
+| **Score** | | | **76** |
 
-Panelist A (10% against the same 50% median, Deviation −40 pp) scores 100 − (40 ÷ 50 × 100) = 20 on Calibration. With everything else equal to C, that takes 20 points off, and A's score drops to 56 (OK). A's Hit Ratio and Downstream then decide whether A falls further.
+Panelist A (10% against the same 50% median, Deviation −40 pp) scores 100 − (40 ÷ 50 × 100) = 20 on Calibration. With everything else equal to C, that takes 20 points off, and A's score drops to 56. A's Hit Ratio and Downstream then decide whether A falls further.
 
-The weights and thresholds are a proposal from VERDICT\_TABLE\_SPEC.md §3 and have not been validated against outcomes. Someone who knows the bench should review a verdict before it drives a scheduling or feedback decision.
+The weights are a proposal from VERDICT\_TABLE\_SPEC.md §3 and have not been validated against hiring outcomes. That is part of why the score is reported without a label: it is a summary of four numbers, and someone who knows the bench should read it alongside those four before it drives a scheduling or feedback decision.
 
 ## Custom ratio formulas
 
 Users can add their own ratio columns from the Ratio Guide by giving each one a name, an arithmetic formula, a number of decimals and a suffix. These columns are computed in the browser from the row's values, and they sort like any other column.
+
+**Panel Stats and Recruiter Stats each have their own Ratio Guide and their own columns** (16 Dec 2026). The button sits in the header of both tables and opens the guide for whichever tab is showing. Columns are kept per tab rather than shared, because the two tables expose different variables: a formula written against `Passes` and `PRMedian` has nothing to read on a recruiter row. A formula is validated against the sample values for its own tab, so a recruiter formula is not rejected for naming a variable that only Panel Stats has.
+
+### Panel Stats variables
 
 | Variable | Value per row |
 | --- | --- |
@@ -320,6 +356,23 @@ A formula is accepted only if it passes three checks:
 
 If a formula uses a variable that is blank for a row, such as ClearedR2 when Round is not grouped, the cell shows a placeholder. The blank is not treated as 0.
 
+### Recruiter Stats variables
+
+| Variable | Value per row |
+| --- | --- |
+| Candidates | Candidates credited to this recruiter in the period |
+| Interviews | All their interviews; R1Interviews, R2Interviews, TechEdInterviews for the split |
+| R1Candidates, R2Candidates, TechEdCandidates | Candidates with a result in that round |
+| R1Cleared, R2Cleared, TechEdSelected | Of those, how many passed |
+| R1ClearRate, R2ClearRate, TechEdClearRate | The clear rates, as numbers (blank when nobody reached the round) |
+| Selected, Rejected, Pending | Final outcome counts |
+| ConversionRate | Conversion Rate % (blank when nothing has resolved) |
+| Joined, DroppedAfterSelect, DocumentMismatch, StatusRejected, InProgress | The five Final Status group counts |
+| RejectedAtR1, RejectedAtR2, RejectedAtTechEd | Rejected candidates by the round whose fail decided it |
+| Mismatches | Interviews scheduled by someone other than the candidate's recruiter |
+
+Example: `Selected / Candidates * 100` gives an end-to-end yield per recruiter, which is stricter than Conversion Rate because it keeps pending candidates in the denominator.
+
 ## Dashboard behaviour
 
 The dashboard at `/dashboard` has a filter bar, four KPI cards and a results grid. Each Group By option answers a different question, so each has its own rows, columns and expansion.
@@ -330,7 +383,7 @@ The dashboard at `/dashboard` has a filter bar, four KPI cards and a results gri
 | --- | --- | --- |
 | Group By | Panelist (default), Skill, Round, Director | Picks one of the four views below |
 | Time Period | Last 30 Days (default), Month, Quarter, Custom range | Month is a calendar-month picker. Quarter is a calendar quarter (Q1 = Jan–Mar). Custom range takes a from and a to date. After a new Excel upload the period widens to cover the file's dates, so the data is not hidden. |
-| Include pending in Hit Ratio | Off (default) or On | When on, pending candidates count as not selected in Hit Ratio and in the Verdict |
+| Include pending in Hit Ratio | Off (default) or On | When on, pending candidates count as not selected in Hit Ratio and in the Panel Score |
 | Search | Free text | Filters the visible rows. It does not change PRMedian, which is always computed over all panelists in each round for the selected period. |
 
 ### Group By Panelist
@@ -347,7 +400,7 @@ The dashboard at `/dashboard` has a filter bar, four KPI cards and a results gri
 | Deviation from PRMedian | Pass Rate − PRMedian, signed, in pp |
 | Selected | Final selects among the panelist's passes |
 | Hit Ratio | Selected ÷ the panelist's resolved passes |
-| Verdict | Good, OK, Bad, Low sample or Insufficient data |
+| Panel Score | The 0–100 score, or "Not scored"; "low sample" beside it under 5 interviews |
 
 Expanding a row shows the **Round breakdown**, one line per round the panelist took:
 
@@ -373,7 +426,7 @@ Below it, the interview list shows each interview with candidate, skill, round, 
 | Selected | Final selects |
 | Hit Ratio | Selected ÷ resolved passes |
 
-Expanding a skill lists its panelists with Interviews, Pass Rate, Deviation from PRMedian, Hit Ratio and Verdict. A high Interviews per Panel figure, or a skill that depends on one or two panels, suggests adding panels for it.
+Expanding a skill lists its panelists with Interviews, Pass Rate, Deviation from PRMedian, Hit Ratio and Panel Score. A high Interviews per Panel figure, or a skill that depends on one or two panels, suggests adding panels for it.
 
 ### Group By Round
 
@@ -402,7 +455,7 @@ The round rows give the overall funnel: how many interviews each round takes and
 | Pass Rate | Passes ÷ Interviews |
 | Hit Ratio | Selected ÷ resolved passes |
 
-Expanding a director lists each of their panelists with Skills, Interviews, Pass Rate, Deviation from PRMedian, Hit Ratio and Verdict.
+Expanding a director lists each of their panelists with Skills, Interviews, Pass Rate, Deviation from PRMedian, Hit Ratio and Panel Score.
 
 The mapping from panelist to director comes from the director API, whose details are still awaited. Until that API exists, every panelist rolls up under "Unassigned" in both Excel and API mode. Excel uploads do not carry a director mapping.
 
@@ -486,10 +539,10 @@ The product decisions in this document are settled. Items 1–14 and 16 were bui
 | 4 | Benchmark metric | Selection Rate (Selected ÷ Interviews) | Pass Rate (Passes ÷ Interviews) | Built |
 | 5 | Benchmark | SR Mean: one interview-weighted mean over every row | PRMedian: a true median per round, leaving out Low sample panelists | Built |
 | 6 | Row deviation | Against one benchmark | Interview-weighted average of per-round deviations | Built |
-| 7 | Verdict Calibration | Distance from SR Mean | Distance from PRMedian | Built |
-| 8 | Verdict Downstream | Uses Selected when the row is not split by round, which duplicates Hit Ratio | Cleared-next counted round by round | Built |
+| 7 | Panel Score Calibration | Distance from SR Mean | Distance from PRMedian | Built |
+| 8 | Panel Score Downstream | Uses Selected when the row is not split by round, which duplicates Hit Ratio | Cleared-next counted round by round | Built |
 | 9 | Pending in Hit Ratio | Always included by the dashboard | Excluded by default, with a user toggle | Built |
-| 10 | Panelist grid columns | Panelist, Skills, Rounds, Interviews, Pending, Selected, Rejected, Selection Rate, Hit Ratio, Verdict | Panelist, Skills, Rounds, Interviews, Pass Rate, Deviation from PRMedian, Selected, Hit Ratio, Verdict | Built |
+| 10 | Panelist grid columns | Panelist, Skills, Rounds, Interviews, Pending, Selected, Rejected, Selection Rate, Hit Ratio, Verdict | Panelist, Skills, Rounds, Interviews, Pass Rate, Deviation from PRMedian, Selected, Hit Ratio, Panel Score | Built |
 | 11 | Round breakdown columns | Interviews, Selected, Rejected, Selection Rate, result labels | Round, Interviews, Pass, Reject, Pass Rate, Deviation from PRMedian, Selected | Built |
 | 12 | Group By Skill, Round, Director | The same grid as Panelist | Their own columns and expansions, with Round grouped by round and then skill | Built |
 | 13 | Time Period | Last 30 Days, Last Quarter (90 days), All Time | Last 30 Days, Month, calendar Quarter, Custom range | Built |
@@ -523,7 +576,7 @@ This document is the source of truth for product behaviour. It is kept in the re
 | Interviews per Panel | A skill's interviews ÷ its distinct panelists |
 | Next gate | The round after this one: R2 after R1, TechEd after R2, the final outcome after TechEd |
 | R2 fallback | Optional rule that treats R2 as final when there is no TechEd decision; off by default |
-| Verdict | The 0–100 composite score and its Good, OK or Bad band |
+| Panel Score | The 0–100 composite score, reported without any band or label |
 | Low sample | A row with fewer than 5 interviews; its band is withheld |
 | Recruiter | The `Scheduled By` value on a candidate's earliest R1; credited with all the candidate's interviews and their outcome |
 | Conversion Rate | Of a recruiter's resolved candidates, the share Selected |

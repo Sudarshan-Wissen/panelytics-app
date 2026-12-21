@@ -26,7 +26,7 @@ panelytics:
   # after sign-in. Uploading a file replaces it.
   ingestion:
     default-workbook:
-      location: ${PANELYTICS_DEFAULT_WORKBOOK:classpath:sample/Panel_stats.xlsx}
+      location: ${PANELYTICS_DEFAULT_WORKBOOK:classpath:sample/sample_panel_stats.xlsx}
 
 logging:
   level:

@@ -15,7 +15,7 @@ import type {
   UploadResponse,
 } from '../api/types';
 import { RatioGuideModal } from '../features/landing';
-import type { CustomRatioColumn } from '../utils/customRatio';
+import type { CustomRatioColumn, CustomRatioScope } from '../utils/customRatio';
 import {
   GROUP_DIMENSION,
   GROUP_LABEL,
@@ -90,16 +90,25 @@ export function DashboardPage() {
   const [recruiterLoading, setRecruiterLoading] = useState(false);
   const [recruiterError, setRecruiterError] = useState<string | null>(null);
 
+  // Custom ratio columns are kept per tab, not shared: the two tables expose different variables
+  // (a panel row has Passes and PRMedian, a recruiter row has Candidates and ConversionRate), so a
+  // formula written for one would evaluate to "—" on the other. The id counter is shared, which
+  // keeps every column id unique across both lists.
   const [customColumns, setCustomColumns] = useState<CustomRatioColumn[]>([]);
+  const [recruiterCustomColumns, setRecruiterCustomColumns] = useState<CustomRatioColumn[]>([]);
   const customColIdRef = useRef(0);
+
+  const ratioGuideScope: CustomRatioScope = activeTab === 'recruiters' ? 'recruiter' : 'panel';
+  const setColumnsForScope = ratioGuideScope === 'recruiter' ? setRecruiterCustomColumns : setCustomColumns;
 
   const handleAddCustomColumn = (column: Omit<CustomRatioColumn, 'id'>) => {
     customColIdRef.current += 1;
-    setCustomColumns((cols) => [...cols, { ...column, id: customColIdRef.current }]);
+    const id = customColIdRef.current;
+    setColumnsForScope((cols) => [...cols, { ...column, id }]);
   };
 
   const handleRemoveCustomColumn = (id: number) => {
-    setCustomColumns((cols) => cols.filter((c) => c.id !== id));
+    setColumnsForScope((cols) => cols.filter((c) => c.id !== id));
   };
 
   // On arrival, pick up whatever workbook the backend already holds — the startup sample
@@ -753,6 +762,8 @@ export function DashboardPage() {
             error={recruiterError}
             period={period}
             includePending={includePending}
+            customColumns={recruiterCustomColumns}
+            onOpenRatioGuide={() => setIsRatioGuideOpen(true)}
           />
         )}
 
@@ -774,7 +785,8 @@ export function DashboardPage() {
       <RatioGuideModal
         isOpen={isRatioGuideOpen}
         onClose={() => setIsRatioGuideOpen(false)}
-        customColumns={customColumns}
+        scope={ratioGuideScope}
+        customColumns={ratioGuideScope === 'recruiter' ? recruiterCustomColumns : customColumns}
         onAddCustomColumn={handleAddCustomColumn}
         onRemoveCustomColumn={handleRemoveCustomColumn}
       />

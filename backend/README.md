@@ -43,8 +43,11 @@ pure `domain/` classes with their own tests:
   by default (`FinalSelectSettings`); an R2 pass with no TechEd yet is Pending.
 - `PassRateBenchmark` — PRMedian per round (median Pass Rate of panelists
   with ≥ 5 interviews in that round) and the interview-weighted row deviation.
-- `VerdictScorer` — the 40/25/25/10 composite, Good/OK/Bad bands, Low sample
-  gate. Computed server-side so a future report shows the same Verdict.
+- `VerdictScorer` — the 40/25/25/10 composite behind the Panel Score, plus the
+  Low-sample gate. Computed server-side so a future report shows the same score.
+  It returns a number and a `ScoreStatus` (SCORED / LOW_SAMPLE /
+  INSUFFICIENT_DATA) describing the data; there are deliberately no Good/OK/Bad
+  bands (product decision, 16 Dec 2026).
 - `StatsAggregator` — per-round final outcomes and cleared-next counts
   (`RoundBreakdown`), distinct panels per row and per skill.
 
@@ -103,8 +106,8 @@ the rules above.
 | Method | Path | Purpose |
 |---|---|---|
 | `POST` | `/api/uploads` | Upload the same two-sheet R1/R2 + TechEd workbook the original tool accepted (the real export names its sheets `R1_R2` and `TechEd`). `multipart/form-data`: `file`, `r1r2Sheet`, `techEdSheet` (optional). Session-based, not persisted — see note below. |
-| `GET` | `/api/uploads/current` | The workbook stats are served from: `{filename, rowCount, defaultWorkbook, earliestInterviewDate, latestInterviewDate}`, or `204` when none. `defaultWorkbook` is true for the startup workbook from `panelytics.ingestion.default-workbook.location` (dev: the bundled `classpath:sample/Panel_stats.xlsx`; off elsewhere unless `PANELYTICS_DEFAULT_WORKBOOK` is set), which the first upload replaces. |
-| `GET` | `/api/stats` | One row per bucket of the `groupBy` (comma-separated `PANELIST,SKILL,ROUND,DIRECTOR`). Query params: `period` (`YTD`\|`QTD`\|`YTY`, overrides `from`/`to`), `from`/`to` (ISO dates), `includePending` (default `false`: pending candidates left out of Hit Ratio), `r2Fallback` (default `false`), `finalStatusJoined` (default `true`). Each row carries `passRatePct`, `deviationPp`, `prMedianPct`, `verdict` (score, band, inputs), `panelCount`, `panelsBySkill`, and a per-round breakdown (`r1`/`r2`/`techEd`: interviews, passes, rejects, pass rate, deviation, PRMedian, selected). |
+| `GET` | `/api/uploads/current` | The workbook stats are served from: `{filename, rowCount, defaultWorkbook, earliestInterviewDate, latestInterviewDate}`, or `204` when none. `defaultWorkbook` is true for the startup workbook from `panelytics.ingestion.default-workbook.location` (dev: the bundled `classpath:sample/sample_panel_stats.xlsx`; off elsewhere unless `PANELYTICS_DEFAULT_WORKBOOK` is set), which the first upload replaces. |
+| `GET` | `/api/stats` | One row per bucket of the `groupBy` (comma-separated `PANELIST,SKILL,ROUND,DIRECTOR`). Query params: `period` (`YTD`\|`QTD`\|`YTY`, overrides `from`/`to`), `from`/`to` (ISO dates), `includePending` (default `false`: pending candidates left out of Hit Ratio), `r2Fallback` (default `false`), `finalStatusJoined` (default `true`). Each row carries `passRatePct`, `deviationPp`, `prMedianPct`, `verdict` (score, status, inputs — the Panel Score), `panelCount`, `panelsBySkill`, and a per-round breakdown (`r1`/`r2`/`techEd`: interviews, passes, rejects, pass rate, deviation, PRMedian, selected). |
 | `GET` | `/api/stats/rows` | The interviews behind one aggregated row (row expansion). |
 | `GET` | `/api/pending` | Candidates with no final outcome yet, with the panelist who passed them in their latest round, the last round passed and days waiting — longest wait first. |
 | `GET` | `/api/recruiters/stats` | The Recruiters tab: one row per recruiter (`Scheduled By` on the candidate's earliest R1, worked out over all loaded data; the export's `Not Scheduled` counts as no recruiter), with candidates, interviews (R1/R2/TechEd), per-candidate R1/R2/TechEd clear rates, Selected/Rejected/Pending, `conversionRatePct`, the five Final Status counts (`statusJoined`, `statusDroppedAfterSelect`, `statusDocumentMismatch`, `statusRejected`, `statusInProgress`, with `finalStatusAvailable`), top drop-off and recruiter mismatches. Same `period`/`from`/`to`/`includePending`/`r2Fallback`/`finalStatusJoined` params and defaults as `/api/stats`. See `docs/PRD_RECRUITER_ANALYSIS.md`. |

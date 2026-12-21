@@ -42,14 +42,14 @@ class SampleWorkbookCoverageTest {
     private static final FinalSelectSettings SETTINGS = FinalSelectSettings.defaults();
 
     private static List<InterviewRow> sampleRows() throws Exception {
-        try (InputStream in = SampleWorkbookCoverageTest.class.getResourceAsStream("/sample/Panel_stats.xlsx")) {
+        try (InputStream in = SampleWorkbookCoverageTest.class.getResourceAsStream("/sample/sample_panel_stats.xlsx")) {
             return new ExcelUploadAdapter(in, "R1_R2", "TechEd").fetch();
         }
     }
 
     private static StatsService statsService(List<InterviewRow> rows) {
         ExcelUploadStore store = new ExcelUploadStore();
-        store.replace("Panel_stats.xlsx", rows);
+        store.replace("sample_panel_stats.xlsx", rows);
         return new StatsService(mock(InterviewRepository.class), mock(PanelistRepository.class), store);
     }
 
@@ -119,20 +119,33 @@ class SampleWorkbookCoverageTest {
         assertFalse(service.getPending(FROM, TO, SETTINGS, LocalDate.now()).isEmpty(), "the Pending tab has rows");
     }
 
-    /** The Verdict is the headline per-row signal, so every band it can show must be reachable. */
+    /**
+     * The Panel Score is the headline per-row signal, so every score status it can show must be
+     * reachable, and the scores themselves must span the range rather than bunching up.
+     */
     @Test
-    void everyVerdictBandAndASpreadOfDeviationsOccur() throws Exception {
+    void everyScoreStatusAndASpreadOfScoresAndDeviationsOccur() throws Exception {
         var stats = statsService(sampleRows())
                 .computeStats(FROM, TO, EnumSet.of(GroupDimension.PANELIST), SETTINGS, false);
         var rows = stats.rows().stream()
                 .map(r -> com.wissen.panelytics.api.dto.AggregatedRowResponse.from(r, stats.benchmark()))
                 .toList();
 
-        Set<String> bands = rows.stream()
-                .map(r -> r.verdict() == null ? "NONE" : r.verdict().band())
+        Set<String> statuses = rows.stream()
+                .map(r -> r.verdict() == null ? "NONE" : r.verdict().status())
                 .collect(Collectors.toSet());
-        assertTrue(bands.containsAll(Set.of("GOOD", "OK", "BAD", "LOW_SAMPLE", "INSUFFICIENT_DATA")),
-                "every Verdict band should be demonstrable, got " + bands);
+        assertTrue(statuses.containsAll(Set.of("SCORED", "LOW_SAMPLE", "INSUFFICIENT_DATA")),
+                "every score status should be demonstrable, got " + statuses);
+
+        // There is no Good/OK/Bad label any more, so the spread is asserted on the numbers: the
+        // sample must still show a weak, a middling and a strong panel.
+        List<Integer> scores = rows.stream()
+                .map(r -> r.verdict() == null ? null : r.verdict().score())
+                .filter(java.util.Objects::nonNull)
+                .toList();
+        assertTrue(scores.stream().anyMatch(sc -> sc < 50), "a panel scoring under 50, got " + scores);
+        assertTrue(scores.stream().anyMatch(sc -> sc >= 50 && sc < 75), "a panel scoring 50-74, got " + scores);
+        assertTrue(scores.stream().anyMatch(sc -> sc >= 75), "a panel scoring 75 or more, got " + scores);
 
         Predicate<Double> big = d -> d != null && Math.abs(d) >= 20;
         assertTrue(rows.stream().anyMatch(r -> big.test(r.deviationPp()) && r.deviationPp() < 0),
@@ -179,6 +192,10 @@ class SampleWorkbookCoverageTest {
         assertTrue(recruiters.stream().anyMatch(r -> r.selected() > 0), "selections");
         assertTrue(recruiters.stream().anyMatch(r -> r.pending() > 0), "candidates still in flight");
         assertTrue(recruiters.stream().anyMatch(r -> r.conversionRatePct() != null), "a computable conversion rate");
+        assertTrue(recruiters.stream().anyMatch(r -> !r.unassigned() && r.conversionRatePct() == null),
+                "a recruiter whose book is all still in flight, so Conversion Rate renders as a dash");
+        assertTrue(recruiters.stream().anyMatch(r -> !r.unassigned() && r.techEdClearRatePct() == null),
+                "a recruiter nobody from whose book reached TechEd, so TechEd Clear renders as a dash");
 
         Set<Round> dropOffs = recruiters.stream().map(RecruiterRow::topDropOff)
                 .filter(java.util.Objects::nonNull).collect(Collectors.toSet());
@@ -202,21 +219,29 @@ class SampleWorkbookCoverageTest {
     }
 
     /**
-     * One candidate, one recruiter (product decision, 15 Dec 2026): no candidate in the sample is
-     * scheduled by two different people, so the recruiter-mismatch flag reads zero here. It exists
-     * for the real export, where about one candidate in forty does have two.
+     * A handful of candidates have their rounds scheduled by different people (16 Dec 2026: the
+     * sample now covers this, where it used to be deliberately absent). The candidate still belongs
+     * to their R1 recruiter; the extra names only show up as the mismatch count in the row
+     * expansion. It stays a minority, as it is in the real export.
      */
     @Test
-    void noCandidateInTheSampleHasTwoRecruiters() throws Exception {
+    void someCandidatesHaveRoundsScheduledByDifferentRecruiters() throws Exception {
         List<InterviewRow> rows = sampleRows();
         Map<String, Set<String>> byCandidate = rows.stream()
                 .filter(r -> RecruiterStatsAggregator.normalize(r.scheduledBy()) != null)
                 .collect(Collectors.groupingBy(InterviewRow::candidate,
                         Collectors.mapping(r -> RecruiterStatsAggregator.normalize(r.scheduledBy()),
                                 Collectors.toSet())));
-        List<String> offenders = byCandidate.entrySet().stream()
-                .filter(e -> e.getValue().size() > 1).map(Map.Entry::getKey).toList();
-        assertTrue(offenders.isEmpty(), "candidates with more than one recruiter: " + offenders);
+        long mixed = byCandidate.values().stream().filter(v -> v.size() > 1).count();
+        assertTrue(mixed > 0, "no candidate demonstrates the recruiter-mismatch flag");
+        assertTrue(mixed < byCandidate.size() / 10,
+                "mismatches should stay a minority, got " + mixed + " of " + byCandidate.size());
+
+        List<RecruiterRow> recruiters = RecruiterStatsAggregator.aggregate(rows,
+                RecruiterStatsAggregator.attribute(rows), SETTINGS, false,
+                RecruiterStatsAggregator.finalStatusAvailable(rows));
+        assertTrue(recruiters.stream().mapToInt(RecruiterRow::recruiterMismatches).sum() > 0,
+                "the mismatch count never reaches a recruiter row");
     }
 
     /** Dates must reach the present, or Last 30 Days and the current month look broken in a demo. */

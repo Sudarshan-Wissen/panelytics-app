@@ -70,7 +70,7 @@ class PanelStatsRegressionTest {
     @Test
     void theScheduledByColumnDoesNotChangePanelOutput() throws Exception {
         List<InterviewRow> withRecruiters;
-        try (InputStream in = PanelStatsRegressionTest.class.getResourceAsStream("/sample/Panel_stats.xlsx")) {
+        try (InputStream in = PanelStatsRegressionTest.class.getResourceAsStream("/sample/sample_panel_stats.xlsx")) {
             withRecruiters = new ExcelUploadAdapter(in, "R1_R2", "TechEd").fetch();
         }
         assertTrue(withRecruiters.stream().anyMatch(r -> r.scheduledBy() != null), "the sample has Scheduled By");
@@ -133,7 +133,7 @@ class PanelStatsRegressionTest {
 
     private static StatsService sampleService() throws Exception {
         List<InterviewRow> rows;
-        try (InputStream in = PanelStatsRegressionTest.class.getResourceAsStream("/sample/Panel_stats.xlsx")) {
+        try (InputStream in = PanelStatsRegressionTest.class.getResourceAsStream("/sample/sample_panel_stats.xlsx")) {
             rows = new ExcelUploadAdapter(in, "R1_R2", "TechEd").fetch();
         }
         return serviceWith(rows);
@@ -141,7 +141,7 @@ class PanelStatsRegressionTest {
 
     private static StatsService serviceWith(List<InterviewRow> rows) {
         ExcelUploadStore store = new ExcelUploadStore();
-        store.replace("Panel_stats.xlsx", rows);
+        store.replace("sample_panel_stats.xlsx", rows);
         return new StatsService(mock(InterviewRepository.class), mock(PanelistRepository.class), store);
     }
 }

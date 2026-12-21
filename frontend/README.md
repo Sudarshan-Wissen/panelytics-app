@@ -56,7 +56,7 @@ session) returns the user to the login page with a notice.
   variables (`PassRate`, `PRMedian`, `Deviation`, `HitRatio`, `Rejects`, …).
 - `src/styles/tokens.css` — design tokens (Shadcn naming; see `CLAUDE.md`).
 
-Pass Rate, PRMedian, Deviation and the Verdict are computed by the backend
+Pass Rate, PRMedian, Deviation and the Panel Score are computed by the backend
 (`domain/PassRateBenchmark`, `domain/VerdictScorer`); the grid displays them
 and does not recompute them.
 
