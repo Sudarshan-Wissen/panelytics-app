@@ -97,8 +97,8 @@ const PANEL_HINT =
 
 /**
  * Recruiter Stats formulas, read back off domain/RecruiterStatsAggregator and
- * service/RecruiterStatsService on 16 Dec 2026. Note the different unit: a recruiter row counts
- * candidates, where a panel row counts interviews.
+ * service/RecruiterStatsService on 16 Dec 2026 (Interviews per hire on 22 Dec 2026). Note the
+ * different unit: a recruiter row counts candidates, where a panel row counts interviews.
  */
 const RECRUITER_FORMULAS: FormulaCard[] = [
   {
@@ -125,6 +125,11 @@ const RECRUITER_FORMULAS: FormulaCard[] = [
     name: 'Conversion rate',
     expr: 'Selected ÷ (Selected + Rejected) × 100',
     note: 'The share of this recruiter’s resolved candidates who were finally selected. Pending candidates join the denominator when "Include pending in Conversion Rate" is on. The outcome rule is the same one panel stats use, so the two tabs reconcile.',
+  },
+  {
+    name: 'Interviews per hire',
+    expr: 'Interviews ÷ Selected',
+    note: 'The panel interviews this recruiter’s candidates took in the period for each candidate finally selected. Every interview counts, including those of candidates who were rejected or are still pending, because that is the panel time the pipeline used. A plain number, not a percentage, and the Include pending checkbox does not change it. Blank when nobody was selected. Pending candidates still to finish raise it in a short period, so compare recruiters over the same period. The KPI card’s overall figure is total interviews ÷ total selected.',
   },
   {
     name: 'Top drop-off',
@@ -154,13 +159,14 @@ const RECRUITER_VARIABLES: VariableRow[] = [
   { name: 'Rejected', desc: 'Candidates finally rejected' },
   { name: 'Pending', desc: 'Candidates with no final outcome yet' },
   { name: 'ConversionRate', desc: 'Conversion rate as a number *' },
+  { name: 'InterviewsPerHire', desc: 'Interviews ÷ Selected, as a number (e.g. 8.4) *' },
   { name: 'Joined', desc: 'Final Status group counts: also DroppedAfterSelect, DocumentMismatch, StatusRejected, InProgress †' },
   { name: 'RejectedAtR1', desc: 'Rejected candidates whose deciding fail was R1 (likewise RejectedAtR2, RejectedAtTechEd)' },
   { name: 'Mismatches', desc: 'Interviews scheduled by someone other than this candidate’s recruiter' },
 ];
 
 const RECRUITER_HINT =
-  '* A rate is blank when its denominator is zero — nobody reached that round, or nothing has resolved yet. A custom ratio referencing one shows "—" for those rows rather than treating it as zero. † The five Final Status counts are all zero when the loaded data has no Final Status column at all, so check the row expansion before reading a zero as "nobody joined".';
+  '* A rate is blank when its denominator is zero — nobody reached that round, nothing has resolved yet, or (for InterviewsPerHire) nobody was selected. A custom ratio referencing one shows "—" for those rows rather than treating it as zero. † The five Final Status counts are all zero when the loaded data has no Final Status column at all, so check the row expansion before reading a zero as "nobody joined".';
 
 export function RatioGuideModal({
   isOpen,

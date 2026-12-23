@@ -64,6 +64,7 @@ const RECRUITER_SAMPLE_VARS: CustomRatioVars = {
   Rejected: 24,
   Pending: 10,
   ConversionRate: 20,
+  InterviewsPerHire: 12,
   Joined: 4,
   DroppedAfterSelect: 1,
   DocumentMismatch: 0,

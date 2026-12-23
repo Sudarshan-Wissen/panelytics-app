@@ -11,6 +11,10 @@ package com.wissen.panelytics.domain.model;
  * @param r1Cleared          candidates whose folded R1 result is a pass (any fail in the round = fail)
  * @param conversionRatePct  Selected ÷ (Selected + Rejected), plus Pending in the denominator when
  *                           the caller asked to include pending
+ * @param interviewsPerHire  Interviews ÷ Selected: panel interviews spent, across every candidate in
+ *                           this recruiter's book for the period, per candidate finally selected. A
+ *                           plain ratio, not a percentage; the Include pending toggle does not touch
+ *                           it. Null when nobody was selected
  * @param finalStatusAvailable whether any loaded TechEd row carries a Final Status at all; false
  *                           for TechEd from Zoho or a sheet without the column, where the five
  *                           status counts below are all zero because the data is absent, not
@@ -44,6 +48,7 @@ public record RecruiterRow(
         int rejected,
         int pending,
         Double conversionRatePct,
+        Double interviewsPerHire,
         boolean finalStatusAvailable,
         int statusJoined,
         int statusDroppedAfterSelect,

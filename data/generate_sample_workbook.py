@@ -74,55 +74,55 @@ TECHED_HEADER = [
 # --------------------------------------------------------------------------------------------
 R1_PANELS = [
     # name,               skills,                  pass_rate, downstream, weight
-    ("Aarti Deshmukh", ["Java Revamped"], 0.62, 0.90, 10),
-    ("Rahul Iyer", ["Java Revamped", "Spring Boot"], 0.58, 0.60, 9),
-    ("Neha Bakshi", ["Python Backend"], 0.60, 0.80, 9),
-    ("Vikram Rao", ["Python Backend"], 0.18, 0.35, 8),
-    ("Sana Qureshi", ["Angular"], 0.88, 0.30, 8),
-    ("Imran Shaikh", ["Angular", "React"], 0.55, 0.55, 8),
-    ("Priya Menon", ["Java Revamped", "Data Engineering"], 0.60, 0.70, 8),
-    ("Kabir Sethi", ["Data Engineering"], 0.56, 0.45, 7),
-    ("Rohit Chandra", ["React"], 0.64, 0.75, 7),
-    ("Farah Siddiqui", ["Spring Boot"], 0.50, 0.65, 6),
+    ("Diana Prince", ["Java Revamped"], 0.62, 0.90, 10),
+    ("Bruce Wayne", ["Java Revamped", "Spring Boot"], 0.58, 0.60, 9),
+    ("Natasha Romanoff", ["Python Backend"], 0.60, 0.80, 9),
+    ("Victor Stone", ["Python Backend"], 0.18, 0.35, 8),
+    ("Selina Kyle", ["Angular"], 0.88, 0.30, 8),
+    ("Steve Rogers", ["Angular", "React"], 0.55, 0.55, 8),
+    ("Wanda Maximoff", ["Java Revamped", "Data Engineering"], 0.60, 0.70, 8),
+    ("Clark Kent", ["Data Engineering"], 0.56, 0.45, 7),
+    ("Barry Allen", ["React"], 0.64, 0.75, 7),
+    ("Carol Danvers", ["Spring Boot"], 0.50, 0.65, 6),
     # Weight 0: reached only through its own block in build(), so no other block can force a pass
     # and spoil the scenario it exists for.
-    ("Anjali Verma", ["Devops Platform"], 0.00, 0.00, 0),  # never passes -> Insufficient data
+    ("Jean Grey", ["Devops Platform"], 0.00, 0.00, 0),  # never passes -> Insufficient data
     ("Tony Stark", ["Java Revamped"], 0.62, 0.90, 0),     # designed: a Panel Score in the upper band
-    ("Omkar Deshpande", ["Data Engineering"], 0.20, 0.25, 0),  # designed: a Panel Score in the lower band
+    ("Oliver Queen", ["Data Engineering"], 0.20, 0.25, 0),  # designed: a Panel Score in the lower band
     # Weight 0 keeps Tarun out of the bulk draw so he stays under 5 interviews and the grid has a
     # Low-sample row to show. He is reached only through the dedicated block in build().
-    ("Tarun Gill", ["Mobile Android"], 0.67, 0.50, 0),
+    ("Hal Jordan", ["Mobile Android"], 0.67, 0.50, 0),
 ]
 
 # Three names appear in both rosters on purpose: a panelist who takes both R1 and R2 is normal on
 # the bench, and the grid's Rounds column and the interview-weighted Deviation both need one.
 R2_PANELS = [
-    ("Meera Joshi", ["Java Revamped", "Spring Boot"], 0.62, 0.75, 9),
-    ("Priya Menon", ["Java Revamped", "Data Engineering"], 0.58, 0.65, 6),
-    ("Imran Shaikh", ["Angular", "React"], 0.60, 0.60, 5),
-    ("Rahul Iyer", ["Spring Boot", "Java Revamped"], 0.56, 0.62, 5),
-    ("Siddharth Nair", ["Python Backend"], 0.55, 0.70, 8),
-    ("Ritu Agarwal", ["Angular", "React"], 0.64, 0.60, 8),
-    ("Arnav Bose", ["Data Engineering"], 0.28, 0.40, 7),
-    ("Deepa Pillai", ["React", "Mobile Android"], 0.58, 0.65, 6),
-    ("Gaurav Khanna", ["Java Revamped"], 0.72, 0.80, 6),
+    ("Barbara Gordon", ["Java Revamped", "Spring Boot"], 0.62, 0.75, 9),
+    ("Wanda Maximoff", ["Java Revamped", "Data Engineering"], 0.58, 0.65, 6),
+    ("Steve Rogers", ["Angular", "React"], 0.60, 0.60, 5),
+    ("Bruce Wayne", ["Spring Boot", "Java Revamped"], 0.56, 0.62, 5),
+    ("Stephen Strange", ["Python Backend"], 0.55, 0.70, 8),
+    ("Kamala Khan", ["Angular", "React"], 0.64, 0.60, 8),
+    ("Arthur Curry", ["Data Engineering"], 0.28, 0.40, 7),
+    ("Jessica Jones", ["React", "Mobile Android"], 0.58, 0.65, 6),
+    ("Matt Murdock", ["Java Revamped"], 0.72, 0.80, 6),
 ]
 
 # TechEd attribution comes only from the R1/R2 sheet's "Teched" column.
-TECHED_PANELS = ["Harsh Kataria", "Dev Bhatia", "Kumarpal Shah", "Ishita Rana", "Nikhil Raut"]
+TECHED_PANELS = ["Bruce Banner", "Peter Parker", "Scott Lang", "Ororo Munroe", "Logan Howlett"]
 
-# Zoya Ansari is kept out of every random draw: her whole book is still in flight, which is what
+# Harley Quinn is kept out of every random draw: her whole book is still in flight, which is what
 # makes Conversion Rate read "—" for one row of the Recruiters tab.
-UNRESOLVED_RECRUITER = "Zoya Ansari"
+UNRESOLVED_RECRUITER = "Harley Quinn"
 
 RECRUITERS = [
-    "Kavya Reddy",
-    "Tanvi Saxena",
-    "Suresh Bhat",
-    "Megha Kulkarni",
-    "Arjun Pillai",
-    "Zoya Ansari",
-    "Devendra Patil",
+    "Pepper Potts",
+    "Lois Lane",
+    "Lucius Fox",
+    "Maria Hill",
+    "Nick Fury",
+    "Harley Quinn",
+    "Phil Coulson",
 ]
 
 # Every round-marker spelling RoundDetector understands, so the detector is exercised end to end.
@@ -135,21 +135,22 @@ EXPERIENCE = ["BEGINNER", "INTERMEDIATE", "EXPERIENCED"]
 PASS_LABELS = ["HIRE", "MUST_HIRE"]
 FAIL_LABELS = ["REJECT", "KNOWLEDGE_GAP"]
 
-CLIENTS = ["Statestreet", "Nomura", "Barclays", "Morgan Stanley", "UBS"]
-SPOCS = ["Kumarpal", "Shreya", "Anand", "Niveditha"]
+# Fictional companies and comic names throughout, so nothing here reads as real data.
+CLIENTS = ["Stark Industries", "Wayne Enterprises", "Oscorp", "LexCorp", "Daily Planet"]
+SPOCS = ["Happy", "Wong", "Jarvis", "Friday"]
 
 OTHER_RECRUITERS = [r for r in RECRUITERS if r != UNRESOLVED_RECRUITER]
 
 FIRST_NAMES = [
-    "Aarav", "Ananya", "Rohan", "Trisha", "Pooja", "Kunal", "Ishaan", "Sneha", "Varun", "Divya",
-    "Nikita", "Manav", "Ritika", "Yash", "Shreya", "Aditya", "Kiran", "Meghna", "Sahil", "Tanya",
-    "Vivek", "Nidhi", "Rajat", "Swati", "Harsh", "Pallavi", "Arjun", "Mitali", "Dhruv", "Komal",
-    "Siddhant", "Aishwarya", "Nitin", "Radhika", "Abhay", "Juhi", "Parth", "Ruchi", "Vishal", "Anita",
+    "Peter", "Bruce", "Diana", "Clark", "Barry", "Wanda", "Natasha", "Steve", "Carol", "Selina",
+    "Kara", "Hal", "Arthur", "Jean", "Scott", "Ororo", "Logan", "Kamala", "Miles", "Gwen",
+    "Victor", "Raven", "Kitty", "Remy", "Sam", "Bucky", "Matt", "Jessica", "Luke", "Danny",
+    "Frank", "Elektra", "Dick", "Jason", "Tim", "Damian", "Zatanna", "Billy", "Kate", "Wally",
 ]
 LAST_NAMES = [
-    "Trivedi", "Nambiar", "Wadhwa", "Chandra", "Bhagat", "Mathur", "Saxena", "Kulkarni", "Rane", "Prasad",
-    "Chauhan", "Dixit", "Bajaj", "Mahajan", "Kamath", "Sinha", "Tandon", "Purohit", "Lal", "Varma",
-    "Hegde", "Bhandari", "Sood", "Naik", "Rastogi", "Jaiswal", "Kaul", "Ahuja", "Barve", "Dutta",
+    "Parker", "Wayne", "Prince", "Kent", "Allen", "Maximoff", "Romanoff", "Rogers", "Danvers", "Kyle",
+    "Jordan", "Curry", "Grey", "Summers", "Munroe", "Howlett", "Khan", "Morales", "Stacy", "Stone",
+    "Pryde", "LeBeau", "Wilson", "Barnes", "Murdock", "Jones", "Cage", "Rand", "Castle", "Grayson",
 ]
 
 
@@ -220,7 +221,7 @@ class Gen:
 
 
 def weighted_pick(rng, panels, skill=None):
-    """Picks a panel for `skill`. Weight 0 means "only when asked for by skill" — see Tarun Gill."""
+    """Picks a panel for `skill`. Weight 0 means "only when asked for by skill" — see Hal Jordan."""
     pool = [p for p in panels if skill is not None and skill in p[1]]
     if not pool:
         pool = [p for p in panels if p[4] > 0]
@@ -345,43 +346,43 @@ def build(g: Gen) -> list[dict]:
     # Only these three take random candidates. The other recruiters have a designed book below, so
     # that each one demonstrates a different shape (a different Top drop-off, an unresolved
     # pipeline, a book that never reaches TechEd) instead of all converging on the same average.
-    bulk_recruiters = ["Tanvi Saxena", "Arjun Pillai", "Suresh Bhat"]
+    bulk_recruiters = ["Lois Lane", "Nick Fury", "Lucius Fox"]
     for _ in range(300):
         recruiter = rng.choices(bulk_recruiters, weights=[10, 8, 6])[0]
         results.append(run_candidate(g, recruiter=recruiter))
 
-    # A strong panel: Aarti Deshmukh's candidates mostly clear the next gate and mostly land an
+    # A strong panel: Diana Prince's candidates mostly clear the next gate and mostly land an
     # offer, which is what a Panel Score in the upper band looks like.
     for _ in range(18):
-        results.append(run_candidate(g, recruiter="Kavya Reddy", skill="Java Revamped",
+        results.append(run_candidate(g, recruiter="Pepper Potts", skill="Java Revamped",
                                      force_r1_pass=True, force_r2_pass=True, advance=1.0,
                                      teched_rate=0.95, select_rate=0.85))
 
     # ---- recruiter shapes -------------------------------------------------------------------
-    # Suresh Bhat: a pipeline that mostly dies at R1 -> Top drop-off R1, low conversion.
+    # Lucius Fox: a pipeline that mostly dies at R1 -> Top drop-off R1, low conversion.
     for _ in range(26):
-        results.append(run_candidate(g, recruiter="Suresh Bhat", force_r1_pass=rng.random() < 0.22))
-    # Megha Kulkarni: candidates clear R1 but stall at R2 -> Top drop-off R2.
+        results.append(run_candidate(g, recruiter="Lucius Fox", force_r1_pass=rng.random() < 0.22))
+    # Maria Hill: candidates clear R1 but stall at R2 -> Top drop-off R2.
     for _ in range(22):
-        results.append(run_candidate(g, recruiter="Megha Kulkarni", skill="Data Engineering",
+        results.append(run_candidate(g, recruiter="Maria Hill", skill="Data Engineering",
                                      force_r1_pass=True, advance=0.95, teched_rate=0.35))
-    # Kavya Reddy: candidates reach TechEd and are decided there -> Top drop-off TechEd, and the
+    # Pepper Potts: candidates reach TechEd and are decided there -> Top drop-off TechEd, and the
     # only recruiter with enough TechEd volume for a meaningful TechEd clear rate.
     for _ in range(26):
-        results.append(run_candidate(g, recruiter="Kavya Reddy", force_r1_pass=True,
+        results.append(run_candidate(g, recruiter="Pepper Potts", force_r1_pass=True,
                                      force_r2_pass=True, advance=1.0, teched_rate=1.0,
                                      select_rate=0.42))
-    # Zoya Ansari: everything still in flight -> no resolved candidates, Conversion Rate reads "—".
+    # Harley Quinn: everything still in flight -> no resolved candidates, Conversion Rate reads "—".
     for _ in range(6):
         name, email = g.candidate()
         when = g.a_date()
-        g.r1r2_row("Rahul Iyer", email, when, "HIRE", "R1 Spring Boot",
-                   scheduled_by="Zoya Ansari", teched=rng.choice(TECHED_PANELS))
-        results.append({"email": email, "recruiter": "Zoya Ansari", "r1": True, "r2": None,
-                        "teched": None, "final_status": "", "r1_panelist": "Rahul Iyer"})
-    # Devendra Patil: a small book, nobody reaching TechEd -> TechEd clear rate reads "—".
+        g.r1r2_row("Bruce Wayne", email, when, "HIRE", "R1 Spring Boot",
+                   scheduled_by="Harley Quinn", teched=rng.choice(TECHED_PANELS))
+        results.append({"email": email, "recruiter": "Harley Quinn", "r1": True, "r2": None,
+                        "teched": None, "final_status": "", "r1_panelist": "Bruce Wayne"})
+    # Phil Coulson: a small book, nobody reaching TechEd -> TechEd clear rate reads "—".
     for _ in range(7):
-        results.append(run_candidate(g, recruiter="Devendra Patil", advance=0.5, teched_rate=0.0))
+        results.append(run_candidate(g, recruiter="Phil Coulson", advance=0.5, teched_rate=0.0))
 
     # Candidates every row of which says "Not Scheduled" -> they fall to the Unassigned row.
     for _ in range(9):
@@ -390,31 +391,31 @@ def build(g: Gen) -> list[dict]:
     # A blank "Scheduled By" on R1, named on the next R1 row: the recruiter falls through to it.
     name, email = g.candidate()
     d0 = date(2026, 8, 4)
-    g.r1r2_row("Neha Bakshi", email, d0, "KNOWLEDGE_GAP", "R1 Python Backend",
-               scheduled_by="", teched="Dev Bhatia")
-    g.r1r2_row("Neha Bakshi", email, d0 + timedelta(days=12), "HIRE", "Round 1 Python Backend",
-               scheduled_by="Arjun Pillai", teched="Dev Bhatia")
-    results.append({"email": email, "recruiter": "Arjun Pillai", "r1": True, "r2": None,
-                    "teched": None, "final_status": "", "r1_panelist": "Neha Bakshi",
+    g.r1r2_row("Natasha Romanoff", email, d0, "KNOWLEDGE_GAP", "R1 Python Backend",
+               scheduled_by="", teched="Peter Parker")
+    g.r1r2_row("Natasha Romanoff", email, d0 + timedelta(days=12), "HIRE", "Round 1 Python Backend",
+               scheduled_by="Nick Fury", teched="Peter Parker")
+    results.append({"email": email, "recruiter": "Nick Fury", "r1": True, "r2": None,
+                    "teched": None, "final_status": "", "r1_panelist": "Natasha Romanoff",
                     "note": "blank Scheduled By falls through to the next R1"})
     g.notes["blank_scheduled_by"] = email
 
     # A candidate named only on their R2 row: no R1 recruiter, so attribution falls back to R2.
     name, email = g.candidate()
     d0 = date(2026, 9, 7)
-    g.r1r2_row("Imran Shaikh", email, d0, "HIRE", "R-1 Angular",
-               scheduled_by="Not Scheduled", teched="Ishita Rana")
-    g.r1r2_row("Ritu Agarwal", email, d0 + timedelta(days=11), "HIRE", "2nd Round Angular",
-               scheduled_by="Tanvi Saxena", teched="Ishita Rana")
-    results.append({"email": email, "recruiter": "Tanvi Saxena", "r1": True, "r2": True,
-                    "teched": None, "final_status": "", "r1_panelist": "Imran Shaikh",
+    g.r1r2_row("Steve Rogers", email, d0, "HIRE", "R-1 Angular",
+               scheduled_by="Not Scheduled", teched="Ororo Munroe")
+    g.r1r2_row("Kamala Khan", email, d0 + timedelta(days=11), "HIRE", "2nd Round Angular",
+               scheduled_by="Lois Lane", teched="Ororo Munroe")
+    results.append({"email": email, "recruiter": "Lois Lane", "r1": True, "r2": True,
+                    "teched": None, "final_status": "", "r1_panelist": "Steve Rogers",
                     "note": "recruiter taken from R2 because no R1 row names one"})
     g.notes["r2_fallback_recruiter"] = email
 
     # Recruiter mismatch: R1 and R2 scheduled by different people. The candidate stays with their
     # R1 recruiter and the row expansion flags the mismatch. Common in the real export.
-    for first, second in [("Kavya Reddy", "Tanvi Saxena"), ("Tanvi Saxena", "Suresh Bhat"),
-                          ("Megha Kulkarni", "Kavya Reddy"), ("Arjun Pillai", "Megha Kulkarni")]:
+    for first, second in [("Pepper Potts", "Lois Lane"), ("Lois Lane", "Lucius Fox"),
+                          ("Maria Hill", "Pepper Potts"), ("Nick Fury", "Maria Hill")]:
         results.append(run_candidate(g, recruiter=first, second_recruiter=second,
                                      force_r1_pass=True, advance=1.0))
         g.notes.setdefault("mismatch", results[-1]["email"])
@@ -430,62 +431,62 @@ def build(g: Gen) -> list[dict]:
         recruiter = rng.choice(OTHER_RECRUITERS)
         d0 = g.a_date()
         teched_panelist = rng.choice(TECHED_PANELS)
-        g.r1r2_row("Aarti Deshmukh", email, d0, "HIRE", "First Round Java Revamped",
+        g.r1r2_row("Diana Prince", email, d0, "HIRE", "First Round Java Revamped",
                    scheduled_by=recruiter, teched=teched_panelist)
-        g.r1r2_row("Meera Joshi", email, g.a_date(d0), "MUST_HIRE", "Second Round Java Revamped",
+        g.r1r2_row("Barbara Gordon", email, g.a_date(d0), "MUST_HIRE", "Second Round Java Revamped",
                    scheduled_by=recruiter, teched=teched_panelist)
         results.append({"email": email, "recruiter": recruiter, "r1": True, "r2": True,
-                        "teched": None, "final_status": "", "r1_panelist": "Aarti Deshmukh"})
+                        "teched": None, "final_status": "", "r1_panelist": "Diana Prince"})
 
     # Two R1 rows that disagree: the round folds to a fail.
     name, email = g.candidate()
     d0 = date(2026, 7, 21)
-    g.r1r2_row("Rahul Iyer", email, d0, "HIRE", "R1 Java Revamped",
-               scheduled_by="Kavya Reddy", teched="Harsh Kataria")
-    g.r1r2_row("Priya Menon", email, d0 + timedelta(days=6), "REJECT", "R1 Java Revamped",
-               scheduled_by="Kavya Reddy", teched="Harsh Kataria")
-    results.append({"email": email, "recruiter": "Kavya Reddy", "r1": False, "r2": None,
-                    "teched": None, "final_status": "", "r1_panelist": "Rahul Iyer",
+    g.r1r2_row("Bruce Wayne", email, d0, "HIRE", "R1 Java Revamped",
+               scheduled_by="Pepper Potts", teched="Bruce Banner")
+    g.r1r2_row("Wanda Maximoff", email, d0 + timedelta(days=6), "REJECT", "R1 Java Revamped",
+               scheduled_by="Pepper Potts", teched="Bruce Banner")
+    results.append({"email": email, "recruiter": "Pepper Potts", "r1": False, "r2": None,
+                    "teched": None, "final_status": "", "r1_panelist": "Bruce Wayne",
                     "note": "two R1 rows disagree; the round folds to a fail"})
     g.notes["r1_conflict"] = email
 
     # Two conflicting TechEd decisions for one candidate.
     name, email = g.candidate()
     d0 = date(2026, 9, 2)
-    g.r1r2_row("Neha Bakshi", email, d0, "HIRE", "R1 Python Backend",
-               scheduled_by="Tanvi Saxena", teched="Kumarpal Shah")
-    g.r1r2_row("Siddharth Nair", email, d0 + timedelta(days=9), "HIRE", "R2 Python Backend",
-               scheduled_by="Tanvi Saxena", teched="Kumarpal Shah")
-    g.teched_row(email, d0 + timedelta(days=20), "TechEd Select", "Offer Extended", recruiter="Tanvi Saxena")
-    g.teched_row(email, d0 + timedelta(days=23), "TechED Reject", "CR1 Reject", recruiter="Tanvi Saxena")
-    results.append({"email": email, "recruiter": "Tanvi Saxena", "r1": True, "r2": True,
-                    "teched": None, "final_status": "CR1 Reject", "r1_panelist": "Neha Bakshi",
+    g.r1r2_row("Natasha Romanoff", email, d0, "HIRE", "R1 Python Backend",
+               scheduled_by="Lois Lane", teched="Scott Lang")
+    g.r1r2_row("Stephen Strange", email, d0 + timedelta(days=9), "HIRE", "R2 Python Backend",
+               scheduled_by="Lois Lane", teched="Scott Lang")
+    g.teched_row(email, d0 + timedelta(days=20), "TechEd Select", "Offer Extended", recruiter="Lois Lane")
+    g.teched_row(email, d0 + timedelta(days=23), "TechED Reject", "CR1 Reject", recruiter="Lois Lane")
+    results.append({"email": email, "recruiter": "Lois Lane", "r1": True, "r2": True,
+                    "teched": None, "final_status": "CR1 Reject", "r1_panelist": "Natasha Romanoff",
                     "note": "two conflicting TechEd decisions"})
     g.notes["teched_conflict"] = email
 
     # A TechEd reject whose Final Status says Joined: the Joined rule wins and they read Selected.
     name, email = g.candidate()
     d0 = date(2026, 8, 18)
-    g.r1r2_row("Rohit Chandra", email, d0, "MUST_HIRE", "1st Round React",
-               scheduled_by="Megha Kulkarni", teched="Nikhil Raut")
-    g.r1r2_row("Deepa Pillai", email, d0 + timedelta(days=8), "HIRE", "Round 2 React",
-               scheduled_by="Megha Kulkarni", teched="Nikhil Raut")
-    g.teched_row(email, d0 + timedelta(days=19), "TechEd Reject", "Joined", recruiter="Megha Kulkarni")
-    results.append({"email": email, "recruiter": "Megha Kulkarni", "r1": True, "r2": True,
-                    "teched": True, "final_status": "Joined", "r1_panelist": "Rohit Chandra",
+    g.r1r2_row("Barry Allen", email, d0, "MUST_HIRE", "1st Round React",
+               scheduled_by="Maria Hill", teched="Logan Howlett")
+    g.r1r2_row("Jessica Jones", email, d0 + timedelta(days=8), "HIRE", "Round 2 React",
+               scheduled_by="Maria Hill", teched="Logan Howlett")
+    g.teched_row(email, d0 + timedelta(days=19), "TechEd Reject", "Joined", recruiter="Maria Hill")
+    results.append({"email": email, "recruiter": "Maria Hill", "r1": True, "r2": True,
+                    "teched": True, "final_status": "Joined", "r1_panelist": "Barry Allen",
                     "note": "TechEd reject, Final Status Joined; the Joined rule wins"})
     g.notes["joined_overrides_reject"] = email
 
     # "TechED Scheduled" is excluded on ingest, so the candidate stays Pending.
     name, email = g.candidate()
     d0 = date(2026, 10, 6)
-    g.r1r2_row("Aarti Deshmukh", email, d0, "HIRE", "R1 Java Revamped",
-               scheduled_by="Kavya Reddy", teched="Harsh Kataria")
-    g.r1r2_row("Gaurav Khanna", email, d0 + timedelta(days=7), "HIRE", "R-2 Java Revamped",
-               scheduled_by="Kavya Reddy", teched="Harsh Kataria")
-    g.teched_row(email, d0 + timedelta(days=15), "TechED Scheduled", "", recruiter="Kavya Reddy")
-    results.append({"email": email, "recruiter": "Kavya Reddy", "r1": True, "r2": True,
-                    "teched": None, "final_status": "", "r1_panelist": "Aarti Deshmukh",
+    g.r1r2_row("Diana Prince", email, d0, "HIRE", "R1 Java Revamped",
+               scheduled_by="Pepper Potts", teched="Bruce Banner")
+    g.r1r2_row("Matt Murdock", email, d0 + timedelta(days=7), "HIRE", "R-2 Java Revamped",
+               scheduled_by="Pepper Potts", teched="Bruce Banner")
+    g.teched_row(email, d0 + timedelta(days=15), "TechED Scheduled", "", recruiter="Pepper Potts")
+    results.append({"email": email, "recruiter": "Pepper Potts", "r1": True, "r2": True,
+                    "teched": None, "final_status": "", "r1_panelist": "Diana Prince",
                     "note": "TechED Scheduled is excluded; candidate stays Pending"})
     g.notes["teched_scheduled"] = email
 
@@ -493,26 +494,26 @@ def build(g: Gen) -> list[dict]:
     for _ in range(3):
         name, email = g.candidate()
         d0 = g.a_date()
-        g.r1r2_row("Farah Siddiqui", email, d0, "HIRE", "R1 Spring Boot",
-                   scheduled_by="Arjun Pillai", teched="")
-        g.r1r2_row("Meera Joshi", email, g.a_date(d0), "HIRE", "R2 Spring Boot",
-                   scheduled_by="Arjun Pillai", teched="")
-        g.teched_row(email, g.a_date(d0, (14, 30)), "TechEd Select", "Joined", recruiter="Arjun Pillai")
-        results.append({"email": email, "recruiter": "Arjun Pillai", "r1": True, "r2": True,
-                        "teched": True, "final_status": "Joined", "r1_panelist": "Farah Siddiqui"})
+        g.r1r2_row("Carol Danvers", email, d0, "HIRE", "R1 Spring Boot",
+                   scheduled_by="Nick Fury", teched="")
+        g.r1r2_row("Barbara Gordon", email, g.a_date(d0), "HIRE", "R2 Spring Boot",
+                   scheduled_by="Nick Fury", teched="")
+        g.teched_row(email, g.a_date(d0, (14, 30)), "TechEd Select", "Joined", recruiter="Nick Fury")
+        results.append({"email": email, "recruiter": "Nick Fury", "r1": True, "r2": True,
+                        "teched": True, "final_status": "Joined", "r1_panelist": "Carol Danvers"})
         g.notes["unassigned_teched"] = email
 
     # A TechEd row whose email arrives with a leading newline and upper case: matched after trimming.
     name, email = g.candidate()
     d0 = date(2026, 11, 3)
-    g.r1r2_row("Neha Bakshi", email, d0, "HIRE", "R1 Python Backend",
-               scheduled_by="Kavya Reddy", teched="Dev Bhatia")
-    g.r1r2_row("Siddharth Nair", email, d0 + timedelta(days=6), "HIRE", "R2 Python Backend",
-               scheduled_by="Kavya Reddy", teched="Dev Bhatia")
+    g.r1r2_row("Natasha Romanoff", email, d0, "HIRE", "R1 Python Backend",
+               scheduled_by="Pepper Potts", teched="Peter Parker")
+    g.r1r2_row("Stephen Strange", email, d0 + timedelta(days=6), "HIRE", "R2 Python Backend",
+               scheduled_by="Pepper Potts", teched="Peter Parker")
     g.teched_row("\n" + email.upper(), d0 + timedelta(days=14), "TechED Select", "Offer Extended",
-                 name=name, recruiter="Kavya Reddy")
-    results.append({"email": email, "recruiter": "Kavya Reddy", "r1": True, "r2": True,
-                    "teched": True, "final_status": "Offer Extended", "r1_panelist": "Neha Bakshi",
+                 name=name, recruiter="Pepper Potts")
+    results.append({"email": email, "recruiter": "Pepper Potts", "r1": True, "r2": True,
+                    "teched": True, "final_status": "Offer Extended", "r1_panelist": "Natasha Romanoff",
                     "note": "TechEd email with a leading newline and upper case"})
     g.notes["dirty_email"] = email
 
@@ -524,37 +525,37 @@ def build(g: Gen) -> list[dict]:
 
     # ---- rows the adapter deliberately drops ------------------------------------------------
     name, email = g.candidate()                                    # Result NA
-    g.r1r2_row("Kabir Sethi", email, date(2026, 7, 9), "NA", "R1 Data Engineering",
-               scheduled_by="Tanvi Saxena", teched="Ishita Rana")
+    g.r1r2_row("Clark Kent", email, date(2026, 7, 9), "NA", "R1 Data Engineering",
+               scheduled_by="Lois Lane", teched="Ororo Munroe")
     for set_name in NO_ROUND_SETS:                                 # no round marker
         _, e = g.candidate()
-        g.r1r2_row("Rahul Iyer", e, g.a_date(), "HIRE", set_name,
-                   scheduled_by="Kavya Reddy", teched="Harsh Kataria")
+        g.r1r2_row("Bruce Wayne", e, g.a_date(), "HIRE", set_name,
+                   scheduled_by="Pepper Potts", teched="Bruce Banner")
     _, e = g.candidate()                                           # no interviewer
-    g.r1r2_row("", e, date(2026, 8, 11), "HIRE", "R1 Java Revamped", scheduled_by="Kavya Reddy")
-    g.r1r2_row("Aarti Deshmukh", "", date(2026, 8, 12), "HIRE", "R1 Java Revamped",  # no candidate
-               scheduled_by="Kavya Reddy", teched="Harsh Kataria")
+    g.r1r2_row("", e, date(2026, 8, 11), "HIRE", "R1 Java Revamped", scheduled_by="Pepper Potts")
+    g.r1r2_row("Diana Prince", "", date(2026, 8, 12), "HIRE", "R1 Java Revamped",  # no candidate
+               scheduled_by="Pepper Potts", teched="Bruce Banner")
     _, e = g.candidate()                                           # no date: counts everywhere but coverage
-    g.r1r2_row("Rohit Chandra", e, "", "KNOWLEDGE_GAP", "R1 React", scheduled_by="Devendra Patil")
+    g.r1r2_row("Barry Allen", e, "", "KNOWLEDGE_GAP", "R1 React", scheduled_by="Phil Coulson")
 
     # ---- panels designed to sit at each end of the Panel Score range ------------------------
-    designed_panel(g, results, panelist="Tony Stark", r2_panelist="Meera Joshi",
+    designed_panel(g, results, panelist="Tony Stark", r2_panelist="Barbara Gordon",
                    skill="Java Revamped", interviews=16, passes=10, clear_r2=9,
                    reach_teched=8, selected=7)
-    designed_panel(g, results, panelist="Omkar Deshpande", r2_panelist="Arnav Bose",
+    designed_panel(g, results, panelist="Oliver Queen", r2_panelist="Arthur Curry",
                    skill="Data Engineering", interviews=20, passes=4, clear_r2=1,
                    reach_teched=1, selected=0)
 
     # ---- a thin panel and a panel that never passes anyone ----------------------------------
-    for _ in range(3):   # Tarun Gill: under 5 interviews -> Low sample
+    for _ in range(3):   # Hal Jordan: under 5 interviews -> Low sample
         results.append(run_candidate(g, recruiter=rng.choice(OTHER_RECRUITERS), skill="Mobile Android",
                                      advance=0.3, teched_rate=0.2))
-    for _ in range(12):  # Anjali Verma: 12 interviews, no passes -> Insufficient data
+    for _ in range(12):  # Jean Grey: 12 interviews, no passes -> Insufficient data
         name, email = g.candidate()
-        g.r1r2_row("Anjali Verma", email, g.a_date(), rng.choice(FAIL_LABELS), "R1 Devops Platform",
+        g.r1r2_row("Jean Grey", email, g.a_date(), rng.choice(FAIL_LABELS), "R1 Devops Platform",
                    scheduled_by=rng.choice(OTHER_RECRUITERS), teched=rng.choice(TECHED_PANELS))
         results.append({"email": email, "recruiter": "", "r1": False, "r2": None, "teched": None,
-                        "final_status": "", "r1_panelist": "Anjali Verma"})
+                        "final_status": "", "r1_panelist": "Jean Grey"})
 
     # Every Final Status wording the two workbooks use, so all five groups are populated even if
     # the random draw above misses one.
@@ -565,16 +566,16 @@ def build(g: Gen) -> list[dict]:
         recruiter = rng.choice(OTHER_RECRUITERS)
         d0 = g.a_date()
         teched_panelist = rng.choice(TECHED_PANELS)
-        g.r1r2_row("Priya Menon", email, d0, "HIRE", "R1 Java Revamped",
+        g.r1r2_row("Wanda Maximoff", email, d0, "HIRE", "R1 Java Revamped",
                    scheduled_by=recruiter, teched=teched_panelist)
-        g.r1r2_row("Gaurav Khanna", email, g.a_date(d0), "HIRE", "R2 Java Revamped",
+        g.r1r2_row("Matt Murdock", email, g.a_date(d0), "HIRE", "R2 Java Revamped",
                    scheduled_by=recruiter, teched=teched_panelist)
         rejecting = "reject" in status.lower() or status in ("Documents Not Matched",)
         g.teched_row(email, g.a_date(d0, (10, 25)),
                      "TechEd Reject" if rejecting else "TechEd Select", status, recruiter=recruiter)
         results.append({"email": email, "recruiter": recruiter, "r1": True, "r2": True,
                         "teched": not rejecting, "final_status": status,
-                        "r1_panelist": "Priya Menon"})
+                        "r1_panelist": "Wanda Maximoff"})
 
     return results
 

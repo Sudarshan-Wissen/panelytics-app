@@ -59,6 +59,14 @@
   object-fit: contain;
 }
 
+/* The mark is a single navy colour, which all but disappears on the dark navbar. Dark mode sets it
+   on a white chip, as the login page's brand panel already does, rather than recolouring it. */
+[data-theme='dark'] .logo {
+  background-color: #FFFFFF;
+  border-radius: var(--radius-md);
+  padding: 0.2rem;
+}
+
 .titleGroup {
   display: flex;
   flex-direction: column;

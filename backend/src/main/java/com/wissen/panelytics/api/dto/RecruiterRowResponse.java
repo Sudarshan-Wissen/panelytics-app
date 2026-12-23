@@ -8,7 +8,9 @@ import com.wissen.panelytics.domain.model.RecruiterRow;
  * denominator is zero. The five {@code status*} counts funnel every TechEd "Final Status" wording
  * into five groups (see RecruiterStatsAggregator.FinalStatusGroup); when
  * {@code finalStatusAvailable} is false the data carries no Final Status at all, so they are all
- * zero for want of data. {@code topDropOff} is R1, R2, TECHED or null.
+ * zero for want of data. {@code topDropOff} is R1, R2, TECHED or null. {@code interviewsPerHire}
+ * is a plain ratio (Interviews ÷ Selected), not a percentage, also rounded to one decimal place and
+ * null when nobody was selected.
  */
 public record RecruiterRowResponse(
         String recruiter,
@@ -31,6 +33,7 @@ public record RecruiterRowResponse(
         int rejected,
         int pending,
         Double conversionRatePct,
+        Double interviewsPerHire,
         boolean finalStatusAvailable,
         int statusJoined,
         int statusDroppedAfterSelect,
@@ -65,6 +68,7 @@ public record RecruiterRowResponse(
                 r.rejected(),
                 r.pending(),
                 Rounding.round1(r.conversionRatePct()),
+                Rounding.round1(r.interviewsPerHire()),
                 r.finalStatusAvailable(),
                 r.statusJoined(),
                 r.statusDroppedAfterSelect(),

@@ -82,7 +82,7 @@ yet is `PENDING`. Implemented and tested (`FinalOutcomeResolverTest`).
 ## Build status
 
 The full backend now compiles and its tests pass with `mvn clean test`
-(161 tests, verified 15 Dec 2026, including `SecurityConfigTest` for sign-in), and the app has been run end to end
+(164 tests, verified 22 Dec 2026, including `SecurityConfigTest` for sign-in), and the app has been run end to end
 against the sample workbook, which is bundled at
 `backend/src/main/resources/sample/sample_panel_stats.xlsx` (a copy of the root
 `sample_panel_stats.xlsx`). `service/PanelStatsRegressionTest` compares the panel
@@ -247,6 +247,10 @@ Current actual structure:
   same. Metrics come from `/api/recruiters/*`; the grid only formats them. It
   has its own Ratio Guide button and its own custom ratio columns, kept separate
   from the panel ones because the two tables expose different variables.
+  Seven columns (Recruiter, Candidates, Interviews, R1 Clear Rate, Conversion
+  Rate, Interviews per Hire, Top Drop-off): R2/TechEd clear rates, Selected and
+  Pending were cut on 22 Dec 2026 to fit the width, and live in the row
+  expansion and the Conversion hover. Think twice before adding a column back.
 - `src/features/navigation/` — `Navbar`, `ThemeToggle`.
 - `src/providers/theme-provider.tsx` + `src/hooks/use-theme.ts` — light/dark
   theme context, persisted to `localStorage` under `panelytics-theme`.
@@ -263,6 +267,11 @@ Current actual structure:
   lives in three places that must agree: this file's sample values, the
   `rowToFormulaVars` in the matching grid, and the variable table in
   `RatioGuideModal`.
+- `src/utils/columnInfo.ts` — the hover text for every column heading (both
+  grids, the expansion tables, the Pending table). Add a line here when you add
+  a column. Grid column widths come from `headerMinWidth(label)` in
+  `ResultsGrid.tsx`, so a long heading widens its column instead of being cut
+  off; the sort arrow sits in the header cell's right padding and takes no width.
 - `src/styles/tokens.css` — design tokens (Wissen Navy `#1A2D58`, Orange
   `#FF7E3E`). Reuse these CSS variables rather than hardcoding colors.
   It follows **Shadcn naming** (`--background`, `--foreground`, `--card`,

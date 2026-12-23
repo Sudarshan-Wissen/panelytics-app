@@ -67,6 +67,7 @@ class RecruiterStatsAggregatorTest {
         assertEquals(2, a.rejected());
         assertEquals(1, a.pending());
         assertEquals(100.0 / 3, a.conversionRatePct(), 1e-9);
+        assertEquals(7.0, a.interviewsPerHire(), 1e-9, "7 interviews for 1 selected");
         assertEquals(1, a.rejectedAtR1());
         assertEquals(1, a.rejectedAtR2());
         assertEquals(Round.R1, a.topDropOff(), "a tie between R1 and R2 goes to the earlier round");
@@ -86,6 +87,7 @@ class RecruiterStatsAggregatorTest {
         assertNull(b.techEdClearRatePct());
         assertEquals(1, b.pending());
         assertNull(b.conversionRatePct(), "nothing resolved yet");
+        assertNull(b.interviewsPerHire(), "nobody selected, so there is nothing to divide by");
         assertNull(b.topDropOff());
         assertEquals(2, b.recruiterMismatches());
     }
@@ -97,6 +99,33 @@ class RecruiterStatsAggregatorTest {
 
         assertEquals(25.0, rows.get(0).conversionRatePct(), 1e-9);
         assertEquals(0.0, rows.get(1).conversionRatePct(), 1e-9);
+        assertEquals(7.0, rows.get(0).interviewsPerHire(), 1e-9, "the pending toggle does not move it");
+        assertNull(rows.get(1).interviewsPerHire());
+    }
+
+    @Test
+    void interviewsPerHireCountsEveryInterviewInTheBookOverSelected() {
+        // Two candidates selected after three rounds each, one rejected at R1 after two attempts, and
+        // one still in flight after R1: 3 + 3 + 2 + 1 = 9 interviews for 2 selected. The rejected and
+        // pending candidates' interviews count, because they are panel time the book cost.
+        List<InterviewRow> rows = List.of(
+                r1("c1@x.com", "2026-01-01", RowOutcome.PASS, A),
+                r2("c1@x.com", "2026-01-08", RowOutcome.PASS, A),
+                techEd("c1@x.com", "2026-01-15", RowOutcome.PASS, ""),
+                r1("c2@x.com", "2026-01-02", RowOutcome.PASS, A),
+                r2("c2@x.com", "2026-01-09", RowOutcome.PASS, A),
+                techEd("c2@x.com", "2026-01-16", RowOutcome.PASS, ""),
+                r1("c3@x.com", "2026-01-03", RowOutcome.FAIL, A),
+                r1("c3@x.com", "2026-01-20", RowOutcome.FAIL, A),
+                r1("c4@x.com", "2026-01-04", RowOutcome.PASS, A));
+
+        RecruiterRow a = aggregate(rows, rows, false).get(0);
+        assertEquals(9, a.interviews());
+        assertEquals(2, a.selected());
+        assertEquals(1, a.rejected());
+        assertEquals(1, a.pending());
+        assertEquals(4.5, a.interviewsPerHire(), 1e-9);
+        assertEquals(4.5, aggregate(rows, rows, true).get(0).interviewsPerHire(), 1e-9);
     }
 
     @Test
@@ -117,6 +146,8 @@ class RecruiterStatsAggregatorTest {
         assertEquals(1, b.interviews());
         assertEquals(1, b.rejected());
         assertEquals(0.0, b.conversionRatePct(), 1e-9);
+        assertNull(b.interviewsPerHire(), "resolved, but nobody selected");
+        assertEquals(7.0, a.interviewsPerHire(), 1e-9);
         assertEquals(Round.R1, b.topDropOff());
         assertEquals(0, b.recruiterMismatches());
     }

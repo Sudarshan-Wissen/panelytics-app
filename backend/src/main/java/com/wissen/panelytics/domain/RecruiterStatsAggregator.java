@@ -317,11 +317,17 @@ public final class RecruiterStatsAggregator {
             if (rejectedAtR2 > most) { topDropOff = Round.R2; most = rejectedAtR2; }
             if (rejectedAtTechEd > most) { topDropOff = Round.TECHED; }
 
+            int interviews = r1Interviews + r2Interviews + techEdInterviews;
+            // Every interview counts, including those of candidates who were rejected or are still
+            // pending: they are the panel time this book cost. Pending is deliberately not a switch
+            // here, unlike Conversion Rate; the denominator is Selected either way.
+            Double interviewsPerHire = selected == 0 ? null : (double) interviews / selected;
+
             return new RecruiterRow(
                     displayName,
                     key == null,
                     candidates,
-                    r1Interviews + r2Interviews + techEdInterviews,
+                    interviews,
                     r1Interviews,
                     r2Interviews,
                     techEdInterviews,
@@ -338,6 +344,7 @@ public final class RecruiterStatsAggregator {
                     rejected,
                     pending,
                     rate(selected, selected + rejected + (includePending ? pending : 0)),
+                    interviewsPerHire,
                     finalStatusAvailable,
                     statusJoined,
                     statusDroppedAfterSelect,

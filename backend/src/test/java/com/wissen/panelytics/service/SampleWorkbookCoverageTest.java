@@ -196,6 +196,11 @@ class SampleWorkbookCoverageTest {
                 "a recruiter whose book is all still in flight, so Conversion Rate renders as a dash");
         assertTrue(recruiters.stream().anyMatch(r -> !r.unassigned() && r.techEdClearRatePct() == null),
                 "a recruiter nobody from whose book reached TechEd, so TechEd Clear renders as a dash");
+        assertTrue(recruiters.stream().anyMatch(r -> !r.unassigned() && r.interviewsPerHire() == null),
+                "a recruiter with nobody selected, so Interviews per Hire renders as a dash");
+        assertTrue(recruiters.stream().map(RecruiterRow::interviewsPerHire).filter(java.util.Objects::nonNull)
+                        .distinct().count() > 1,
+                "Interviews per Hire should differ between recruiters, or the column compares nothing");
 
         Set<Round> dropOffs = recruiters.stream().map(RecruiterRow::topDropOff)
                 .filter(java.util.Objects::nonNull).collect(Collectors.toSet());

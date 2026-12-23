@@ -21,7 +21,8 @@ import {
   type CustomRatioVars,
 } from '../utils/customRatio';
 import { periodLabel, periodToRange, type PeriodSelection } from '../utils/dashboardShared';
-import { RowDetailsSkeleton, compareSortValues, gridTheme, type SortDirection } from './ResultsGrid';
+import { RECRUITER_COLUMN_INFO as INFO } from '../utils/columnInfo';
+import { RowDetailsSkeleton, compareSortValues, gridTheme, headerMinWidth, type SortDirection } from './ResultsGrid';
 import styles from './DashboardPage.module.css';
 import gridStyles from './ResultsGrid.module.css';
 import recruiterStyles from './RecruiterGrid.module.css';
@@ -41,6 +42,11 @@ const ROUND_LABEL: Record<string, string> = { R1: 'R1', R2: 'R2', TECHED: 'TechE
 
 function pct(value: number | null): string {
   return value !== null ? `${value.toFixed(1)}%` : '—';
+}
+
+/** Interviews per Hire is a plain ratio, so no % sign. */
+function perHire(value: number | null): string {
+  return value !== null ? value.toFixed(1) : '—';
 }
 
 function ofLabel(cleared: number, total: number): string {
@@ -75,6 +81,7 @@ function rowToFormulaVars(row: RecruiterRowResponse): CustomRatioVars {
     Rejected: row.rejected,
     Pending: row.pending,
     ConversionRate: row.conversionRatePct,
+    InterviewsPerHire: row.interviewsPerHire,
     Joined: row.statusJoined,
     DroppedAfterSelect: row.statusDroppedAfterSelect,
     DocumentMismatch: row.statusDocumentMismatch,
@@ -143,16 +150,10 @@ function getSortValue(
       return row.interviews;
     case 'r1':
       return row.r1ClearRatePct;
-    case 'r2':
-      return row.r2ClearRatePct;
-    case 'teched':
-      return row.techEdClearRatePct;
-    case 'selected':
-      return row.selected;
-    case 'pending':
-      return row.pending;
     case 'conversion':
       return row.conversionRatePct;
+    case 'perhire':
+      return row.interviewsPerHire;
     case 'dropoff':
       return row.topDropOff ? ['R1', 'R2', 'TECHED'].indexOf(row.topDropOff) : null;
     default: {
@@ -275,11 +276,11 @@ function FunnelFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
           <table className={styles.detailTable}>
             <thead>
               <tr>
-                <th>Stage</th>
-                <th>Candidates</th>
-                <th>Cleared</th>
-                <th>Rejected</th>
-                <th>Clear Rate</th>
+                <th title={INFO.stage}>Stage</th>
+                <th title={INFO.stageCandidates}>Candidates</th>
+                <th title={INFO.stageCleared}>Cleared</th>
+                <th title={INFO.stageRejected}>Rejected</th>
+                <th title={INFO.stageClearRate}>Clear Rate</th>
               </tr>
             </thead>
             <tbody>
@@ -342,15 +343,15 @@ function CandidatesFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
             <table className={styles.detailTable}>
               <thead>
                 <tr>
-                  <th>Candidate</th>
-                  <th>Skill</th>
-                  <th>Interviews</th>
-                  <th>Last interview</th>
-                  <th>R1</th>
-                  <th>R2</th>
-                  <th>TechEd</th>
-                  <th>Final outcome</th>
-                  <th>Flags</th>
+                  <th title={INFO.candidate}>Candidate</th>
+                  <th title={INFO.skill}>Skill</th>
+                  <th title={INFO.candidateInterviews}>Interviews</th>
+                  <th title={INFO.lastInterview}>Last interview</th>
+                  <th title={INFO.roundResult}>R1</th>
+                  <th title={INFO.roundResult}>R2</th>
+                  <th title={INFO.roundResult}>TechEd</th>
+                  <th title={INFO.finalOutcome}>Final outcome</th>
+                  <th title={INFO.flags}>Flags</th>
                 </tr>
               </thead>
               <tbody>
@@ -461,6 +462,8 @@ function SortableHeaderRenderer(props: CustomHeaderProps<GridRow> & SortableHead
         display: 'flex',
         alignItems: 'center',
         justifyContent: align === 'center' ? 'center' : 'flex-start',
+        // The sort arrow hangs into the cell's right padding (see .sortArrow), outside this box.
+        overflow: 'visible',
       }}
       onClick={() => onSort(sortKeyName)}
       role="button"
@@ -666,20 +669,21 @@ export function RecruiterGrid({
       ...(align === 'center' ? { cellClass: gridStyles.numericCell } : {}),
     });
 
-    // Flexible widths: 11 columns (vs. the Results grid's 9) only fit at a normal desktop width
-    // with short header labels, each sized to its label; the full name is the header's hover title.
+    // Seven columns, the same count as the Results grid, so the table fits a normal desktop width
+    // without sideways scrolling. R2 Clear, TechEd Clear, Selected and Pending were columns until
+    // 22 Dec 2026; they are in the row's funnel breakdown, Selected and Pending also in the
+    // Conversion tooltip, and any of them can be put back as a custom ratio column.
     const countCol = (
       colId: string,
       label: string,
       title: string,
-      minWidth: number,
       pick: (row: RecruiterRowResponse) => string | number,
-      tooltip?: (row: RecruiterRowResponse) => string
+      tooltip?: (row: RecruiterRowResponse, ctx: GridContext) => string
     ): ColDef<GridRow> => ({
       colId,
       ...sortableHeader(label, colId, 'center', title),
       flex: 1,
-      minWidth,
+      minWidth: headerMinWidth(label),
       valueGetter: (p) => {
         const row = dataRowOf(p);
         return row ? pick(row) : '';
@@ -688,7 +692,7 @@ export function RecruiterGrid({
         ? {
             tooltipValueGetter: (p) => {
               const row = dataRowOf(p);
-              return row ? tooltip(row) : '';
+              return row ? tooltip(row, contextOf(p)) : '';
             },
           }
         : {}),
@@ -708,58 +712,50 @@ export function RecruiterGrid({
       },
       {
         colId: 'recruiter',
-        ...sortableHeader('Recruiter', 'recruiter', 'left', "The recruiter on the candidate's R1 (Scheduled By)"),
+        ...sortableHeader('Recruiter', 'recruiter', 'left', INFO.recruiter),
         flex: 1.6,
         minWidth: 170,
         cellRenderer: RecruiterNameCellRenderer,
       },
-      countCol('candidates', 'Candidates', 'Candidates credited to this recruiter', 132, (r) => r.candidates),
+      countCol('candidates', 'Candidates', INFO.candidates, (r) => r.candidates),
       countCol(
         'interviews',
         'Interviews',
-        'Interviews of those candidates in the period',
-        132,
+        INFO.interviews,
         (r) => r.interviews,
         (r) => `R1 ${r.r1Interviews} · R2 ${r.r2Interviews} · TechEd ${r.techEdInterviews}`
       ),
       countCol(
         'r1',
-        'R1 Clear',
-        'R1 Clear Rate: candidates who passed R1 ÷ candidates with an R1 result',
-        116,
+        'R1 Clear Rate',
+        INFO.r1Clear,
         (r) => pct(r.r1ClearRatePct),
         (r) => ofLabel(r.r1Cleared, r.r1Candidates)
       ),
       countCol(
-        'r2',
-        'R2 Clear',
-        'R2 Clear Rate: candidates who passed R2 ÷ candidates with an R2 result',
-        116,
-        (r) => pct(r.r2ClearRatePct),
-        (r) => ofLabel(r.r2Cleared, r.r2Candidates)
-      ),
-      countCol(
-        'teched',
-        'TechEd Clear',
-        'TechEd Clear Rate: candidates selected at TechEd ÷ candidates with a TechEd decision',
-        148,
-        (r) => pct(r.techEdClearRatePct),
-        (r) => ofLabel(r.techEdSelected, r.techEdCandidates)
-      ),
-      countCol('selected', 'Selected', 'Candidates finally selected', 116, (r) => r.selected),
-      countCol('pending', 'Pending', 'Candidates with no final outcome yet', 108, (r) => r.pending),
-      countCol(
         'conversion',
-        'Conversion',
-        'Conversion Rate: Selected ÷ (Selected + Rejected), plus Pending when "Include pending" is on',
-        132,
-        (r) => pct(r.conversionRatePct)
+        'Conversion Rate',
+        INFO.conversion,
+        (r) => pct(r.conversionRatePct),
+        (r, ctx) => {
+          const resolved = r.selected + r.rejected + (ctx.includePending ? r.pending : 0);
+          return `${r.selected} of ${resolved} selected · ${r.rejected} rejected · ${r.pending} pending`;
+        }
+      ),
+      countCol(
+        'perhire',
+        'Interviews per Hire',
+        INFO.interviewsPerHire,
+        (r) => perHire(r.interviewsPerHire),
+        (r) =>
+          r.selected > 0
+            ? `${r.interviews} interview${r.interviews === 1 ? '' : 's'} ÷ ${r.selected} selected`
+            : 'Nobody selected in this period'
       ),
       countCol(
         'dropoff',
-        'Drop-off',
-        'Top drop-off: the round where most of this recruiter’s rejected candidates failed',
-        116,
+        'Top Drop-off',
+        INFO.dropOff,
         (r) => (r.topDropOff ? ROUND_LABEL[r.topDropOff] : '—'),
         (r) => `Rejected at R1 ${r.rejectedAtR1} · R2 ${r.rejectedAtR2} · TechEd ${r.rejectedAtTechEd}`
       ),
@@ -767,7 +763,7 @@ export function RecruiterGrid({
         colId: `custom:${col.id}`,
         ...sortableHeader(col.name, `custom:${col.id}`, 'center', `Custom ratio: ${col.formula}`),
         flex: 1,
-        minWidth: 140,
+        minWidth: Math.max(140, headerMinWidth(col.name)),
         valueGetter: (p) => {
           const row = dataRowOf(p);
           if (!row) return '';

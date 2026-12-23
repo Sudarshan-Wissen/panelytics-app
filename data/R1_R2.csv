@@ -1,769 +1,769 @@
 Interviewer,Candidate,Interview,Result,Interview Set Name,Candidate Experience Level,Scheduled By,Teched
-Rahul Iyer,anita.rane@example-mail.com,26-Nov-26,MUST_HIRE,R1 Spring Boot,INTERMEDIATE,Tanvi Saxena,Dev Bhatia
-Meera Joshi,anita.rane@example-mail.com,15-Dec-26,MUST_HIRE,R2 Spring Boot,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Vikram Rao,varun.bhagat@example-mail.com,24-Nov-26,REJECT,Python Backend R1,EXPERIENCED,Arjun Pillai,Kumarpal Shah
-Vikram Rao,vishal.saxena@example-mail.com,27-Jul-26,KNOWLEDGE_GAP,1st Round Python Backend,BEGINNER,Arjun Pillai,Dev Bhatia
-Aarti Deshmukh,nikita.prasad@example-mail.com,15-Nov-26,KNOWLEDGE_GAP,R-1 Java Revamped,BEGINNER,Tanvi Saxena,Nikhil Raut
-Rahul Iyer,siddhant.kamath@example-mail.com,01-Oct-26,HIRE,First Round Spring Boot,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Meera Joshi,siddhant.kamath@example-mail.com,11-Oct-26,REJECT,R-2 Spring Boot,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Imran Shaikh,radhika.hegde@example-mail.com,06-Dec-26,HIRE,R-1 React,BEGINNER,Tanvi Saxena,Harsh Kataria
-Imran Shaikh,kiran.bhagat@example-mail.com,18-Nov-26,KNOWLEDGE_GAP,First Round React,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Sana Qureshi,sneha.chandra@example-mail.com,02-Jul-26,HIRE,Round 1 Angular,BEGINNER,Suresh Bhat,Nikhil Raut
-Ritu Agarwal,sneha.chandra@example-mail.com,20-Jul-26,HIRE,2nd Round Angular,BEGINNER,Suresh Bhat,Nikhil Raut
-Priya Menon,ritika.bhandari@example-mail.com,17-Aug-26,HIRE,R-1 Data Engineering,BEGINNER,Arjun Pillai,Ishita Rana
-Arnav Bose,ritika.bhandari@example-mail.com,30-Aug-26,KNOWLEDGE_GAP,R-2 Data Engineering,EXPERIENCED,Arjun Pillai,Ishita Rana
-Rahul Iyer,kiran.hegde@example-mail.com,30-Nov-26,HIRE,Round 1 Spring Boot,INTERMEDIATE,Arjun Pillai,Dev Bhatia
-Aarti Deshmukh,yash.purohit@example-mail.com,15-Oct-26,KNOWLEDGE_GAP,First Round Java Revamped,EXPERIENCED,Arjun Pillai,Ishita Rana
-Priya Menon,radhika.barve@example-mail.com,11-Aug-26,MUST_HIRE,1st Round Java Revamped,EXPERIENCED,Suresh Bhat,Ishita Rana
-Meera Joshi,radhika.barve@example-mail.com,31-Aug-26,MUST_HIRE,Second Round Java Revamped,BEGINNER,Suresh Bhat,Ishita Rana
-Vikram Rao,harsh.saxena@example-mail.com,03-Dec-26,KNOWLEDGE_GAP,Python Backend R1,BEGINNER,Tanvi Saxena,Ishita Rana
-Sana Qureshi,aditya.mahajan@example-mail.com,11-Sep-26,HIRE,Round 1 Angular,EXPERIENCED,Tanvi Saxena,Harsh Kataria
-Imran Shaikh,aditya.mahajan@example-mail.com,22-Sep-26,REJECT,Angular R2,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Rohit Chandra,sahil.ahuja@example-mail.com,30-Nov-26,MUST_HIRE,R1 React,INTERMEDIATE,Arjun Pillai,Ishita Rana
-Sana Qureshi,shreya.dutta@example-mail.com,13-Aug-26,HIRE,Round 1 Angular,INTERMEDIATE,Tanvi Saxena,Kumarpal Shah
-Imran Shaikh,shreya.dutta@example-mail.com,06-Sep-26,HIRE,R2 Angular,EXPERIENCED,Tanvi Saxena,Kumarpal Shah
-Neha Bakshi,rohan.kamath@example-mail.com,04-Oct-26,HIRE,First Round Python Backend,EXPERIENCED,Arjun Pillai,Kumarpal Shah
-Siddharth Nair,rohan.kamath@example-mail.com,11-Oct-26,HIRE,R-2 Python Backend,INTERMEDIATE,Arjun Pillai,Kumarpal Shah
-Kabir Sethi,rajat.nambiar@example-mail.com,27-Aug-26,REJECT,1st Round Data Engineering,BEGINNER,Tanvi Saxena,Ishita Rana
-Priya Menon,shreya.barve@example-mail.com,03-Nov-26,HIRE,R-1 Data Engineering,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Arnav Bose,shreya.barve@example-mail.com,09-Nov-26,REJECT,R-2 Data Engineering,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Imran Shaikh,kiran.kaul@example-mail.com,09-Jul-26,MUST_HIRE,First Round Angular,EXPERIENCED,Suresh Bhat,Harsh Kataria
-Sana Qureshi,ananya.kamath@example-mail.com,09-Dec-26,MUST_HIRE,Round 1 Angular,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Farah Siddiqui,aishwarya.dixit@example-mail.com,20-Nov-26,HIRE,Round 1 Spring Boot,EXPERIENCED,Arjun Pillai,Kumarpal Shah
-Priya Menon,varun.wadhwa@example-mail.com,01-Nov-26,KNOWLEDGE_GAP,Data Engineering R1,EXPERIENCED,Arjun Pillai,Ishita Rana
-Imran Shaikh,arjun.dixit@example-mail.com,09-Nov-26,REJECT,First Round Angular,EXPERIENCED,Suresh Bhat,Harsh Kataria
-Kabir Sethi,rohan.mahajan@example-mail.com,04-Sep-26,MUST_HIRE,R-1 Data Engineering,BEGINNER,Arjun Pillai,Ishita Rana
-Arnav Bose,rohan.mahajan@example-mail.com,16-Sep-26,HIRE,R-2 Data Engineering,EXPERIENCED,Arjun Pillai,Ishita Rana
-Rohit Chandra,divya.prasad@example-mail.com,13-Sep-26,REJECT,R-1 React,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Imran Shaikh,arjun.barve@example-mail.com,17-Nov-26,KNOWLEDGE_GAP,Round 1 Angular,BEGINNER,Arjun Pillai,Kumarpal Shah
-Sana Qureshi,radhika.prasad@example-mail.com,11-Nov-26,HIRE,Angular R1,EXPERIENCED,Arjun Pillai,Nikhil Raut
-Ritu Agarwal,radhika.prasad@example-mail.com,23-Nov-26,HIRE,Second Round Angular,EXPERIENCED,Arjun Pillai,Nikhil Raut
-Aarti Deshmukh,aarav.nambiar@example-mail.com,28-Nov-26,HIRE,First Round Java Revamped,EXPERIENCED,Arjun Pillai,Kumarpal Shah
-Rahul Iyer,aarav.nambiar@example-mail.com,08-Dec-26,MUST_HIRE,2nd Round Java Revamped,INTERMEDIATE,Arjun Pillai,Kumarpal Shah
-Sana Qureshi,sahil.naik@example-mail.com,08-Oct-26,HIRE,First Round Angular,EXPERIENCED,Tanvi Saxena,Kumarpal Shah
-Sana Qureshi,siddhant.nambiar@example-mail.com,17-Aug-26,MUST_HIRE,First Round Angular,INTERMEDIATE,Arjun Pillai,Kumarpal Shah
-Imran Shaikh,siddhant.nambiar@example-mail.com,28-Aug-26,KNOWLEDGE_GAP,Round 2 Angular,EXPERIENCED,Arjun Pillai,Kumarpal Shah
-Farah Siddiqui,aarav.hegde@example-mail.com,10-Aug-26,REJECT,First Round Spring Boot,INTERMEDIATE,Arjun Pillai,Dev Bhatia
-Kabir Sethi,aarav.purohit@example-mail.com,31-Jul-26,HIRE,First Round Data Engineering,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Rahul Iyer,pallavi.jaiswal@example-mail.com,06-Aug-26,KNOWLEDGE_GAP,R1 Java Revamped,INTERMEDIATE,Suresh Bhat,Kumarpal Shah
-Kabir Sethi,juhi.bhandari@example-mail.com,19-Aug-26,KNOWLEDGE_GAP,R-1 Data Engineering,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Kabir Sethi,ananya.sinha@example-mail.com,29-Jul-26,HIRE,1st Round Data Engineering,BEGINNER,Tanvi Saxena,Ishita Rana
-Priya Menon,ananya.sinha@example-mail.com,23-Aug-26,REJECT,R2 Data Engineering,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Imran Shaikh,juhi.jaiswal@example-mail.com,07-Sep-26,HIRE,R-1 React,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Deepa Pillai,juhi.jaiswal@example-mail.com,26-Sep-26,KNOWLEDGE_GAP,R2 React,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Aarti Deshmukh,arjun.sinha@example-mail.com,31-Oct-26,REJECT,Java Revamped R1,BEGINNER,Suresh Bhat,Kumarpal Shah
-Vikram Rao,tanya.ahuja@example-mail.com,06-Aug-26,REJECT,First Round Python Backend,BEGINNER,Tanvi Saxena,Nikhil Raut
-Farah Siddiqui,tanya.bhandari@example-mail.com,24-Aug-26,KNOWLEDGE_GAP,R1 Spring Boot,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Aarti Deshmukh,aarav.saxena@example-mail.com,16-Oct-26,HIRE,Round 1 Java Revamped,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Priya Menon,aarav.saxena@example-mail.com,06-Nov-26,MUST_HIRE,R-2 Java Revamped,EXPERIENCED,Tanvi Saxena,Kumarpal Shah
-Neha Bakshi,yash.dixit@example-mail.com,14-Oct-26,REJECT,First Round Python Backend,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Aarti Deshmukh,divya.saxena@example-mail.com,23-Nov-26,HIRE,First Round Java Revamped,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Rahul Iyer,divya.saxena@example-mail.com,12-Dec-26,HIRE,2nd Round Java Revamped,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Kabir Sethi,meghna.lal@example-mail.com,17-Nov-26,HIRE,R1 Data Engineering,INTERMEDIATE,Suresh Bhat,Dev Bhatia
-Priya Menon,meghna.lal@example-mail.com,30-Nov-26,MUST_HIRE,Round 2 Data Engineering,BEGINNER,Suresh Bhat,Dev Bhatia
-Sana Qureshi,ruchi.rane@example-mail.com,05-Aug-26,KNOWLEDGE_GAP,R-1 Angular,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Farah Siddiqui,parth.dutta@example-mail.com,29-Oct-26,KNOWLEDGE_GAP,1st Round Spring Boot,INTERMEDIATE,Arjun Pillai,Dev Bhatia
-Neha Bakshi,ananya.sood@example-mail.com,24-Jul-26,KNOWLEDGE_GAP,First Round Python Backend,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Neha Bakshi,radhika.chauhan@example-mail.com,07-Jul-26,KNOWLEDGE_GAP,1st Round Python Backend,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Neha Bakshi,radhika.kulkarni@example-mail.com,31-Jul-26,MUST_HIRE,First Round Python Backend,BEGINNER,Tanvi Saxena,Ishita Rana
-Siddharth Nair,radhika.kulkarni@example-mail.com,16-Aug-26,KNOWLEDGE_GAP,R-2 Python Backend,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Aarti Deshmukh,yash.nambiar@example-mail.com,24-Nov-26,HIRE,1st Round Java Revamped,EXPERIENCED,Suresh Bhat,Harsh Kataria
-Farah Siddiqui,mitali.rane@example-mail.com,22-Sep-26,HIRE,Spring Boot R1,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Farah Siddiqui,aditya.bajaj@example-mail.com,28-Aug-26,KNOWLEDGE_GAP,R-1 Spring Boot,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Aarti Deshmukh,ishaan.dixit@example-mail.com,29-Nov-26,REJECT,Round 1 Java Revamped,BEGINNER,Arjun Pillai,Ishita Rana
-Farah Siddiqui,nikita.mahajan@example-mail.com,29-Nov-26,KNOWLEDGE_GAP,Spring Boot R1,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Priya Menon,ritika.tandon@example-mail.com,07-Dec-26,REJECT,First Round Java Revamped,EXPERIENCED,Arjun Pillai,Nikhil Raut
-Kabir Sethi,sneha.kaul@example-mail.com,12-Aug-26,HIRE,First Round Data Engineering,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Kabir Sethi,ruchi.bhagat@example-mail.com,28-Jun-26,HIRE,Round 1 Data Engineering,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Sana Qureshi,harsh.lal@example-mail.com,27-Oct-26,REJECT,1st Round Angular,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Farah Siddiqui,juhi.prasad@example-mail.com,29-Oct-26,HIRE,Spring Boot R1,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Rahul Iyer,juhi.prasad@example-mail.com,23-Nov-26,HIRE,Round 2 Spring Boot,INTERMEDIATE,Tanvi Saxena,Dev Bhatia
-Vikram Rao,manav.nambiar@example-mail.com,06-Aug-26,REJECT,R-1 Python Backend,INTERMEDIATE,Arjun Pillai,Kumarpal Shah
-Vikram Rao,vishal.rastogi@example-mail.com,17-Aug-26,KNOWLEDGE_GAP,1st Round Python Backend,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Aarti Deshmukh,komal.varma@example-mail.com,19-Sep-26,HIRE,R1 Java Revamped,EXPERIENCED,Arjun Pillai,Kumarpal Shah
-Vikram Rao,sneha.prasad@example-mail.com,07-Dec-26,HIRE,Python Backend R1,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Siddharth Nair,sneha.prasad@example-mail.com,15-Dec-26,REJECT,2nd Round Python Backend,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Rohit Chandra,trisha.dutta@example-mail.com,04-Aug-26,HIRE,R-1 React,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Deepa Pillai,trisha.dutta@example-mail.com,24-Aug-26,HIRE,Round 2 React,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Rahul Iyer,varun.purohit@example-mail.com,14-Dec-26,REJECT,Round 1 Spring Boot,EXPERIENCED,Arjun Pillai,Nikhil Raut
-Kabir Sethi,arjun.varma@example-mail.com,09-Nov-26,HIRE,R-1 Data Engineering,BEGINNER,Tanvi Saxena,Nikhil Raut
-Arnav Bose,arjun.varma@example-mail.com,27-Nov-26,KNOWLEDGE_GAP,R2 Data Engineering,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Sana Qureshi,dhruv.purohit@example-mail.com,03-Dec-26,HIRE,First Round Angular,EXPERIENCED,Arjun Pillai,Ishita Rana
-Ritu Agarwal,dhruv.purohit@example-mail.com,15-Dec-26,HIRE,Angular R2,INTERMEDIATE,Arjun Pillai,Ishita Rana
-Rahul Iyer,siddhant.trivedi@example-mail.com,23-Jul-26,REJECT,Java Revamped R1,BEGINNER,Tanvi Saxena,Nikhil Raut
-Vikram Rao,harsh.sood@example-mail.com,09-Nov-26,REJECT,First Round Python Backend,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Farah Siddiqui,nitin.sinha@example-mail.com,11-Oct-26,HIRE,R1 Spring Boot,EXPERIENCED,Tanvi Saxena,Harsh Kataria
-Imran Shaikh,nikita.rastogi@example-mail.com,11-Aug-26,MUST_HIRE,React R1,EXPERIENCED,Arjun Pillai,Kumarpal Shah
-Rohit Chandra,rajat.saxena@example-mail.com,06-Aug-26,MUST_HIRE,React R1,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Farah Siddiqui,pallavi.rane@example-mail.com,19-Nov-26,KNOWLEDGE_GAP,R-1 Spring Boot,INTERMEDIATE,Suresh Bhat,Dev Bhatia
-Aarti Deshmukh,aditya.nambiar@example-mail.com,14-Nov-26,HIRE,1st Round Java Revamped,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Sana Qureshi,manav.mathur@example-mail.com,28-Aug-26,MUST_HIRE,Round 1 Angular,EXPERIENCED,Tanvi Saxena,Kumarpal Shah
-Rohit Chandra,ananya.dixit@example-mail.com,03-Aug-26,HIRE,1st Round React,BEGINNER,Arjun Pillai,Harsh Kataria
-Ritu Agarwal,ananya.dixit@example-mail.com,10-Aug-26,HIRE,Second Round React,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Aarti Deshmukh,siddhant.kaul@example-mail.com,28-Jun-26,MUST_HIRE,1st Round Java Revamped,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Rahul Iyer,siddhant.kaul@example-mail.com,04-Jul-26,REJECT,Java Revamped R2,BEGINNER,Tanvi Saxena,Harsh Kataria
-Farah Siddiqui,ananya.kulkarni@example-mail.com,18-Sep-26,HIRE,Spring Boot R1,BEGINNER,Tanvi Saxena,Ishita Rana
-Meera Joshi,ananya.kulkarni@example-mail.com,28-Sep-26,HIRE,Second Round Spring Boot,BEGINNER,Tanvi Saxena,Ishita Rana
-Priya Menon,sneha.kamath@example-mail.com,01-Nov-26,MUST_HIRE,R-1 Data Engineering,BEGINNER,Suresh Bhat,Dev Bhatia
-Arnav Bose,sneha.kamath@example-mail.com,22-Nov-26,HIRE,Second Round Data Engineering,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Farah Siddiqui,yash.lal@example-mail.com,30-Jul-26,HIRE,Spring Boot R1,INTERMEDIATE,Tanvi Saxena,Kumarpal Shah
-Rahul Iyer,yash.lal@example-mail.com,06-Aug-26,HIRE,R-2 Spring Boot,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Kabir Sethi,ishaan.tandon@example-mail.com,30-Jun-26,HIRE,Round 1 Data Engineering,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Aarti Deshmukh,siddhant.varma@example-mail.com,10-Oct-26,MUST_HIRE,First Round Java Revamped,INTERMEDIATE,Tanvi Saxena,Kumarpal Shah
-Priya Menon,siddhant.varma@example-mail.com,26-Oct-26,HIRE,R2 Java Revamped,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Rohit Chandra,ishaan.kulkarni@example-mail.com,05-Oct-26,REJECT,1st Round React,INTERMEDIATE,Suresh Bhat,Nikhil Raut
-Imran Shaikh,nidhi.tandon@example-mail.com,28-Aug-26,MUST_HIRE,First Round React,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Imran Shaikh,nidhi.tandon@example-mail.com,19-Sep-26,HIRE,2nd Round React,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Neha Bakshi,varun.kamath@example-mail.com,20-Jul-26,REJECT,Python Backend R1,EXPERIENCED,Arjun Pillai,Dev Bhatia
-Imran Shaikh,vivek.kulkarni@example-mail.com,14-Aug-26,REJECT,1st Round React,BEGINNER,Tanvi Saxena,Dev Bhatia
-Farah Siddiqui,kunal.purohit@example-mail.com,08-Sep-26,HIRE,R1 Spring Boot,EXPERIENCED,Arjun Pillai,Dev Bhatia
-Kabir Sethi,rohan.wadhwa@example-mail.com,13-Dec-26,HIRE,Data Engineering R1,BEGINNER,Suresh Bhat,Nikhil Raut
-Imran Shaikh,rohan.naik@example-mail.com,24-Aug-26,REJECT,React R1,INTERMEDIATE,Suresh Bhat,Kumarpal Shah
-Rohit Chandra,yash.barve@example-mail.com,07-Dec-26,HIRE,R1 React,BEGINNER,Tanvi Saxena,Dev Bhatia
-Deepa Pillai,yash.barve@example-mail.com,15-Dec-26,HIRE,R2 React,BEGINNER,Tanvi Saxena,Dev Bhatia
-Sana Qureshi,shreya.rastogi@example-mail.com,11-Aug-26,MUST_HIRE,1st Round Angular,INTERMEDIATE,Tanvi Saxena,Dev Bhatia
-Imran Shaikh,rohan.tandon@example-mail.com,04-Sep-26,KNOWLEDGE_GAP,1st Round Angular,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Imran Shaikh,varun.barve@example-mail.com,13-Sep-26,HIRE,R1 React,BEGINNER,Arjun Pillai,Nikhil Raut
-Deepa Pillai,varun.barve@example-mail.com,08-Oct-26,HIRE,React R2,EXPERIENCED,Arjun Pillai,Nikhil Raut
-Priya Menon,parth.kamath@example-mail.com,25-Oct-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Arjun Pillai,Kumarpal Shah
-Farah Siddiqui,radhika.kaul@example-mail.com,08-Oct-26,KNOWLEDGE_GAP,R1 Spring Boot,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Aarti Deshmukh,kiran.jaiswal@example-mail.com,08-Aug-26,MUST_HIRE,R1 Java Revamped,BEGINNER,Tanvi Saxena,Ishita Rana
-Meera Joshi,kiran.jaiswal@example-mail.com,13-Aug-26,KNOWLEDGE_GAP,R-2 Java Revamped,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Imran Shaikh,rajat.lal@example-mail.com,30-Nov-26,MUST_HIRE,Round 1 Angular,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Ritu Agarwal,rajat.lal@example-mail.com,14-Dec-26,HIRE,R2 Angular,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Kabir Sethi,ruchi.tandon@example-mail.com,17-Sep-26,REJECT,Data Engineering R1,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Kabir Sethi,aishwarya.rastogi@example-mail.com,28-Sep-26,KNOWLEDGE_GAP,Round 1 Data Engineering,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Aarti Deshmukh,ritika.dixit@example-mail.com,06-Dec-26,KNOWLEDGE_GAP,First Round Java Revamped,EXPERIENCED,Suresh Bhat,Kumarpal Shah
-Kabir Sethi,kunal.chauhan@example-mail.com,01-Nov-26,HIRE,First Round Data Engineering,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Priya Menon,kunal.chauhan@example-mail.com,10-Nov-26,KNOWLEDGE_GAP,R-2 Data Engineering,BEGINNER,Tanvi Saxena,Nikhil Raut
-Kabir Sethi,sneha.wadhwa@example-mail.com,24-Sep-26,REJECT,R1 Data Engineering,BEGINNER,Suresh Bhat,Kumarpal Shah
-Neha Bakshi,swati.jaiswal@example-mail.com,23-Aug-26,HIRE,First Round Python Backend,BEGINNER,Suresh Bhat,Nikhil Raut
-Vikram Rao,sahil.bhagat@example-mail.com,14-Oct-26,KNOWLEDGE_GAP,Python Backend R1,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Neha Bakshi,ananya.kaul@example-mail.com,20-Oct-26,REJECT,R1 Python Backend,BEGINNER,Suresh Bhat,Harsh Kataria
-Rahul Iyer,sneha.mathur@example-mail.com,27-Sep-26,KNOWLEDGE_GAP,R-1 Java Revamped,INTERMEDIATE,Arjun Pillai,Nikhil Raut
-Aarti Deshmukh,aishwarya.varma@example-mail.com,07-Oct-26,MUST_HIRE,R-1 Java Revamped,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Gaurav Khanna,aishwarya.varma@example-mail.com,25-Oct-26,HIRE,Round 2 Java Revamped,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Sana Qureshi,dhruv.kaul@example-mail.com,19-Nov-26,HIRE,Angular R1,EXPERIENCED,Tanvi Saxena,Harsh Kataria
-Ritu Agarwal,dhruv.kaul@example-mail.com,13-Dec-26,MUST_HIRE,Angular R2,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Vikram Rao,rajat.wadhwa@example-mail.com,04-Nov-26,KNOWLEDGE_GAP,Round 1 Python Backend,BEGINNER,Tanvi Saxena,Dev Bhatia
-Sana Qureshi,rohan.rane@example-mail.com,02-Dec-26,HIRE,1st Round Angular,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Imran Shaikh,rohan.rane@example-mail.com,15-Dec-26,REJECT,Angular R2,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Kabir Sethi,nidhi.trivedi@example-mail.com,29-Sep-26,MUST_HIRE,Round 1 Data Engineering,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Priya Menon,nidhi.trivedi@example-mail.com,09-Oct-26,HIRE,R-2 Data Engineering,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Imran Shaikh,vishal.nambiar@example-mail.com,04-Aug-26,REJECT,First Round React,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Kabir Sethi,tanya.jaiswal@example-mail.com,27-Sep-26,HIRE,R1 Data Engineering,BEGINNER,Tanvi Saxena,Dev Bhatia
-Priya Menon,tanya.jaiswal@example-mail.com,03-Oct-26,KNOWLEDGE_GAP,R-2 Data Engineering,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Rahul Iyer,pooja.mathur@example-mail.com,22-Oct-26,HIRE,First Round Spring Boot,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Kabir Sethi,pooja.kulkarni@example-mail.com,10-Nov-26,KNOWLEDGE_GAP,R1 Data Engineering,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Imran Shaikh,siddhant.tandon@example-mail.com,25-Oct-26,REJECT,Round 1 React,EXPERIENCED,Suresh Bhat,Kumarpal Shah
-Rahul Iyer,kiran.trivedi@example-mail.com,08-Aug-26,MUST_HIRE,Round 1 Java Revamped,EXPERIENCED,Arjun Pillai,Nikhil Raut
-Meera Joshi,kiran.trivedi@example-mail.com,27-Aug-26,KNOWLEDGE_GAP,Round 2 Java Revamped,INTERMEDIATE,Arjun Pillai,Nikhil Raut
-Aarti Deshmukh,divya.rane@example-mail.com,23-Aug-26,REJECT,1st Round Java Revamped,INTERMEDIATE,Suresh Bhat,Harsh Kataria
-Rahul Iyer,abhay.naik@example-mail.com,02-Dec-26,HIRE,R-1 Spring Boot,BEGINNER,Tanvi Saxena,Dev Bhatia
-Meera Joshi,abhay.naik@example-mail.com,14-Dec-26,HIRE,R2 Spring Boot,INTERMEDIATE,Tanvi Saxena,Dev Bhatia
-Neha Bakshi,kiran.chauhan@example-mail.com,21-Nov-26,MUST_HIRE,Python Backend R1,BEGINNER,Suresh Bhat,Nikhil Raut
-Siddharth Nair,kiran.chauhan@example-mail.com,30-Nov-26,REJECT,Round 2 Python Backend,BEGINNER,Suresh Bhat,Nikhil Raut
-Vikram Rao,ruchi.kaul@example-mail.com,26-Oct-26,HIRE,Round 1 Python Backend,BEGINNER,Suresh Bhat,Ishita Rana
-Siddharth Nair,ruchi.kaul@example-mail.com,17-Nov-26,HIRE,Python Backend R2,BEGINNER,Suresh Bhat,Ishita Rana
-Rahul Iyer,abhay.hegde@example-mail.com,18-Oct-26,REJECT,Round 1 Java Revamped,INTERMEDIATE,Arjun Pillai,Ishita Rana
-Aarti Deshmukh,mitali.sinha@example-mail.com,03-Aug-26,KNOWLEDGE_GAP,1st Round Java Revamped,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Imran Shaikh,vishal.dutta@example-mail.com,30-Aug-26,REJECT,R1 React,INTERMEDIATE,Suresh Bhat,Kumarpal Shah
-Sana Qureshi,sneha.sood@example-mail.com,06-Nov-26,HIRE,R-1 Angular,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Ritu Agarwal,sneha.sood@example-mail.com,25-Nov-26,REJECT,2nd Round Angular,BEGINNER,Tanvi Saxena,Dev Bhatia
-Sana Qureshi,kunal.kulkarni@example-mail.com,02-Dec-26,KNOWLEDGE_GAP,First Round Angular,BEGINNER,Tanvi Saxena,Dev Bhatia
-Rahul Iyer,nikita.kaul@example-mail.com,17-Oct-26,MUST_HIRE,Java Revamped R1,INTERMEDIATE,Tanvi Saxena,Dev Bhatia
-Gaurav Khanna,nikita.kaul@example-mail.com,04-Nov-26,KNOWLEDGE_GAP,R2 Java Revamped,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Aarti Deshmukh,pooja.prasad@example-mail.com,10-Dec-26,KNOWLEDGE_GAP,Round 1 Java Revamped,EXPERIENCED,Arjun Pillai,Ishita Rana
-Imran Shaikh,pooja.bajaj@example-mail.com,20-Sep-26,REJECT,Round 1 Angular,BEGINNER,Arjun Pillai,Kumarpal Shah
-Farah Siddiqui,manav.dixit@example-mail.com,24-Sep-26,REJECT,Spring Boot R1,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Imran Shaikh,yash.varma@example-mail.com,13-Aug-26,KNOWLEDGE_GAP,First Round Angular,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Rohit Chandra,anita.kulkarni@example-mail.com,29-Jul-26,HIRE,React R1,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Ritu Agarwal,anita.kulkarni@example-mail.com,06-Aug-26,REJECT,R-2 React,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Rohit Chandra,vishal.sinha@example-mail.com,07-Jul-26,HIRE,React R1,BEGINNER,Suresh Bhat,Ishita Rana
-Ritu Agarwal,vishal.sinha@example-mail.com,25-Jul-26,HIRE,Round 2 React,BEGINNER,Suresh Bhat,Ishita Rana
-Priya Menon,parth.rane@example-mail.com,13-Oct-26,HIRE,1st Round Java Revamped,EXPERIENCED,Tanvi Saxena,Kumarpal Shah
-Meera Joshi,parth.rane@example-mail.com,04-Nov-26,HIRE,R-2 Java Revamped,EXPERIENCED,Tanvi Saxena,Kumarpal Shah
-Rohit Chandra,manav.kamath@example-mail.com,17-Aug-26,KNOWLEDGE_GAP,React R1,BEGINNER,Arjun Pillai,Ishita Rana
-Kabir Sethi,dhruv.wadhwa@example-mail.com,23-Jun-26,HIRE,R1 Data Engineering,INTERMEDIATE,Tanvi Saxena,Kumarpal Shah
-Arnav Bose,dhruv.wadhwa@example-mail.com,10-Jul-26,MUST_HIRE,R-2 Data Engineering,EXPERIENCED,Tanvi Saxena,Kumarpal Shah
-Priya Menon,sahil.chandra@example-mail.com,27-Jul-26,HIRE,First Round Data Engineering,EXPERIENCED,Arjun Pillai,Dev Bhatia
-Rohit Chandra,dhruv.jaiswal@example-mail.com,02-Oct-26,KNOWLEDGE_GAP,React R1,EXPERIENCED,Tanvi Saxena,Harsh Kataria
-Sana Qureshi,juhi.chandra@example-mail.com,16-Nov-26,HIRE,Round 1 Angular,INTERMEDIATE,Arjun Pillai,Dev Bhatia
-Ritu Agarwal,juhi.chandra@example-mail.com,30-Nov-26,HIRE,R-2 Angular,INTERMEDIATE,Arjun Pillai,Dev Bhatia
-Aarti Deshmukh,swati.lal@example-mail.com,05-Sep-26,REJECT,1st Round Java Revamped,INTERMEDIATE,Tanvi Saxena,Kumarpal Shah
-Priya Menon,nikita.bhagat@example-mail.com,25-Aug-26,MUST_HIRE,R1 Data Engineering,EXPERIENCED,Arjun Pillai,Dev Bhatia
-Priya Menon,nikita.bhagat@example-mail.com,03-Sep-26,HIRE,R-2 Data Engineering,BEGINNER,Arjun Pillai,Dev Bhatia
-Priya Menon,meghna.tandon@example-mail.com,04-Nov-26,HIRE,R-1 Java Revamped,EXPERIENCED,Suresh Bhat,Ishita Rana
-Rahul Iyer,meghna.tandon@example-mail.com,29-Nov-26,MUST_HIRE,R2 Java Revamped,EXPERIENCED,Suresh Bhat,Ishita Rana
-Aarti Deshmukh,nikita.mathur@example-mail.com,10-Oct-26,MUST_HIRE,1st Round Java Revamped,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Aarti Deshmukh,ishaan.bhandari@example-mail.com,10-Aug-26,HIRE,First Round Java Revamped,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Neha Bakshi,aishwarya.kulkarni@example-mail.com,16-Sep-26,MUST_HIRE,R1 Python Backend,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Siddharth Nair,aishwarya.kulkarni@example-mail.com,01-Oct-26,HIRE,Python Backend R2,INTERMEDIATE,Suresh Bhat,Dev Bhatia
-Vikram Rao,pooja.chandra@example-mail.com,05-Sep-26,HIRE,R-1 Python Backend,BEGINNER,Tanvi Saxena,Ishita Rana
-Siddharth Nair,pooja.chandra@example-mail.com,22-Sep-26,MUST_HIRE,R-2 Python Backend,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Imran Shaikh,varun.bajaj@example-mail.com,27-Jul-26,HIRE,Round 1 Angular,BEGINNER,Suresh Bhat,Ishita Rana
-Imran Shaikh,varun.bajaj@example-mail.com,14-Aug-26,KNOWLEDGE_GAP,2nd Round Angular,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Vikram Rao,tanya.dixit@example-mail.com,26-Nov-26,KNOWLEDGE_GAP,R1 Python Backend,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Rohit Chandra,juhi.bajaj@example-mail.com,05-Nov-26,HIRE,Round 1 React,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Imran Shaikh,juhi.bajaj@example-mail.com,22-Nov-26,HIRE,Round 2 React,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Rahul Iyer,dhruv.bajaj@example-mail.com,03-Sep-26,HIRE,1st Round Spring Boot,BEGINNER,Tanvi Saxena,Nikhil Raut
-Farah Siddiqui,dhruv.rane@example-mail.com,16-Sep-26,REJECT,First Round Spring Boot,BEGINNER,Arjun Pillai,Dev Bhatia
-Rohit Chandra,ritika.kulkarni@example-mail.com,12-Oct-26,MUST_HIRE,Round 1 React,BEGINNER,Tanvi Saxena,Nikhil Raut
-Imran Shaikh,ritika.kulkarni@example-mail.com,21-Oct-26,HIRE,Round 2 React,BEGINNER,Tanvi Saxena,Nikhil Raut
-Rahul Iyer,pooja.barve@example-mail.com,12-Sep-26,KNOWLEDGE_GAP,R-1 Spring Boot,INTERMEDIATE,Tanvi Saxena,Kumarpal Shah
-Neha Bakshi,nitin.purohit@example-mail.com,21-Jul-26,KNOWLEDGE_GAP,R-1 Python Backend,BEGINNER,Suresh Bhat,Ishita Rana
-Priya Menon,kiran.dutta@example-mail.com,22-Jul-26,KNOWLEDGE_GAP,Data Engineering R1,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Aarti Deshmukh,aarav.kulkarni@example-mail.com,29-Sep-26,KNOWLEDGE_GAP,1st Round Java Revamped,INTERMEDIATE,Arjun Pillai,Kumarpal Shah
-Vikram Rao,tanya.tandon@example-mail.com,01-Nov-26,REJECT,Round 1 Python Backend,EXPERIENCED,Tanvi Saxena,Harsh Kataria
-Imran Shaikh,komal.chauhan@example-mail.com,26-Aug-26,REJECT,Angular R1,INTERMEDIATE,Arjun Pillai,Nikhil Raut
-Imran Shaikh,pooja.bhagat@example-mail.com,18-Nov-26,REJECT,R1 Angular,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Rahul Iyer,harsh.bhagat@example-mail.com,07-Dec-26,KNOWLEDGE_GAP,1st Round Java Revamped,BEGINNER,Suresh Bhat,Kumarpal Shah
-Priya Menon,sahil.tandon@example-mail.com,07-Aug-26,HIRE,1st Round Java Revamped,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Rahul Iyer,sahil.tandon@example-mail.com,21-Aug-26,HIRE,R2 Java Revamped,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Aarti Deshmukh,shreya.kulkarni@example-mail.com,08-Nov-26,HIRE,1st Round Java Revamped,INTERMEDIATE,Tanvi Saxena,Dev Bhatia
-Vikram Rao,komal.sood@example-mail.com,18-Nov-26,REJECT,Python Backend R1,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Sana Qureshi,vivek.rastogi@example-mail.com,15-Aug-26,MUST_HIRE,Round 1 Angular,EXPERIENCED,Arjun Pillai,Dev Bhatia
-Imran Shaikh,vivek.rastogi@example-mail.com,31-Aug-26,KNOWLEDGE_GAP,R-2 Angular,INTERMEDIATE,Arjun Pillai,Dev Bhatia
-Kabir Sethi,divya.kaul@example-mail.com,16-Aug-26,KNOWLEDGE_GAP,R-1 Data Engineering,BEGINNER,Suresh Bhat,Ishita Rana
-Rahul Iyer,anita.bhagat@example-mail.com,06-Sep-26,REJECT,1st Round Java Revamped,BEGINNER,Suresh Bhat,Kumarpal Shah
-Rahul Iyer,kunal.jaiswal@example-mail.com,13-Nov-26,HIRE,Spring Boot R1,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Sana Qureshi,nikita.varma@example-mail.com,06-Dec-26,MUST_HIRE,Angular R1,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Imran Shaikh,komal.dutta@example-mail.com,09-Sep-26,HIRE,R1 Angular,INTERMEDIATE,Arjun Pillai,Ishita Rana
-Ritu Agarwal,komal.dutta@example-mail.com,27-Sep-26,HIRE,Second Round Angular,INTERMEDIATE,Arjun Pillai,Ishita Rana
-Aarti Deshmukh,divya.wadhwa@example-mail.com,03-Aug-26,HIRE,1st Round Java Revamped,BEGINNER,Arjun Pillai,Ishita Rana
-Sana Qureshi,ananya.mahajan@example-mail.com,23-Aug-26,HIRE,1st Round Angular,BEGINNER,Arjun Pillai,Harsh Kataria
-Ritu Agarwal,ananya.mahajan@example-mail.com,02-Sep-26,KNOWLEDGE_GAP,R2 Angular,BEGINNER,Arjun Pillai,Harsh Kataria
-Neha Bakshi,swati.dutta@example-mail.com,03-Sep-26,HIRE,R1 Python Backend,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Siddharth Nair,swati.dutta@example-mail.com,19-Sep-26,HIRE,2nd Round Python Backend,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Priya Menon,juhi.dutta@example-mail.com,03-Dec-26,KNOWLEDGE_GAP,R-1 Data Engineering,INTERMEDIATE,Arjun Pillai,Nikhil Raut
-Rohit Chandra,sahil.varma@example-mail.com,08-Sep-26,HIRE,R-1 React,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Sana Qureshi,arjun.rane@example-mail.com,06-Nov-26,HIRE,R-1 Angular,INTERMEDIATE,Arjun Pillai,Dev Bhatia
-Imran Shaikh,arjun.rane@example-mail.com,29-Nov-26,KNOWLEDGE_GAP,R2 Angular,BEGINNER,Arjun Pillai,Dev Bhatia
-Priya Menon,parth.mathur@example-mail.com,20-Sep-26,KNOWLEDGE_GAP,R-1 Java Revamped,BEGINNER,Suresh Bhat,Harsh Kataria
-Sana Qureshi,pooja.bhandari@example-mail.com,09-Oct-26,HIRE,Angular R1,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Imran Shaikh,pooja.bhandari@example-mail.com,24-Oct-26,MUST_HIRE,Angular R2,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Aarti Deshmukh,radhika.sinha@example-mail.com,08-Aug-26,HIRE,1st Round Java Revamped,EXPERIENCED,Arjun Pillai,Ishita Rana
-Meera Joshi,radhika.sinha@example-mail.com,21-Aug-26,HIRE,R-2 Java Revamped,BEGINNER,Arjun Pillai,Ishita Rana
-Kabir Sethi,divya.rastogi@example-mail.com,05-Dec-26,REJECT,R1 Data Engineering,BEGINNER,Suresh Bhat,Ishita Rana
-Vikram Rao,anita.hegde@example-mail.com,14-Sep-26,HIRE,R-1 Python Backend,INTERMEDIATE,Suresh Bhat,Nikhil Raut
-Siddharth Nair,anita.hegde@example-mail.com,22-Sep-26,REJECT,2nd Round Python Backend,BEGINNER,Suresh Bhat,Nikhil Raut
-Imran Shaikh,ritika.chandra@example-mail.com,29-Nov-26,HIRE,R-1 React,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Imran Shaikh,ritika.chandra@example-mail.com,12-Dec-26,KNOWLEDGE_GAP,React R2,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Rahul Iyer,swati.ahuja@example-mail.com,06-Sep-26,HIRE,First Round Spring Boot,BEGINNER,Arjun Pillai,Harsh Kataria
-Meera Joshi,swati.ahuja@example-mail.com,28-Sep-26,MUST_HIRE,Second Round Spring Boot,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Vikram Rao,ishaan.ahuja@example-mail.com,08-Dec-26,KNOWLEDGE_GAP,R-1 Python Backend,EXPERIENCED,Tanvi Saxena,Kumarpal Shah
-Vikram Rao,komal.prasad@example-mail.com,16-Oct-26,REJECT,First Round Python Backend,INTERMEDIATE,Suresh Bhat,Dev Bhatia
-Vikram Rao,pooja.sinha@example-mail.com,08-Aug-26,REJECT,R1 Python Backend,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Priya Menon,dhruv.mahajan@example-mail.com,01-Jul-26,KNOWLEDGE_GAP,R-1 Data Engineering,BEGINNER,Suresh Bhat,Nikhil Raut
-Kabir Sethi,manav.rastogi@example-mail.com,30-Oct-26,HIRE,First Round Data Engineering,INTERMEDIATE,Suresh Bhat,Harsh Kataria
-Arnav Bose,manav.rastogi@example-mail.com,23-Nov-26,REJECT,Data Engineering R2,INTERMEDIATE,Suresh Bhat,Harsh Kataria
-Neha Bakshi,komal.dixit@example-mail.com,22-Sep-26,KNOWLEDGE_GAP,Python Backend R1,EXPERIENCED,Arjun Pillai,Dev Bhatia
-Neha Bakshi,shreya.dixit@example-mail.com,07-Oct-26,MUST_HIRE,Python Backend R1,BEGINNER,Suresh Bhat,Ishita Rana
-Siddharth Nair,shreya.dixit@example-mail.com,17-Oct-26,MUST_HIRE,R2 Python Backend,BEGINNER,Suresh Bhat,Ishita Rana
-Imran Shaikh,komal.sinha@example-mail.com,06-Sep-26,HIRE,R-1 React,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Imran Shaikh,komal.sinha@example-mail.com,12-Sep-26,HIRE,React R2,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Rohit Chandra,ruchi.chandra@example-mail.com,20-Oct-26,HIRE,First Round React,EXPERIENCED,Arjun Pillai,Dev Bhatia
-Imran Shaikh,ruchi.chandra@example-mail.com,07-Nov-26,HIRE,R-2 React,EXPERIENCED,Arjun Pillai,Dev Bhatia
-Kabir Sethi,kiran.mahajan@example-mail.com,09-Jul-26,KNOWLEDGE_GAP,Data Engineering R1,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Imran Shaikh,manav.sinha@example-mail.com,02-Oct-26,KNOWLEDGE_GAP,Angular R1,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Rahul Iyer,mitali.chandra@example-mail.com,02-Sep-26,HIRE,Round 1 Java Revamped,EXPERIENCED,Tanvi Saxena,Harsh Kataria
-Vikram Rao,ruchi.mahajan@example-mail.com,18-Oct-26,HIRE,Python Backend R1,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Siddharth Nair,ruchi.mahajan@example-mail.com,12-Nov-26,HIRE,2nd Round Python Backend,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Farah Siddiqui,sneha.nambiar@example-mail.com,03-Aug-26,KNOWLEDGE_GAP,Spring Boot R1,INTERMEDIATE,Suresh Bhat,Kumarpal Shah
-Aarti Deshmukh,aarav.chandra@example-mail.com,03-Oct-26,MUST_HIRE,Java Revamped R1,INTERMEDIATE,Arjun Pillai,Ishita Rana
-Aarti Deshmukh,ruchi.ahuja@example-mail.com,04-Aug-26,REJECT,Java Revamped R1,INTERMEDIATE,Arjun Pillai,Nikhil Raut
-Aarti Deshmukh,rohan.rastogi@example-mail.com,19-Jun-26,HIRE,1st Round Java Revamped,BEGINNER,Arjun Pillai,Kumarpal Shah
-Vikram Rao,mitali.sood@example-mail.com,26-Nov-26,REJECT,First Round Python Backend,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Rohit Chandra,sahil.nambiar@example-mail.com,31-Oct-26,HIRE,R-1 React,EXPERIENCED,Arjun Pillai,Ishita Rana
-Kabir Sethi,aishwarya.sood@example-mail.com,18-Sep-26,MUST_HIRE,1st Round Data Engineering,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Neha Bakshi,ruchi.chauhan@example-mail.com,02-Sep-26,HIRE,Round 1 Python Backend,BEGINNER,Tanvi Saxena,Harsh Kataria
-Siddharth Nair,ruchi.chauhan@example-mail.com,23-Sep-26,MUST_HIRE,R-2 Python Backend,EXPERIENCED,Tanvi Saxena,Harsh Kataria
-Sana Qureshi,ruchi.kamath@example-mail.com,14-Sep-26,HIRE,Angular R1,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Imran Shaikh,ruchi.kamath@example-mail.com,19-Sep-26,KNOWLEDGE_GAP,Round 2 Angular,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Neha Bakshi,mitali.tandon@example-mail.com,30-Oct-26,HIRE,Round 1 Python Backend,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Siddharth Nair,mitali.tandon@example-mail.com,08-Nov-26,REJECT,R2 Python Backend,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Rohit Chandra,kunal.chandra@example-mail.com,26-Aug-26,HIRE,First Round React,INTERMEDIATE,Arjun Pillai,Nikhil Raut
-Deepa Pillai,kunal.chandra@example-mail.com,08-Sep-26,REJECT,Round 2 React,EXPERIENCED,Arjun Pillai,Nikhil Raut
-Priya Menon,rohan.jaiswal@example-mail.com,08-Dec-26,HIRE,Data Engineering R1,EXPERIENCED,Arjun Pillai,Kumarpal Shah
-Priya Menon,rohan.jaiswal@example-mail.com,15-Dec-26,REJECT,R2 Data Engineering,BEGINNER,Arjun Pillai,Kumarpal Shah
-Aarti Deshmukh,manav.ahuja@example-mail.com,14-Aug-26,HIRE,R1 Java Revamped,BEGINNER,Suresh Bhat,Ishita Rana
-Gaurav Khanna,manav.ahuja@example-mail.com,23-Aug-26,MUST_HIRE,Java Revamped R2,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Vikram Rao,pooja.mahajan@example-mail.com,03-Aug-26,HIRE,R1 Python Backend,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Siddharth Nair,pooja.mahajan@example-mail.com,23-Aug-26,HIRE,Python Backend R2,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Imran Shaikh,siddhant.ahuja@example-mail.com,23-Nov-26,HIRE,Round 1 Angular,BEGINNER,Arjun Pillai,Ishita Rana
-Ritu Agarwal,siddhant.ahuja@example-mail.com,01-Dec-26,REJECT,2nd Round Angular,EXPERIENCED,Arjun Pillai,Ishita Rana
-Farah Siddiqui,shreya.sinha@example-mail.com,03-Nov-26,KNOWLEDGE_GAP,1st Round Spring Boot,BEGINNER,Arjun Pillai,Nikhil Raut
-Vikram Rao,ruchi.wadhwa@example-mail.com,23-Nov-26,KNOWLEDGE_GAP,R1 Python Backend,EXPERIENCED,Arjun Pillai,Kumarpal Shah
-Aarti Deshmukh,rajat.chauhan@example-mail.com,17-Oct-26,HIRE,1st Round Java Revamped,INTERMEDIATE,Suresh Bhat,Harsh Kataria
-Meera Joshi,rajat.chauhan@example-mail.com,24-Oct-26,REJECT,Second Round Java Revamped,BEGINNER,Suresh Bhat,Harsh Kataria
-Aarti Deshmukh,harsh.bhandari@example-mail.com,28-Jun-26,REJECT,R1 Java Revamped,INTERMEDIATE,Arjun Pillai,Kumarpal Shah
-Rahul Iyer,ananya.saxena@example-mail.com,05-Dec-26,REJECT,Spring Boot R1,BEGINNER,Tanvi Saxena,Nikhil Raut
-Imran Shaikh,ritika.chauhan@example-mail.com,05-Nov-26,HIRE,Round 1 React,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Imran Shaikh,ritika.chauhan@example-mail.com,23-Nov-26,HIRE,React R2,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Vikram Rao,nitin.mahajan@example-mail.com,21-Nov-26,KNOWLEDGE_GAP,R-1 Python Backend,BEGINNER,Suresh Bhat,Kumarpal Shah
-Vikram Rao,pooja.wadhwa@example-mail.com,30-Nov-26,REJECT,R1 Python Backend,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Neha Bakshi,nidhi.wadhwa@example-mail.com,15-Nov-26,MUST_HIRE,First Round Python Backend,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Siddharth Nair,nidhi.wadhwa@example-mail.com,09-Dec-26,KNOWLEDGE_GAP,Python Backend R2,INTERMEDIATE,Tanvi Saxena,Kumarpal Shah
-Vikram Rao,ishaan.purohit@example-mail.com,05-Nov-26,REJECT,Round 1 Python Backend,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Neha Bakshi,trisha.dixit@example-mail.com,11-Aug-26,HIRE,R-1 Python Backend,BEGINNER,Arjun Pillai,Dev Bhatia
-Siddharth Nair,trisha.dixit@example-mail.com,17-Aug-26,KNOWLEDGE_GAP,R2 Python Backend,INTERMEDIATE,Arjun Pillai,Dev Bhatia
-Vikram Rao,sneha.jaiswal@example-mail.com,02-Oct-26,KNOWLEDGE_GAP,1st Round Python Backend,EXPERIENCED,Suresh Bhat,Harsh Kataria
-Aarti Deshmukh,aditya.varma@example-mail.com,02-Oct-26,REJECT,R-1 Java Revamped,EXPERIENCED,Arjun Pillai,Ishita Rana
-Imran Shaikh,tanya.bajaj@example-mail.com,08-Sep-26,HIRE,R1 React,INTERMEDIATE,Suresh Bhat,Kumarpal Shah
-Ritu Agarwal,tanya.bajaj@example-mail.com,26-Sep-26,KNOWLEDGE_GAP,Round 2 React,EXPERIENCED,Suresh Bhat,Kumarpal Shah
-Neha Bakshi,aditya.dutta@example-mail.com,07-Dec-26,REJECT,1st Round Python Backend,INTERMEDIATE,Arjun Pillai,Dev Bhatia
-Imran Shaikh,sneha.ahuja@example-mail.com,04-Dec-26,KNOWLEDGE_GAP,R1 Angular,INTERMEDIATE,Arjun Pillai,Dev Bhatia
-Kabir Sethi,nidhi.dixit@example-mail.com,15-Jul-26,HIRE,Data Engineering R1,BEGINNER,Tanvi Saxena,Dev Bhatia
-Priya Menon,nidhi.dixit@example-mail.com,07-Aug-26,HIRE,2nd Round Data Engineering,INTERMEDIATE,Tanvi Saxena,Dev Bhatia
-Farah Siddiqui,ananya.wadhwa@example-mail.com,12-Oct-26,KNOWLEDGE_GAP,Round 1 Spring Boot,BEGINNER,Arjun Pillai,Harsh Kataria
-Vikram Rao,kiran.kamath@example-mail.com,04-Dec-26,REJECT,Round 1 Python Backend,BEGINNER,Tanvi Saxena,Ishita Rana
-Sana Qureshi,rajat.barve@example-mail.com,04-Dec-26,HIRE,R-1 Angular,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Imran Shaikh,rajat.barve@example-mail.com,15-Dec-26,REJECT,Angular R2,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Sana Qureshi,ritika.sood@example-mail.com,20-Nov-26,HIRE,Round 1 Angular,BEGINNER,Suresh Bhat,Ishita Rana
-Ritu Agarwal,ritika.sood@example-mail.com,13-Dec-26,REJECT,Round 2 Angular,BEGINNER,Suresh Bhat,Ishita Rana
-Kabir Sethi,arjun.prasad@example-mail.com,07-Oct-26,KNOWLEDGE_GAP,Round 1 Data Engineering,EXPERIENCED,Arjun Pillai,Ishita Rana
-Neha Bakshi,aditya.kulkarni@example-mail.com,03-Nov-26,KNOWLEDGE_GAP,R-1 Python Backend,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Rahul Iyer,aditya.hegde@example-mail.com,24-Aug-26,REJECT,1st Round Spring Boot,INTERMEDIATE,Tanvi Saxena,Kumarpal Shah
-Priya Menon,nikita.kamath@example-mail.com,22-Oct-26,HIRE,1st Round Data Engineering,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Imran Shaikh,rohan.trivedi@example-mail.com,10-Jul-26,REJECT,1st Round Angular,EXPERIENCED,Arjun Pillai,Ishita Rana
-Priya Menon,vishal.kamath@example-mail.com,05-Aug-26,REJECT,First Round Java Revamped,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Farah Siddiqui,ritika.varma@example-mail.com,16-Aug-26,HIRE,Round 1 Spring Boot,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Rahul Iyer,ritika.varma@example-mail.com,10-Sep-26,HIRE,Spring Boot R2,EXPERIENCED,Tanvi Saxena,Harsh Kataria
-Aarti Deshmukh,swati.chandra@example-mail.com,02-Oct-26,KNOWLEDGE_GAP,First Round Java Revamped,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Kabir Sethi,mitali.dutta@example-mail.com,19-Oct-26,HIRE,Data Engineering R1,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Farah Siddiqui,shreya.ahuja@example-mail.com,14-Jul-26,KNOWLEDGE_GAP,Round 1 Spring Boot,BEGINNER,Arjun Pillai,Kumarpal Shah
-Aarti Deshmukh,juhi.chauhan@example-mail.com,19-Aug-26,MUST_HIRE,1st Round Java Revamped,BEGINNER,Arjun Pillai,Dev Bhatia
-Rahul Iyer,juhi.chauhan@example-mail.com,07-Sep-26,MUST_HIRE,R2 Java Revamped,INTERMEDIATE,Arjun Pillai,Dev Bhatia
-Priya Menon,parth.bajaj@example-mail.com,21-Nov-26,MUST_HIRE,R-1 Java Revamped,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Rahul Iyer,parth.bajaj@example-mail.com,15-Dec-26,REJECT,2nd Round Java Revamped,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Neha Bakshi,vivek.kaul@example-mail.com,19-Sep-26,HIRE,R1 Python Backend,EXPERIENCED,Arjun Pillai,Nikhil Raut
-Siddharth Nair,vivek.kaul@example-mail.com,06-Oct-26,KNOWLEDGE_GAP,2nd Round Python Backend,EXPERIENCED,Arjun Pillai,Nikhil Raut
-Aarti Deshmukh,trisha.purohit@example-mail.com,03-Dec-26,HIRE,1st Round Java Revamped,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Priya Menon,trisha.purohit@example-mail.com,12-Dec-26,REJECT,R-2 Java Revamped,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Rohit Chandra,aarav.naik@example-mail.com,09-Sep-26,HIRE,First Round React,BEGINNER,Tanvi Saxena,Harsh Kataria
-Priya Menon,pallavi.tandon@example-mail.com,09-Dec-26,REJECT,1st Round Java Revamped,INTERMEDIATE,Suresh Bhat,Dev Bhatia
-Aarti Deshmukh,nikita.rane@example-mail.com,26-Sep-26,MUST_HIRE,R1 Java Revamped,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Kabir Sethi,tanya.chauhan@example-mail.com,27-Nov-26,REJECT,1st Round Data Engineering,BEGINNER,Arjun Pillai,Kumarpal Shah
-Neha Bakshi,siddhant.lal@example-mail.com,22-Nov-26,HIRE,R-1 Python Backend,BEGINNER,Suresh Bhat,Kumarpal Shah
-Siddharth Nair,siddhant.lal@example-mail.com,30-Nov-26,MUST_HIRE,Round 2 Python Backend,BEGINNER,Suresh Bhat,Kumarpal Shah
-Sana Qureshi,ishaan.wadhwa@example-mail.com,18-Aug-26,HIRE,Angular R1,BEGINNER,Arjun Pillai,Dev Bhatia
-Imran Shaikh,ishaan.wadhwa@example-mail.com,28-Aug-26,HIRE,2nd Round Angular,BEGINNER,Arjun Pillai,Dev Bhatia
-Neha Bakshi,abhay.kulkarni@example-mail.com,30-Jul-26,MUST_HIRE,Python Backend R1,BEGINNER,Arjun Pillai,Kumarpal Shah
-Rahul Iyer,aishwarya.sinha@example-mail.com,22-Nov-26,REJECT,First Round Spring Boot,INTERMEDIATE,Tanvi Saxena,Kumarpal Shah
-Farah Siddiqui,sneha.rastogi@example-mail.com,25-Oct-26,REJECT,R-1 Spring Boot,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Sana Qureshi,ishaan.trivedi@example-mail.com,11-Aug-26,HIRE,R1 Angular,INTERMEDIATE,Suresh Bhat,Nikhil Raut
-Aarti Deshmukh,anita.barve@example-mail.com,19-Nov-26,HIRE,Round 1 Java Revamped,INTERMEDIATE,Arjun Pillai,Nikhil Raut
-Imran Shaikh,kunal.prasad@example-mail.com,02-Sep-26,REJECT,R-1 Angular,EXPERIENCED,Tanvi Saxena,Harsh Kataria
-Kabir Sethi,vivek.bhandari@example-mail.com,02-Oct-26,KNOWLEDGE_GAP,R-1 Data Engineering,BEGINNER,Tanvi Saxena,Ishita Rana
-Rohit Chandra,aarav.wadhwa@example-mail.com,03-Sep-26,REJECT,Round 1 React,INTERMEDIATE,Tanvi Saxena,Dev Bhatia
-Neha Bakshi,ruchi.bhandari@example-mail.com,11-Dec-26,HIRE,R-1 Python Backend,INTERMEDIATE,Suresh Bhat,Harsh Kataria
-Siddharth Nair,ruchi.bhandari@example-mail.com,15-Dec-26,KNOWLEDGE_GAP,R-2 Python Backend,EXPERIENCED,Suresh Bhat,Harsh Kataria
-Farah Siddiqui,ananya.chandra@example-mail.com,22-Oct-26,REJECT,Round 1 Spring Boot,BEGINNER,Arjun Pillai,Nikhil Raut
-Sana Qureshi,nitin.bhagat@example-mail.com,22-Oct-26,HIRE,Angular R1,BEGINNER,Arjun Pillai,Kumarpal Shah
-Imran Shaikh,rajat.kulkarni@example-mail.com,23-Oct-26,REJECT,React R1,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Imran Shaikh,yash.jaiswal@example-mail.com,15-Jun-26,KNOWLEDGE_GAP,1st Round Angular,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Farah Siddiqui,anita.saxena@example-mail.com,23-Sep-26,REJECT,Round 1 Spring Boot,BEGINNER,Arjun Pillai,Nikhil Raut
-Farah Siddiqui,juhi.purohit@example-mail.com,05-Aug-26,REJECT,1st Round Spring Boot,EXPERIENCED,Suresh Bhat,Ishita Rana
-Vikram Rao,pallavi.trivedi@example-mail.com,17-Aug-26,REJECT,R-1 Python Backend,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Vikram Rao,sahil.dutta@example-mail.com,25-Oct-26,KNOWLEDGE_GAP,Python Backend R1,EXPERIENCED,Tanvi Saxena,Kumarpal Shah
-Farah Siddiqui,divya.nambiar@example-mail.com,25-Jun-26,HIRE,R1 Spring Boot,BEGINNER,Tanvi Saxena,Nikhil Raut
-Meera Joshi,divya.nambiar@example-mail.com,15-Jul-26,KNOWLEDGE_GAP,Second Round Spring Boot,BEGINNER,Tanvi Saxena,Nikhil Raut
-Neha Bakshi,harsh.kaul@example-mail.com,17-Oct-26,MUST_HIRE,1st Round Python Backend,INTERMEDIATE,Suresh Bhat,Nikhil Raut
-Siddharth Nair,harsh.kaul@example-mail.com,25-Oct-26,REJECT,Second Round Python Backend,BEGINNER,Suresh Bhat,Nikhil Raut
-Vikram Rao,kiran.varma@example-mail.com,13-Sep-26,REJECT,First Round Python Backend,BEGINNER,Suresh Bhat,Nikhil Raut
-Vikram Rao,kiran.prasad@example-mail.com,11-Nov-26,REJECT,R1 Python Backend,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Priya Menon,sneha.bhandari@example-mail.com,15-Oct-26,MUST_HIRE,First Round Data Engineering,INTERMEDIATE,Arjun Pillai,Ishita Rana
-Arnav Bose,sneha.bhandari@example-mail.com,27-Oct-26,HIRE,2nd Round Data Engineering,EXPERIENCED,Arjun Pillai,Ishita Rana
-Rahul Iyer,vivek.rane@example-mail.com,30-Oct-26,HIRE,R1 Spring Boot,INTERMEDIATE,Tanvi Saxena,Dev Bhatia
-Meera Joshi,vivek.rane@example-mail.com,05-Nov-26,REJECT,Round 2 Spring Boot,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Rahul Iyer,abhay.sinha@example-mail.com,18-Sep-26,HIRE,First Round Spring Boot,BEGINNER,Tanvi Saxena,Dev Bhatia
-Vikram Rao,mitali.bhandari@example-mail.com,05-Nov-26,HIRE,Round 1 Python Backend,BEGINNER,Suresh Bhat,Harsh Kataria
-Siddharth Nair,mitali.bhandari@example-mail.com,30-Nov-26,KNOWLEDGE_GAP,R-2 Python Backend,EXPERIENCED,Suresh Bhat,Harsh Kataria
-Sana Qureshi,pallavi.naik@example-mail.com,25-Nov-26,HIRE,R-1 Angular,BEGINNER,Arjun Pillai,Dev Bhatia
-Imran Shaikh,pallavi.naik@example-mail.com,30-Nov-26,HIRE,2nd Round Angular,EXPERIENCED,Arjun Pillai,Dev Bhatia
-Rahul Iyer,harsh.chandra@example-mail.com,27-Oct-26,HIRE,1st Round Java Revamped,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Priya Menon,harsh.chandra@example-mail.com,11-Nov-26,MUST_HIRE,R2 Java Revamped,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Rahul Iyer,juhi.sood@example-mail.com,14-Dec-26,KNOWLEDGE_GAP,First Round Java Revamped,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Aarti Deshmukh,ishaan.nambiar@example-mail.com,20-Oct-26,HIRE,R1 Java Revamped,BEGINNER,Arjun Pillai,Harsh Kataria
-Meera Joshi,ishaan.nambiar@example-mail.com,10-Nov-26,HIRE,Round 2 Java Revamped,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Neha Bakshi,sneha.chauhan@example-mail.com,08-Aug-26,HIRE,Round 1 Python Backend,EXPERIENCED,Tanvi Saxena,Ishita Rana
-Sana Qureshi,ananya.dutta@example-mail.com,15-Sep-26,HIRE,1st Round Angular,INTERMEDIATE,Arjun Pillai,Harsh Kataria
-Imran Shaikh,ananya.dutta@example-mail.com,03-Oct-26,REJECT,Angular R2,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Rahul Iyer,varun.prasad@example-mail.com,18-Nov-26,HIRE,Round 1 Java Revamped,BEGINNER,Tanvi Saxena,Dev Bhatia
-Rahul Iyer,varun.prasad@example-mail.com,07-Dec-26,HIRE,R-2 Java Revamped,INTERMEDIATE,Tanvi Saxena,Dev Bhatia
-Rahul Iyer,manav.barve@example-mail.com,04-Jul-26,HIRE,First Round Spring Boot,BEGINNER,Tanvi Saxena,Nikhil Raut
-Meera Joshi,manav.barve@example-mail.com,22-Jul-26,REJECT,Round 2 Spring Boot,INTERMEDIATE,Tanvi Saxena,Nikhil Raut
-Rahul Iyer,arjun.bhandari@example-mail.com,08-Dec-26,MUST_HIRE,1st Round Java Revamped,INTERMEDIATE,Arjun Pillai,Nikhil Raut
-Aarti Deshmukh,ananya.lal@example-mail.com,27-Oct-26,KNOWLEDGE_GAP,First Round Java Revamped,BEGINNER,Tanvi Saxena,Ishita Rana
-Priya Menon,tanya.barve@example-mail.com,13-Jul-26,KNOWLEDGE_GAP,R1 Data Engineering,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Rahul Iyer,dhruv.mathur@example-mail.com,02-Sep-26,HIRE,Java Revamped R1,BEGINNER,Suresh Bhat,Ishita Rana
-Meera Joshi,dhruv.mathur@example-mail.com,19-Sep-26,KNOWLEDGE_GAP,2nd Round Java Revamped,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Sana Qureshi,radhika.mahajan@example-mail.com,08-Aug-26,HIRE,Angular R1,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Imran Shaikh,radhika.mahajan@example-mail.com,20-Aug-26,MUST_HIRE,R-2 Angular,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Vikram Rao,pallavi.kulkarni@example-mail.com,02-Nov-26,REJECT,First Round Python Backend,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Rahul Iyer,aditya.naik@example-mail.com,12-Sep-26,HIRE,Spring Boot R1,BEGINNER,Tanvi Saxena,Harsh Kataria
-Rahul Iyer,aditya.naik@example-mail.com,29-Sep-26,HIRE,Second Round Spring Boot,EXPERIENCED,Tanvi Saxena,Harsh Kataria
-Kabir Sethi,nidhi.ahuja@example-mail.com,23-Aug-26,REJECT,R-1 Data Engineering,BEGINNER,Tanvi Saxena,Harsh Kataria
-Vikram Rao,anita.kaul@example-mail.com,04-Sep-26,REJECT,R1 Python Backend,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Priya Menon,trisha.saxena@example-mail.com,01-Aug-26,REJECT,Round 1 Java Revamped,EXPERIENCED,Arjun Pillai,Harsh Kataria
-Farah Siddiqui,kunal.ahuja@example-mail.com,10-Oct-26,HIRE,Spring Boot R1,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Meera Joshi,kunal.ahuja@example-mail.com,28-Oct-26,KNOWLEDGE_GAP,Second Round Spring Boot,EXPERIENCED,Tanvi Saxena,Harsh Kataria
-Aarti Deshmukh,shreya.mathur@example-mail.com,02-Dec-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Priya Menon,shreya.mathur@example-mail.com,15-Dec-26,REJECT,Java Revamped R2,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Rahul Iyer,nidhi.nambiar@example-mail.com,24-Jul-26,REJECT,R-1 Spring Boot,INTERMEDIATE,Tanvi Saxena,Harsh Kataria
-Priya Menon,vishal.dixit@example-mail.com,03-Sep-26,KNOWLEDGE_GAP,R1 Java Revamped,EXPERIENCED,Suresh Bhat,Ishita Rana
-Priya Menon,arjun.jaiswal@example-mail.com,02-Jul-26,HIRE,Data Engineering R1,INTERMEDIATE,Suresh Bhat,Harsh Kataria
-Arnav Bose,arjun.jaiswal@example-mail.com,15-Jul-26,REJECT,Round 2 Data Engineering,BEGINNER,Suresh Bhat,Harsh Kataria
-Aarti Deshmukh,ishaan.varma@example-mail.com,10-Jul-26,REJECT,Round 1 Java Revamped,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Priya Menon,ritika.saxena@example-mail.com,14-Nov-26,HIRE,Round 1 Java Revamped,EXPERIENCED,Kavya Reddy,Nikhil Raut
-Priya Menon,ritika.saxena@example-mail.com,01-Dec-26,HIRE,R2 Java Revamped,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Aarti Deshmukh,meghna.naik@example-mail.com,05-Dec-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Kavya Reddy,Dev Bhatia
-Meera Joshi,meghna.naik@example-mail.com,14-Dec-26,MUST_HIRE,R-2 Java Revamped,INTERMEDIATE,Kavya Reddy,Dev Bhatia
-Aarti Deshmukh,parth.tandon@example-mail.com,18-Nov-26,MUST_HIRE,Java Revamped R1,INTERMEDIATE,Kavya Reddy,Kumarpal Shah
-Gaurav Khanna,parth.tandon@example-mail.com,07-Dec-26,HIRE,R2 Java Revamped,EXPERIENCED,Kavya Reddy,Kumarpal Shah
-Priya Menon,varun.jaiswal@example-mail.com,27-Nov-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Rahul Iyer,varun.jaiswal@example-mail.com,11-Dec-26,MUST_HIRE,R2 Java Revamped,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Priya Menon,abhay.rane@example-mail.com,21-Oct-26,HIRE,First Round Java Revamped,BEGINNER,Kavya Reddy,Nikhil Raut
-Meera Joshi,abhay.rane@example-mail.com,04-Nov-26,MUST_HIRE,2nd Round Java Revamped,BEGINNER,Kavya Reddy,Nikhil Raut
-Rahul Iyer,siddhant.bhandari@example-mail.com,25-Nov-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Meera Joshi,siddhant.bhandari@example-mail.com,15-Dec-26,HIRE,Second Round Java Revamped,BEGINNER,Kavya Reddy,Ishita Rana
-Priya Menon,tanya.sood@example-mail.com,26-Oct-26,HIRE,Java Revamped R1,BEGINNER,Kavya Reddy,Kumarpal Shah
-Gaurav Khanna,tanya.sood@example-mail.com,06-Nov-26,MUST_HIRE,R-2 Java Revamped,INTERMEDIATE,Kavya Reddy,Kumarpal Shah
-Rahul Iyer,nitin.mathur@example-mail.com,09-Nov-26,MUST_HIRE,R-1 Java Revamped,BEGINNER,Kavya Reddy,Harsh Kataria
-Priya Menon,nitin.mathur@example-mail.com,24-Nov-26,HIRE,R-2 Java Revamped,BEGINNER,Kavya Reddy,Harsh Kataria
-Rahul Iyer,nikita.hegde@example-mail.com,28-Sep-26,HIRE,Round 1 Java Revamped,INTERMEDIATE,Kavya Reddy,Dev Bhatia
-Gaurav Khanna,nikita.hegde@example-mail.com,12-Oct-26,HIRE,Second Round Java Revamped,EXPERIENCED,Kavya Reddy,Dev Bhatia
-Aarti Deshmukh,arjun.bhagat@example-mail.com,03-Dec-26,MUST_HIRE,Round 1 Java Revamped,EXPERIENCED,Kavya Reddy,Ishita Rana
-Priya Menon,arjun.bhagat@example-mail.com,10-Dec-26,HIRE,2nd Round Java Revamped,BEGINNER,Kavya Reddy,Ishita Rana
-Aarti Deshmukh,vishal.mathur@example-mail.com,16-Jul-26,HIRE,1st Round Java Revamped,EXPERIENCED,Kavya Reddy,Nikhil Raut
-Priya Menon,vishal.mathur@example-mail.com,01-Aug-26,HIRE,2nd Round Java Revamped,EXPERIENCED,Kavya Reddy,Nikhil Raut
-Aarti Deshmukh,nitin.rastogi@example-mail.com,16-Aug-26,MUST_HIRE,Round 1 Java Revamped,BEGINNER,Kavya Reddy,Dev Bhatia
-Priya Menon,nitin.rastogi@example-mail.com,22-Aug-26,MUST_HIRE,2nd Round Java Revamped,EXPERIENCED,Kavya Reddy,Dev Bhatia
-Priya Menon,ishaan.mathur@example-mail.com,12-Aug-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Kavya Reddy,Dev Bhatia
-Gaurav Khanna,ishaan.mathur@example-mail.com,27-Aug-26,MUST_HIRE,Round 2 Java Revamped,BEGINNER,Kavya Reddy,Dev Bhatia
-Rahul Iyer,pooja.lal@example-mail.com,24-Nov-26,HIRE,First Round Java Revamped,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Gaurav Khanna,pooja.lal@example-mail.com,02-Dec-26,HIRE,Second Round Java Revamped,EXPERIENCED,Kavya Reddy,Nikhil Raut
-Priya Menon,vishal.bhandari@example-mail.com,07-Dec-26,HIRE,1st Round Java Revamped,BEGINNER,Kavya Reddy,Kumarpal Shah
-Priya Menon,vishal.bhandari@example-mail.com,15-Dec-26,HIRE,R2 Java Revamped,INTERMEDIATE,Kavya Reddy,Kumarpal Shah
-Aarti Deshmukh,anita.rastogi@example-mail.com,19-Jun-26,MUST_HIRE,First Round Java Revamped,BEGINNER,Kavya Reddy,Nikhil Raut
-Meera Joshi,anita.rastogi@example-mail.com,14-Jul-26,HIRE,R-2 Java Revamped,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Rahul Iyer,yash.mahajan@example-mail.com,02-Dec-26,HIRE,R1 Java Revamped,EXPERIENCED,Kavya Reddy,Dev Bhatia
-Gaurav Khanna,yash.mahajan@example-mail.com,15-Dec-26,MUST_HIRE,Second Round Java Revamped,BEGINNER,Kavya Reddy,Dev Bhatia
-Rahul Iyer,yash.sinha@example-mail.com,06-Oct-26,HIRE,First Round Java Revamped,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Priya Menon,yash.sinha@example-mail.com,20-Oct-26,HIRE,R2 Java Revamped,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Rahul Iyer,sahil.kaul@example-mail.com,16-Sep-26,KNOWLEDGE_GAP,First Round Spring Boot,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Sana Qureshi,ishaan.bajaj@example-mail.com,19-Sep-26,REJECT,R-1 Angular,BEGINNER,Suresh Bhat,Nikhil Raut
-Aarti Deshmukh,yash.rane@example-mail.com,12-Nov-26,HIRE,R-1 Java Revamped,BEGINNER,Suresh Bhat,Kumarpal Shah
-Priya Menon,yash.rane@example-mail.com,05-Dec-26,HIRE,R-2 Java Revamped,BEGINNER,Suresh Bhat,Kumarpal Shah
-Sana Qureshi,nidhi.varma@example-mail.com,28-Oct-26,KNOWLEDGE_GAP,1st Round Angular,EXPERIENCED,Suresh Bhat,Dev Bhatia
-Sana Qureshi,kunal.dutta@example-mail.com,08-Sep-26,REJECT,1st Round Angular,BEGINNER,Suresh Bhat,Kumarpal Shah
-Sana Qureshi,swati.prasad@example-mail.com,05-Dec-26,MUST_HIRE,First Round Angular,BEGINNER,Suresh Bhat,Nikhil Raut
-Rahul Iyer,komal.kamath@example-mail.com,14-Dec-26,KNOWLEDGE_GAP,R-1 Java Revamped,EXPERIENCED,Suresh Bhat,Harsh Kataria
-Rohit Chandra,harsh.jaiswal@example-mail.com,21-Jul-26,KNOWLEDGE_GAP,Round 1 React,INTERMEDIATE,Suresh Bhat,Nikhil Raut
-Sana Qureshi,abhay.chandra@example-mail.com,23-Oct-26,REJECT,R-1 Angular,BEGINNER,Suresh Bhat,Harsh Kataria
-Imran Shaikh,aditya.sood@example-mail.com,23-Oct-26,KNOWLEDGE_GAP,Round 1 React,BEGINNER,Suresh Bhat,Nikhil Raut
-Vikram Rao,arjun.wadhwa@example-mail.com,12-Dec-26,KNOWLEDGE_GAP,R-1 Python Backend,INTERMEDIATE,Suresh Bhat,Nikhil Raut
-Aarti Deshmukh,harsh.mahajan@example-mail.com,30-Nov-26,HIRE,Java Revamped R1,EXPERIENCED,Suresh Bhat,Ishita Rana
-Priya Menon,harsh.mahajan@example-mail.com,15-Dec-26,HIRE,2nd Round Java Revamped,BEGINNER,Suresh Bhat,Ishita Rana
-Rohit Chandra,ananya.jaiswal@example-mail.com,05-Oct-26,KNOWLEDGE_GAP,Round 1 React,BEGINNER,Suresh Bhat,Harsh Kataria
-Sana Qureshi,varun.rastogi@example-mail.com,21-Oct-26,HIRE,First Round Angular,BEGINNER,Suresh Bhat,Kumarpal Shah
-Sana Qureshi,sneha.bhagat@example-mail.com,12-Dec-26,REJECT,Angular R1,BEGINNER,Suresh Bhat,Harsh Kataria
-Rahul Iyer,aishwarya.kaul@example-mail.com,28-Aug-26,REJECT,R1 Java Revamped,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Sana Qureshi,tanya.wadhwa@example-mail.com,09-Nov-26,MUST_HIRE,R-1 Angular,EXPERIENCED,Suresh Bhat,Ishita Rana
-Imran Shaikh,tanya.wadhwa@example-mail.com,02-Dec-26,KNOWLEDGE_GAP,Round 2 Angular,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Sana Qureshi,rohan.lal@example-mail.com,21-Nov-26,REJECT,First Round Angular,EXPERIENCED,Suresh Bhat,Kumarpal Shah
-Aarti Deshmukh,swati.bhandari@example-mail.com,10-Sep-26,KNOWLEDGE_GAP,R1 Java Revamped,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Sana Qureshi,ananya.prasad@example-mail.com,11-Jul-26,REJECT,R-1 Angular,BEGINNER,Suresh Bhat,Harsh Kataria
-Kabir Sethi,ritika.sinha@example-mail.com,05-Aug-26,REJECT,Data Engineering R1,EXPERIENCED,Suresh Bhat,Ishita Rana
-Rohit Chandra,nidhi.barve@example-mail.com,16-Nov-26,REJECT,R1 React,INTERMEDIATE,Suresh Bhat,Nikhil Raut
-Sana Qureshi,sneha.barve@example-mail.com,21-Sep-26,REJECT,1st Round Angular,INTERMEDIATE,Suresh Bhat,Dev Bhatia
-Neha Bakshi,manav.lal@example-mail.com,27-Sep-26,MUST_HIRE,R-1 Python Backend,BEGINNER,Suresh Bhat,Harsh Kataria
-Siddharth Nair,manav.lal@example-mail.com,05-Oct-26,KNOWLEDGE_GAP,R2 Python Backend,EXPERIENCED,Suresh Bhat,Harsh Kataria
-Aarti Deshmukh,pallavi.mathur@example-mail.com,04-Nov-26,KNOWLEDGE_GAP,First Round Java Revamped,EXPERIENCED,Suresh Bhat,Ishita Rana
-Imran Shaikh,pallavi.chauhan@example-mail.com,16-Nov-26,KNOWLEDGE_GAP,R-1 React,BEGINNER,Suresh Bhat,Harsh Kataria
-Kabir Sethi,kunal.sood@example-mail.com,25-Aug-26,HIRE,Data Engineering R1,INTERMEDIATE,Megha Kulkarni,Harsh Kataria
-Priya Menon,kunal.sood@example-mail.com,13-Sep-26,MUST_HIRE,Second Round Data Engineering,BEGINNER,Megha Kulkarni,Harsh Kataria
-Kabir Sethi,komal.barve@example-mail.com,27-Jun-26,HIRE,R1 Data Engineering,EXPERIENCED,Megha Kulkarni,Dev Bhatia
-Arnav Bose,komal.barve@example-mail.com,04-Jul-26,MUST_HIRE,R2 Data Engineering,EXPERIENCED,Megha Kulkarni,Dev Bhatia
-Priya Menon,arjun.tandon@example-mail.com,25-Aug-26,MUST_HIRE,1st Round Data Engineering,EXPERIENCED,Megha Kulkarni,Dev Bhatia
-Priya Menon,arjun.tandon@example-mail.com,18-Sep-26,HIRE,2nd Round Data Engineering,INTERMEDIATE,Megha Kulkarni,Dev Bhatia
-Priya Menon,arjun.naik@example-mail.com,11-Jul-26,HIRE,First Round Data Engineering,BEGINNER,Megha Kulkarni,Harsh Kataria
-Arnav Bose,arjun.naik@example-mail.com,31-Jul-26,HIRE,R-2 Data Engineering,INTERMEDIATE,Megha Kulkarni,Harsh Kataria
-Omkar Deshpande,sneha.lal@example-mail.com,10-Sep-26,HIRE,1st Round Data Engineering,EXPERIENCED,Megha Kulkarni,Dev Bhatia
-Priya Menon,sneha.lal@example-mail.com,16-Sep-26,HIRE,Second Round Data Engineering,INTERMEDIATE,Megha Kulkarni,Dev Bhatia
-Kabir Sethi,meghna.barve@example-mail.com,28-Oct-26,HIRE,R1 Data Engineering,EXPERIENCED,Megha Kulkarni,Ishita Rana
-Arnav Bose,meghna.barve@example-mail.com,07-Nov-26,KNOWLEDGE_GAP,2nd Round Data Engineering,BEGINNER,Megha Kulkarni,Ishita Rana
-Priya Menon,kunal.kamath@example-mail.com,14-Nov-26,HIRE,First Round Data Engineering,BEGINNER,Megha Kulkarni,Ishita Rana
-Priya Menon,kunal.kamath@example-mail.com,27-Nov-26,KNOWLEDGE_GAP,Second Round Data Engineering,BEGINNER,Megha Kulkarni,Ishita Rana
-Kabir Sethi,sneha.sinha@example-mail.com,10-Dec-26,HIRE,Data Engineering R1,EXPERIENCED,Megha Kulkarni,Kumarpal Shah
-Arnav Bose,sneha.sinha@example-mail.com,15-Dec-26,KNOWLEDGE_GAP,R2 Data Engineering,BEGINNER,Megha Kulkarni,Kumarpal Shah
-Kabir Sethi,swati.mathur@example-mail.com,20-Nov-26,MUST_HIRE,1st Round Data Engineering,INTERMEDIATE,Megha Kulkarni,Ishita Rana
-Arnav Bose,swati.mathur@example-mail.com,27-Nov-26,REJECT,Data Engineering R2,BEGINNER,Megha Kulkarni,Ishita Rana
-Kabir Sethi,kunal.hegde@example-mail.com,20-Jul-26,MUST_HIRE,Data Engineering R1,INTERMEDIATE,Megha Kulkarni,Dev Bhatia
-Arnav Bose,kunal.hegde@example-mail.com,04-Aug-26,MUST_HIRE,Data Engineering R2,BEGINNER,Megha Kulkarni,Dev Bhatia
-Priya Menon,anita.tandon@example-mail.com,14-Jul-26,MUST_HIRE,Data Engineering R1,EXPERIENCED,Megha Kulkarni,Kumarpal Shah
-Priya Menon,anita.tandon@example-mail.com,21-Jul-26,HIRE,R-2 Data Engineering,EXPERIENCED,Megha Kulkarni,Kumarpal Shah
-Priya Menon,mitali.mathur@example-mail.com,07-Dec-26,HIRE,Data Engineering R1,EXPERIENCED,Megha Kulkarni,Nikhil Raut
-Arnav Bose,mitali.mathur@example-mail.com,15-Dec-26,REJECT,Round 2 Data Engineering,BEGINNER,Megha Kulkarni,Nikhil Raut
-Kabir Sethi,juhi.kulkarni@example-mail.com,30-Oct-26,HIRE,Data Engineering R1,INTERMEDIATE,Megha Kulkarni,Harsh Kataria
-Priya Menon,juhi.kulkarni@example-mail.com,20-Nov-26,KNOWLEDGE_GAP,Round 2 Data Engineering,INTERMEDIATE,Megha Kulkarni,Harsh Kataria
-Kabir Sethi,sahil.dixit@example-mail.com,27-Nov-26,HIRE,Round 1 Data Engineering,INTERMEDIATE,Megha Kulkarni,Harsh Kataria
-Priya Menon,sahil.dixit@example-mail.com,15-Dec-26,KNOWLEDGE_GAP,Second Round Data Engineering,INTERMEDIATE,Megha Kulkarni,Harsh Kataria
-Kabir Sethi,shreya.purohit@example-mail.com,26-Oct-26,HIRE,Round 1 Data Engineering,EXPERIENCED,Megha Kulkarni,Kumarpal Shah
-Arnav Bose,shreya.purohit@example-mail.com,11-Nov-26,REJECT,Round 2 Data Engineering,EXPERIENCED,Megha Kulkarni,Kumarpal Shah
-Priya Menon,rajat.dutta@example-mail.com,05-Dec-26,MUST_HIRE,1st Round Data Engineering,INTERMEDIATE,Megha Kulkarni,Kumarpal Shah
-Priya Menon,rajat.dutta@example-mail.com,15-Dec-26,KNOWLEDGE_GAP,Data Engineering R2,EXPERIENCED,Megha Kulkarni,Kumarpal Shah
-Kabir Sethi,aditya.jaiswal@example-mail.com,10-Nov-26,HIRE,Data Engineering R1,EXPERIENCED,Megha Kulkarni,Ishita Rana
-Priya Menon,rajat.bhagat@example-mail.com,09-Jul-26,MUST_HIRE,Data Engineering R1,EXPERIENCED,Megha Kulkarni,Ishita Rana
-Priya Menon,rajat.bhagat@example-mail.com,26-Jul-26,MUST_HIRE,2nd Round Data Engineering,BEGINNER,Megha Kulkarni,Ishita Rana
-Priya Menon,rajat.bhandari@example-mail.com,16-Jun-26,HIRE,Data Engineering R1,EXPERIENCED,Megha Kulkarni,Harsh Kataria
-Arnav Bose,rajat.bhandari@example-mail.com,05-Jul-26,KNOWLEDGE_GAP,Data Engineering R2,INTERMEDIATE,Megha Kulkarni,Harsh Kataria
-Priya Menon,shreya.bhandari@example-mail.com,08-Sep-26,HIRE,Round 1 Data Engineering,BEGINNER,Megha Kulkarni,Nikhil Raut
-Priya Menon,shreya.bhandari@example-mail.com,17-Sep-26,MUST_HIRE,Data Engineering R2,EXPERIENCED,Megha Kulkarni,Nikhil Raut
-Priya Menon,vishal.bajaj@example-mail.com,21-Nov-26,HIRE,Data Engineering R1,INTERMEDIATE,Megha Kulkarni,Harsh Kataria
-Arnav Bose,vishal.bajaj@example-mail.com,13-Dec-26,REJECT,R-2 Data Engineering,INTERMEDIATE,Megha Kulkarni,Harsh Kataria
-Kabir Sethi,harsh.rane@example-mail.com,12-Dec-26,HIRE,R1 Data Engineering,EXPERIENCED,Megha Kulkarni,Kumarpal Shah
-Priya Menon,harsh.rane@example-mail.com,15-Dec-26,MUST_HIRE,2nd Round Data Engineering,EXPERIENCED,Megha Kulkarni,Kumarpal Shah
-Rohit Chandra,juhi.dixit@example-mail.com,29-Sep-26,HIRE,First Round React,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Ritu Agarwal,juhi.dixit@example-mail.com,20-Oct-26,HIRE,2nd Round React,BEGINNER,Kavya Reddy,Nikhil Raut
-Rahul Iyer,shreya.wadhwa@example-mail.com,07-Oct-26,HIRE,R1 Java Revamped,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Priya Menon,shreya.wadhwa@example-mail.com,23-Oct-26,HIRE,R-2 Java Revamped,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Imran Shaikh,vishal.chauhan@example-mail.com,27-Oct-26,HIRE,First Round Angular,BEGINNER,Kavya Reddy,Kumarpal Shah
-Ritu Agarwal,vishal.chauhan@example-mail.com,12-Nov-26,HIRE,Round 2 Angular,INTERMEDIATE,Kavya Reddy,Kumarpal Shah
-Farah Siddiqui,ishaan.barve@example-mail.com,27-Jul-26,HIRE,1st Round Spring Boot,EXPERIENCED,Kavya Reddy,Dev Bhatia
-Meera Joshi,ishaan.barve@example-mail.com,14-Aug-26,MUST_HIRE,2nd Round Spring Boot,BEGINNER,Kavya Reddy,Dev Bhatia
-Imran Shaikh,kunal.kaul@example-mail.com,27-Nov-26,HIRE,R1 Angular,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Imran Shaikh,kunal.kaul@example-mail.com,09-Dec-26,HIRE,Second Round Angular,EXPERIENCED,Kavya Reddy,Nikhil Raut
-Vikram Rao,ananya.rane@example-mail.com,13-Oct-26,HIRE,First Round Python Backend,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Siddharth Nair,ananya.rane@example-mail.com,06-Nov-26,HIRE,2nd Round Python Backend,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Rahul Iyer,vivek.dutta@example-mail.com,15-Nov-26,HIRE,1st Round Spring Boot,BEGINNER,Kavya Reddy,Ishita Rana
-Rahul Iyer,vivek.dutta@example-mail.com,05-Dec-26,HIRE,Second Round Spring Boot,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Imran Shaikh,divya.mathur@example-mail.com,06-Dec-26,HIRE,R-1 Angular,BEGINNER,Kavya Reddy,Harsh Kataria
-Ritu Agarwal,divya.mathur@example-mail.com,15-Dec-26,HIRE,R2 Angular,BEGINNER,Kavya Reddy,Harsh Kataria
-Rohit Chandra,kunal.bhagat@example-mail.com,27-Nov-26,MUST_HIRE,R1 React,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Imran Shaikh,kunal.bhagat@example-mail.com,15-Dec-26,MUST_HIRE,Round 2 React,EXPERIENCED,Kavya Reddy,Nikhil Raut
-Rohit Chandra,varun.lal@example-mail.com,27-Oct-26,HIRE,Round 1 React,EXPERIENCED,Kavya Reddy,Nikhil Raut
-Imran Shaikh,varun.lal@example-mail.com,01-Nov-26,MUST_HIRE,Round 2 React,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Farah Siddiqui,radhika.bajaj@example-mail.com,17-Nov-26,HIRE,1st Round Spring Boot,EXPERIENCED,Kavya Reddy,Ishita Rana
-Meera Joshi,radhika.bajaj@example-mail.com,28-Nov-26,HIRE,Second Round Spring Boot,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Farah Siddiqui,manav.saxena@example-mail.com,27-Aug-26,HIRE,R-1 Spring Boot,EXPERIENCED,Kavya Reddy,Ishita Rana
-Meera Joshi,manav.saxena@example-mail.com,08-Sep-26,HIRE,R-2 Spring Boot,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Rahul Iyer,aarav.sood@example-mail.com,04-Sep-26,HIRE,Java Revamped R1,EXPERIENCED,Kavya Reddy,Dev Bhatia
-Gaurav Khanna,aarav.sood@example-mail.com,27-Sep-26,HIRE,R2 Java Revamped,BEGINNER,Kavya Reddy,Dev Bhatia
-Kabir Sethi,nikita.kulkarni@example-mail.com,15-Jul-26,HIRE,Round 1 Data Engineering,BEGINNER,Kavya Reddy,Dev Bhatia
-Arnav Bose,nikita.kulkarni@example-mail.com,04-Aug-26,HIRE,R-2 Data Engineering,EXPERIENCED,Kavya Reddy,Dev Bhatia
-Kabir Sethi,yash.chauhan@example-mail.com,06-Aug-26,HIRE,1st Round Data Engineering,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Priya Menon,yash.chauhan@example-mail.com,19-Aug-26,MUST_HIRE,R2 Data Engineering,BEGINNER,Kavya Reddy,Ishita Rana
-Kabir Sethi,divya.dutta@example-mail.com,10-Sep-26,HIRE,Round 1 Data Engineering,BEGINNER,Kavya Reddy,Dev Bhatia
-Arnav Bose,divya.dutta@example-mail.com,22-Sep-26,MUST_HIRE,R-2 Data Engineering,BEGINNER,Kavya Reddy,Dev Bhatia
-Priya Menon,pallavi.hegde@example-mail.com,27-Oct-26,HIRE,Java Revamped R1,EXPERIENCED,Kavya Reddy,Nikhil Raut
-Meera Joshi,pallavi.hegde@example-mail.com,07-Nov-26,HIRE,2nd Round Java Revamped,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Vikram Rao,aishwarya.trivedi@example-mail.com,16-Nov-26,MUST_HIRE,First Round Python Backend,EXPERIENCED,Kavya Reddy,Harsh Kataria
-Siddharth Nair,aishwarya.trivedi@example-mail.com,10-Dec-26,MUST_HIRE,Round 2 Python Backend,INTERMEDIATE,Kavya Reddy,Harsh Kataria
-Neha Bakshi,trisha.bhagat@example-mail.com,22-Aug-26,HIRE,R1 Python Backend,EXPERIENCED,Kavya Reddy,Kumarpal Shah
-Siddharth Nair,trisha.bhagat@example-mail.com,29-Aug-26,HIRE,R2 Python Backend,BEGINNER,Kavya Reddy,Kumarpal Shah
-Rohit Chandra,ishaan.rastogi@example-mail.com,20-Aug-26,HIRE,React R1,BEGINNER,Kavya Reddy,Dev Bhatia
-Imran Shaikh,ishaan.rastogi@example-mail.com,14-Sep-26,HIRE,React R2,INTERMEDIATE,Kavya Reddy,Dev Bhatia
-Neha Bakshi,rajat.varma@example-mail.com,04-Oct-26,MUST_HIRE,R1 Python Backend,EXPERIENCED,Kavya Reddy,Harsh Kataria
-Siddharth Nair,rajat.varma@example-mail.com,25-Oct-26,MUST_HIRE,Round 2 Python Backend,EXPERIENCED,Kavya Reddy,Harsh Kataria
-Rohit Chandra,yash.ahuja@example-mail.com,21-Jun-26,HIRE,React R1,INTERMEDIATE,Kavya Reddy,Dev Bhatia
-Deepa Pillai,yash.ahuja@example-mail.com,27-Jun-26,HIRE,React R2,INTERMEDIATE,Kavya Reddy,Dev Bhatia
-Priya Menon,meghna.sood@example-mail.com,12-Aug-26,MUST_HIRE,R1 Data Engineering,EXPERIENCED,Kavya Reddy,Ishita Rana
-Arnav Bose,meghna.sood@example-mail.com,17-Aug-26,HIRE,R2 Data Engineering,EXPERIENCED,Kavya Reddy,Ishita Rana
-Rahul Iyer,manav.purohit@example-mail.com,25-Aug-26,HIRE,1st Round Java Revamped,BEGINNER,Kavya Reddy,Dev Bhatia
-Priya Menon,manav.purohit@example-mail.com,12-Sep-26,HIRE,Round 2 Java Revamped,BEGINNER,Kavya Reddy,Dev Bhatia
-Vikram Rao,abhay.purohit@example-mail.com,24-Jul-26,MUST_HIRE,R1 Python Backend,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Siddharth Nair,abhay.purohit@example-mail.com,03-Aug-26,HIRE,Python Backend R2,EXPERIENCED,Kavya Reddy,Ishita Rana
-Aarti Deshmukh,anita.bajaj@example-mail.com,30-Sep-26,HIRE,Java Revamped R1,EXPERIENCED,Kavya Reddy,Kumarpal Shah
-Meera Joshi,anita.bajaj@example-mail.com,21-Oct-26,HIRE,2nd Round Java Revamped,BEGINNER,Kavya Reddy,Kumarpal Shah
-Rahul Iyer,nikita.sinha@example-mail.com,23-Nov-26,HIRE,R1 Spring Boot,INTERMEDIATE,Zoya Ansari,Kumarpal Shah
-Rahul Iyer,divya.trivedi@example-mail.com,08-Sep-26,HIRE,R1 Spring Boot,BEGINNER,Zoya Ansari,Ishita Rana
-Rahul Iyer,abhay.bhandari@example-mail.com,03-Oct-26,HIRE,R1 Spring Boot,BEGINNER,Zoya Ansari,Harsh Kataria
-Rahul Iyer,nidhi.sood@example-mail.com,15-Sep-26,HIRE,R1 Spring Boot,BEGINNER,Zoya Ansari,Dev Bhatia
-Rahul Iyer,parth.naik@example-mail.com,06-Dec-26,HIRE,R1 Spring Boot,BEGINNER,Zoya Ansari,Kumarpal Shah
-Rahul Iyer,kiran.naik@example-mail.com,03-Dec-26,HIRE,R1 Spring Boot,INTERMEDIATE,Zoya Ansari,Dev Bhatia
-Rahul Iyer,shreya.chauhan@example-mail.com,22-Oct-26,KNOWLEDGE_GAP,R-1 Java Revamped,EXPERIENCED,Devendra Patil,Harsh Kataria
-Aarti Deshmukh,nitin.chauhan@example-mail.com,18-Sep-26,HIRE,First Round Java Revamped,BEGINNER,Devendra Patil,Nikhil Raut
-Meera Joshi,nitin.chauhan@example-mail.com,04-Oct-26,KNOWLEDGE_GAP,Second Round Java Revamped,INTERMEDIATE,Devendra Patil,Nikhil Raut
-Aarti Deshmukh,nidhi.kamath@example-mail.com,22-Jun-26,HIRE,R1 Java Revamped,EXPERIENCED,Devendra Patil,Dev Bhatia
-Meera Joshi,nidhi.kamath@example-mail.com,02-Jul-26,HIRE,Round 2 Java Revamped,EXPERIENCED,Devendra Patil,Dev Bhatia
-Farah Siddiqui,komal.purohit@example-mail.com,14-Oct-26,HIRE,First Round Spring Boot,BEGINNER,Devendra Patil,Nikhil Raut
-Meera Joshi,komal.purohit@example-mail.com,31-Oct-26,HIRE,Round 2 Spring Boot,INTERMEDIATE,Devendra Patil,Nikhil Raut
-Rahul Iyer,trisha.lal@example-mail.com,25-Oct-26,HIRE,R1 Java Revamped,INTERMEDIATE,Devendra Patil,Nikhil Raut
-Aarti Deshmukh,divya.bajaj@example-mail.com,29-Aug-26,HIRE,First Round Java Revamped,EXPERIENCED,Devendra Patil,Ishita Rana
-Gaurav Khanna,divya.bajaj@example-mail.com,22-Sep-26,HIRE,R-2 Java Revamped,EXPERIENCED,Devendra Patil,Ishita Rana
-Priya Menon,sahil.sinha@example-mail.com,30-Aug-26,MUST_HIRE,Data Engineering R1,EXPERIENCED,Devendra Patil,Nikhil Raut
-Priya Menon,sahil.sinha@example-mail.com,15-Sep-26,HIRE,Second Round Data Engineering,BEGINNER,Devendra Patil,Nikhil Raut
-Rohit Chandra,harsh.chauhan@example-mail.com,25-Nov-26,HIRE,First Round React,INTERMEDIATE,Not Scheduled,Kumarpal Shah
-Rohit Chandra,komal.tandon@example-mail.com,08-Dec-26,HIRE,Round 1 React,BEGINNER,Not Scheduled,Nikhil Raut
-Deepa Pillai,komal.tandon@example-mail.com,15-Dec-26,MUST_HIRE,Second Round React,INTERMEDIATE,Not Scheduled,Nikhil Raut
-Imran Shaikh,siddhant.sinha@example-mail.com,05-Dec-26,REJECT,Round 1 Angular,BEGINNER,Not Scheduled,Harsh Kataria
-Imran Shaikh,ananya.rastogi@example-mail.com,29-Jul-26,HIRE,React R1,EXPERIENCED,Not Scheduled,Nikhil Raut
-Ritu Agarwal,ananya.rastogi@example-mail.com,20-Aug-26,MUST_HIRE,2nd Round React,EXPERIENCED,Not Scheduled,Nikhil Raut
-Aarti Deshmukh,meghna.rane@example-mail.com,26-Sep-26,HIRE,1st Round Java Revamped,BEGINNER,Not Scheduled,Ishita Rana
-Priya Menon,meghna.rane@example-mail.com,10-Oct-26,HIRE,R-2 Java Revamped,EXPERIENCED,Not Scheduled,Ishita Rana
-Farah Siddiqui,kunal.lal@example-mail.com,15-Oct-26,REJECT,R1 Spring Boot,EXPERIENCED,Not Scheduled,Kumarpal Shah
-Aarti Deshmukh,abhay.kaul@example-mail.com,20-Aug-26,KNOWLEDGE_GAP,R1 Java Revamped,BEGINNER,Not Scheduled,Kumarpal Shah
-Rohit Chandra,dhruv.kamath@example-mail.com,02-Nov-26,HIRE,React R1,BEGINNER,Not Scheduled,Nikhil Raut
-Vikram Rao,sneha.kulkarni@example-mail.com,08-Dec-26,REJECT,Python Backend R1,EXPERIENCED,Not Scheduled,Harsh Kataria
-Neha Bakshi,nidhi.dutta@example-mail.com,04-Aug-26,KNOWLEDGE_GAP,R1 Python Backend,EXPERIENCED,,Dev Bhatia
-Neha Bakshi,nidhi.dutta@example-mail.com,16-Aug-26,HIRE,Round 1 Python Backend,BEGINNER,Arjun Pillai,Dev Bhatia
-Imran Shaikh,divya.varma@example-mail.com,07-Sep-26,HIRE,R-1 Angular,INTERMEDIATE,Not Scheduled,Ishita Rana
-Ritu Agarwal,divya.varma@example-mail.com,18-Sep-26,HIRE,2nd Round Angular,BEGINNER,Tanvi Saxena,Ishita Rana
-Farah Siddiqui,ritika.rane@example-mail.com,28-Sep-26,HIRE,Round 1 Spring Boot,INTERMEDIATE,Kavya Reddy,Kumarpal Shah
-Rahul Iyer,ritika.rane@example-mail.com,19-Oct-26,REJECT,R2 Spring Boot,EXPERIENCED,Tanvi Saxena,Kumarpal Shah
-Neha Bakshi,nidhi.mahajan@example-mail.com,16-Oct-26,HIRE,R-1 Python Backend,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Siddharth Nair,nidhi.mahajan@example-mail.com,24-Oct-26,MUST_HIRE,R2 Python Backend,INTERMEDIATE,Suresh Bhat,Kumarpal Shah
-Neha Bakshi,nikita.dutta@example-mail.com,18-Aug-26,HIRE,1st Round Python Backend,INTERMEDIATE,Megha Kulkarni,Harsh Kataria
-Siddharth Nair,nikita.dutta@example-mail.com,25-Aug-26,MUST_HIRE,2nd Round Python Backend,INTERMEDIATE,Kavya Reddy,Harsh Kataria
-Rahul Iyer,aishwarya.prasad@example-mail.com,22-Oct-26,HIRE,1st Round Java Revamped,BEGINNER,Arjun Pillai,Nikhil Raut
-Meera Joshi,aishwarya.prasad@example-mail.com,02-Nov-26,MUST_HIRE,2nd Round Java Revamped,BEGINNER,Megha Kulkarni,Nikhil Raut
-Sana Qureshi,radhika.purohit@example-mail.com,03-Oct-26,HIRE,R1 Angular,BEGINNER,Kavya Reddy,Ishita Rana
-Imran Shaikh,meghna.kaul@example-mail.com,20-Aug-26,HIRE,R-1 React,EXPERIENCED,Kavya Reddy,Nikhil Raut
-Vikram Rao,ishaan.saxena@example-mail.com,16-Sep-26,MUST_HIRE,R-1 Python Backend,INTERMEDIATE,Devendra Patil,Ishita Rana
-Neha Bakshi,shreya.sood@example-mail.com,07-Aug-26,MUST_HIRE,First Round Python Backend,INTERMEDIATE,Kavya Reddy,Kumarpal Shah
-Rohit Chandra,mitali.kulkarni@example-mail.com,23-Sep-26,MUST_HIRE,Round 1 React,BEGINNER,Arjun Pillai,Kumarpal Shah
-Kabir Sethi,harsh.sinha@example-mail.com,30-Nov-26,HIRE,1st Round Data Engineering,BEGINNER,Suresh Bhat,Harsh Kataria
-Vikram Rao,nidhi.bhandari@example-mail.com,07-Nov-26,HIRE,Round 1 Python Backend,INTERMEDIATE,Devendra Patil,Harsh Kataria
-Priya Menon,ruchi.jaiswal@example-mail.com,06-Jul-26,HIRE,1st Round Data Engineering,INTERMEDIATE,Megha Kulkarni,Ishita Rana
-Rohit Chandra,rajat.hegde@example-mail.com,23-Sep-26,HIRE,R1 React,INTERMEDIATE,Megha Kulkarni,Dev Bhatia
-Aarti Deshmukh,ananya.ahuja@example-mail.com,04-Dec-26,HIRE,First Round Java Revamped,BEGINNER,Megha Kulkarni,Dev Bhatia
-Sana Qureshi,meghna.prasad@example-mail.com,27-Nov-26,HIRE,Round 1 Angular,EXPERIENCED,Kavya Reddy,Dev Bhatia
-Rahul Iyer,ishaan.bhagat@example-mail.com,23-Aug-26,HIRE,1st Round Spring Boot,EXPERIENCED,Suresh Bhat,Harsh Kataria
-Aarti Deshmukh,aarav.rane@example-mail.com,05-Dec-26,HIRE,First Round Java Revamped,BEGINNER,Suresh Bhat,Kumarpal Shah
-Meera Joshi,aarav.rane@example-mail.com,15-Dec-26,MUST_HIRE,Second Round Java Revamped,EXPERIENCED,Suresh Bhat,Kumarpal Shah
-Aarti Deshmukh,nidhi.chauhan@example-mail.com,29-Aug-26,HIRE,First Round Java Revamped,INTERMEDIATE,Suresh Bhat,Dev Bhatia
-Meera Joshi,nidhi.chauhan@example-mail.com,08-Sep-26,MUST_HIRE,Second Round Java Revamped,BEGINNER,Suresh Bhat,Dev Bhatia
-Aarti Deshmukh,harsh.rastogi@example-mail.com,14-Jul-26,HIRE,First Round Java Revamped,INTERMEDIATE,Devendra Patil,Harsh Kataria
-Meera Joshi,harsh.rastogi@example-mail.com,19-Jul-26,MUST_HIRE,Second Round Java Revamped,INTERMEDIATE,Devendra Patil,Harsh Kataria
-Aarti Deshmukh,kunal.barve@example-mail.com,06-Oct-26,HIRE,First Round Java Revamped,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Meera Joshi,kunal.barve@example-mail.com,11-Oct-26,MUST_HIRE,Second Round Java Revamped,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Aarti Deshmukh,ruchi.bajaj@example-mail.com,17-Jun-26,HIRE,First Round Java Revamped,BEGINNER,Devendra Patil,Nikhil Raut
-Meera Joshi,ruchi.bajaj@example-mail.com,12-Jul-26,MUST_HIRE,Second Round Java Revamped,EXPERIENCED,Devendra Patil,Nikhil Raut
-Aarti Deshmukh,aarav.rastogi@example-mail.com,28-Nov-26,HIRE,First Round Java Revamped,BEGINNER,Megha Kulkarni,Kumarpal Shah
-Meera Joshi,aarav.rastogi@example-mail.com,07-Dec-26,MUST_HIRE,Second Round Java Revamped,INTERMEDIATE,Megha Kulkarni,Kumarpal Shah
-Aarti Deshmukh,siddhant.bhagat@example-mail.com,15-Nov-26,HIRE,First Round Java Revamped,INTERMEDIATE,Devendra Patil,Dev Bhatia
-Meera Joshi,siddhant.bhagat@example-mail.com,20-Nov-26,MUST_HIRE,Second Round Java Revamped,BEGINNER,Devendra Patil,Dev Bhatia
-Aarti Deshmukh,vivek.chauhan@example-mail.com,21-Sep-26,HIRE,First Round Java Revamped,EXPERIENCED,Suresh Bhat,Kumarpal Shah
-Meera Joshi,vivek.chauhan@example-mail.com,02-Oct-26,MUST_HIRE,Second Round Java Revamped,INTERMEDIATE,Suresh Bhat,Kumarpal Shah
-Aarti Deshmukh,parth.sinha@example-mail.com,06-Oct-26,HIRE,First Round Java Revamped,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Meera Joshi,parth.sinha@example-mail.com,22-Oct-26,MUST_HIRE,Second Round Java Revamped,EXPERIENCED,Kavya Reddy,Nikhil Raut
-Aarti Deshmukh,parth.bhandari@example-mail.com,25-Nov-26,HIRE,First Round Java Revamped,BEGINNER,Kavya Reddy,Ishita Rana
-Meera Joshi,parth.bhandari@example-mail.com,15-Dec-26,MUST_HIRE,Second Round Java Revamped,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Aarti Deshmukh,anita.purohit@example-mail.com,23-Nov-26,HIRE,First Round Java Revamped,INTERMEDIATE,Suresh Bhat,Nikhil Raut
-Meera Joshi,anita.purohit@example-mail.com,13-Dec-26,MUST_HIRE,Second Round Java Revamped,BEGINNER,Suresh Bhat,Nikhil Raut
-Aarti Deshmukh,trisha.chandra@example-mail.com,25-Sep-26,HIRE,First Round Java Revamped,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Meera Joshi,trisha.chandra@example-mail.com,30-Sep-26,MUST_HIRE,Second Round Java Revamped,BEGINNER,Kavya Reddy,Nikhil Raut
-Aarti Deshmukh,tanya.prasad@example-mail.com,31-Oct-26,HIRE,First Round Java Revamped,EXPERIENCED,Suresh Bhat,Kumarpal Shah
-Meera Joshi,tanya.prasad@example-mail.com,25-Nov-26,MUST_HIRE,Second Round Java Revamped,INTERMEDIATE,Suresh Bhat,Kumarpal Shah
-Aarti Deshmukh,kunal.rastogi@example-mail.com,14-Nov-26,HIRE,First Round Java Revamped,INTERMEDIATE,Devendra Patil,Ishita Rana
-Meera Joshi,kunal.rastogi@example-mail.com,25-Nov-26,MUST_HIRE,Second Round Java Revamped,INTERMEDIATE,Devendra Patil,Ishita Rana
-Rahul Iyer,ruchi.barve@example-mail.com,21-Jul-26,HIRE,R1 Java Revamped,INTERMEDIATE,Kavya Reddy,Harsh Kataria
-Priya Menon,ruchi.barve@example-mail.com,27-Jul-26,REJECT,R1 Java Revamped,BEGINNER,Kavya Reddy,Harsh Kataria
-Neha Bakshi,vivek.lal@example-mail.com,02-Sep-26,HIRE,R1 Python Backend,BEGINNER,Tanvi Saxena,Kumarpal Shah
-Siddharth Nair,vivek.lal@example-mail.com,11-Sep-26,HIRE,R2 Python Backend,EXPERIENCED,Tanvi Saxena,Kumarpal Shah
-Rohit Chandra,dhruv.prasad@example-mail.com,18-Aug-26,MUST_HIRE,1st Round React,INTERMEDIATE,Megha Kulkarni,Nikhil Raut
-Deepa Pillai,dhruv.prasad@example-mail.com,26-Aug-26,HIRE,Round 2 React,EXPERIENCED,Megha Kulkarni,Nikhil Raut
-Aarti Deshmukh,yash.hegde@example-mail.com,06-Oct-26,HIRE,R1 Java Revamped,INTERMEDIATE,Kavya Reddy,Harsh Kataria
-Gaurav Khanna,yash.hegde@example-mail.com,13-Oct-26,HIRE,R-2 Java Revamped,EXPERIENCED,Kavya Reddy,Harsh Kataria
-Farah Siddiqui,nitin.naik@example-mail.com,22-Jul-26,HIRE,R1 Spring Boot,BEGINNER,Arjun Pillai,
-Meera Joshi,nitin.naik@example-mail.com,31-Jul-26,HIRE,R2 Spring Boot,BEGINNER,Arjun Pillai,
-Farah Siddiqui,kiran.bajaj@example-mail.com,12-Dec-26,HIRE,R1 Spring Boot,EXPERIENCED,Arjun Pillai,
-Meera Joshi,kiran.bajaj@example-mail.com,15-Dec-26,HIRE,R2 Spring Boot,INTERMEDIATE,Arjun Pillai,
-Farah Siddiqui,ritika.mathur@example-mail.com,04-Sep-26,HIRE,R1 Spring Boot,EXPERIENCED,Arjun Pillai,
-Meera Joshi,ritika.mathur@example-mail.com,24-Sep-26,HIRE,R2 Spring Boot,EXPERIENCED,Arjun Pillai,
-Neha Bakshi,sneha.saxena@example-mail.com,03-Nov-26,HIRE,R1 Python Backend,INTERMEDIATE,Kavya Reddy,Dev Bhatia
-Siddharth Nair,sneha.saxena@example-mail.com,09-Nov-26,HIRE,R2 Python Backend,BEGINNER,Kavya Reddy,Dev Bhatia
-Kabir Sethi,trisha.sinha@example-mail.com,09-Jul-26,NA,R1 Data Engineering,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Rahul Iyer,sahil.mahajan@example-mail.com,10-Nov-26,HIRE,Power BI Developer,BEGINNER,Kavya Reddy,Harsh Kataria
-Rahul Iyer,divya.naik@example-mail.com,04-Aug-26,HIRE,Cloud Engineer,INTERMEDIATE,Kavya Reddy,Harsh Kataria
-Rahul Iyer,rajat.mahajan@example-mail.com,11-Nov-26,HIRE,BA - Scrum Master,BEGINNER,Kavya Reddy,Harsh Kataria
-Rahul Iyer,ishaan.rane@example-mail.com,30-Sep-26,HIRE,Devops Engineer,EXPERIENCED,Kavya Reddy,Harsh Kataria
-,pooja.kamath@example-mail.com,11-Aug-26,HIRE,R1 Java Revamped,EXPERIENCED,Kavya Reddy,
-Aarti Deshmukh,,12-Aug-26,HIRE,R1 Java Revamped,EXPERIENCED,Kavya Reddy,Harsh Kataria
-Rohit Chandra,radhika.wadhwa@example-mail.com,,KNOWLEDGE_GAP,R1 React,EXPERIENCED,Devendra Patil,
-Tony Stark,pallavi.ahuja@example-mail.com,06-Oct-26,HIRE,1st Round Java Revamped,BEGINNER,Megha Kulkarni,Nikhil Raut
-Meera Joshi,pallavi.ahuja@example-mail.com,23-Oct-26,HIRE,Second Round Java Revamped,EXPERIENCED,Megha Kulkarni,Nikhil Raut
-Tony Stark,sahil.rane@example-mail.com,10-Oct-26,MUST_HIRE,Java Revamped R1,BEGINNER,Arjun Pillai,Nikhil Raut
-Meera Joshi,sahil.rane@example-mail.com,25-Oct-26,HIRE,R-2 Java Revamped,EXPERIENCED,Arjun Pillai,Nikhil Raut
-Tony Stark,kiran.tandon@example-mail.com,15-Oct-26,HIRE,1st Round Java Revamped,EXPERIENCED,Kavya Reddy,Nikhil Raut
-Meera Joshi,kiran.tandon@example-mail.com,31-Oct-26,HIRE,R2 Java Revamped,BEGINNER,Kavya Reddy,Nikhil Raut
-Tony Stark,abhay.saxena@example-mail.com,21-Sep-26,HIRE,Round 1 Java Revamped,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Meera Joshi,abhay.saxena@example-mail.com,14-Oct-26,MUST_HIRE,R-2 Java Revamped,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Tony Stark,pallavi.bhagat@example-mail.com,09-Nov-26,HIRE,R-1 Java Revamped,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Meera Joshi,pallavi.bhagat@example-mail.com,17-Nov-26,MUST_HIRE,Java Revamped R2,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Tony Stark,abhay.tandon@example-mail.com,26-Oct-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Suresh Bhat,Harsh Kataria
-Meera Joshi,abhay.tandon@example-mail.com,05-Nov-26,HIRE,Round 2 Java Revamped,EXPERIENCED,Suresh Bhat,Harsh Kataria
-Tony Stark,juhi.barve@example-mail.com,26-Sep-26,HIRE,First Round Java Revamped,INTERMEDIATE,Megha Kulkarni,Dev Bhatia
-Meera Joshi,juhi.barve@example-mail.com,03-Oct-26,HIRE,R-2 Java Revamped,EXPERIENCED,Megha Kulkarni,Dev Bhatia
-Tony Stark,dhruv.dutta@example-mail.com,15-Nov-26,HIRE,1st Round Java Revamped,EXPERIENCED,Kavya Reddy,Dev Bhatia
-Meera Joshi,dhruv.dutta@example-mail.com,10-Dec-26,MUST_HIRE,2nd Round Java Revamped,INTERMEDIATE,Kavya Reddy,Dev Bhatia
-Tony Stark,aarav.mathur@example-mail.com,03-Oct-26,MUST_HIRE,R-1 Java Revamped,INTERMEDIATE,Kavya Reddy,Harsh Kataria
-Meera Joshi,aarav.mathur@example-mail.com,09-Oct-26,HIRE,Java Revamped R2,INTERMEDIATE,Kavya Reddy,Harsh Kataria
-Tony Stark,rajat.tandon@example-mail.com,03-Sep-26,HIRE,R1 Java Revamped,INTERMEDIATE,Suresh Bhat,Harsh Kataria
-Meera Joshi,rajat.tandon@example-mail.com,09-Sep-26,REJECT,2nd Round Java Revamped,INTERMEDIATE,Suresh Bhat,Harsh Kataria
-Tony Stark,nitin.sood@example-mail.com,13-Sep-26,REJECT,R1 Java Revamped,BEGINNER,Arjun Pillai,Harsh Kataria
-Tony Stark,tanya.rastogi@example-mail.com,09-Dec-26,REJECT,First Round Java Revamped,EXPERIENCED,Arjun Pillai,Dev Bhatia
-Tony Stark,ishaan.sood@example-mail.com,19-Jul-26,KNOWLEDGE_GAP,First Round Java Revamped,EXPERIENCED,Suresh Bhat,Ishita Rana
-Tony Stark,aishwarya.hegde@example-mail.com,07-Sep-26,REJECT,Java Revamped R1,INTERMEDIATE,Devendra Patil,Harsh Kataria
-Tony Stark,nidhi.kulkarni@example-mail.com,27-Nov-26,REJECT,1st Round Java Revamped,INTERMEDIATE,Suresh Bhat,Kumarpal Shah
-Tony Stark,yash.rastogi@example-mail.com,29-Sep-26,KNOWLEDGE_GAP,Round 1 Java Revamped,EXPERIENCED,Tanvi Saxena,Nikhil Raut
-Omkar Deshpande,ananya.mathur@example-mail.com,16-Nov-26,MUST_HIRE,R1 Data Engineering,EXPERIENCED,Suresh Bhat,Harsh Kataria
-Arnav Bose,ananya.mathur@example-mail.com,05-Dec-26,HIRE,2nd Round Data Engineering,EXPERIENCED,Suresh Bhat,Harsh Kataria
-Omkar Deshpande,anita.naik@example-mail.com,24-Nov-26,MUST_HIRE,R1 Data Engineering,EXPERIENCED,Megha Kulkarni,Ishita Rana
-Arnav Bose,anita.naik@example-mail.com,15-Dec-26,KNOWLEDGE_GAP,Second Round Data Engineering,BEGINNER,Megha Kulkarni,Ishita Rana
-Omkar Deshpande,abhay.dixit@example-mail.com,17-Nov-26,HIRE,Round 1 Data Engineering,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Arnav Bose,abhay.dixit@example-mail.com,24-Nov-26,REJECT,Second Round Data Engineering,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Omkar Deshpande,harsh.prasad@example-mail.com,26-Oct-26,HIRE,R1 Data Engineering,EXPERIENCED,Devendra Patil,Harsh Kataria
-Arnav Bose,harsh.prasad@example-mail.com,31-Oct-26,KNOWLEDGE_GAP,Second Round Data Engineering,INTERMEDIATE,Devendra Patil,Harsh Kataria
-Omkar Deshpande,harsh.dutta@example-mail.com,08-Dec-26,REJECT,1st Round Data Engineering,EXPERIENCED,Suresh Bhat,Ishita Rana
-Omkar Deshpande,vishal.jaiswal@example-mail.com,16-Nov-26,REJECT,First Round Data Engineering,BEGINNER,Arjun Pillai,Nikhil Raut
-Omkar Deshpande,aishwarya.naik@example-mail.com,16-Sep-26,KNOWLEDGE_GAP,1st Round Data Engineering,EXPERIENCED,Devendra Patil,Dev Bhatia
-Omkar Deshpande,aditya.rane@example-mail.com,23-Jul-26,REJECT,First Round Data Engineering,EXPERIENCED,Kavya Reddy,Kumarpal Shah
-Omkar Deshpande,aditya.sinha@example-mail.com,25-Jul-26,REJECT,Round 1 Data Engineering,INTERMEDIATE,Suresh Bhat,Dev Bhatia
-Omkar Deshpande,vishal.mahajan@example-mail.com,06-Dec-26,KNOWLEDGE_GAP,R1 Data Engineering,BEGINNER,Kavya Reddy,Kumarpal Shah
-Omkar Deshpande,swati.dixit@example-mail.com,13-Aug-26,REJECT,R1 Data Engineering,BEGINNER,Tanvi Saxena,Dev Bhatia
-Omkar Deshpande,aditya.ahuja@example-mail.com,20-Sep-26,KNOWLEDGE_GAP,R-1 Data Engineering,EXPERIENCED,Devendra Patil,Kumarpal Shah
-Omkar Deshpande,kunal.sinha@example-mail.com,17-Nov-26,REJECT,R-1 Data Engineering,BEGINNER,Devendra Patil,Nikhil Raut
-Omkar Deshpande,vishal.naik@example-mail.com,20-Aug-26,REJECT,Round 1 Data Engineering,EXPERIENCED,Arjun Pillai,Nikhil Raut
-Omkar Deshpande,dhruv.bhagat@example-mail.com,10-Dec-26,KNOWLEDGE_GAP,Round 1 Data Engineering,EXPERIENCED,Kavya Reddy,Dev Bhatia
-Omkar Deshpande,divya.sood@example-mail.com,27-Jun-26,REJECT,R-1 Data Engineering,EXPERIENCED,Devendra Patil,Ishita Rana
-Omkar Deshpande,rajat.trivedi@example-mail.com,14-Dec-26,REJECT,1st Round Data Engineering,INTERMEDIATE,Megha Kulkarni,Ishita Rana
-Omkar Deshpande,rohan.chauhan@example-mail.com,01-Aug-26,REJECT,First Round Data Engineering,EXPERIENCED,Suresh Bhat,Nikhil Raut
-Omkar Deshpande,aishwarya.wadhwa@example-mail.com,12-Dec-26,KNOWLEDGE_GAP,1st Round Data Engineering,INTERMEDIATE,Megha Kulkarni,Dev Bhatia
-Omkar Deshpande,arjun.purohit@example-mail.com,13-Oct-26,REJECT,R-1 Data Engineering,INTERMEDIATE,Kavya Reddy,Dev Bhatia
-Tarun Gill,siddhant.dixit@example-mail.com,19-Aug-26,KNOWLEDGE_GAP,Round 1 Mobile Android,INTERMEDIATE,Kavya Reddy,Nikhil Raut
-Tarun Gill,aarav.varma@example-mail.com,26-Oct-26,HIRE,1st Round Mobile Android,INTERMEDIATE,Kavya Reddy,Ishita Rana
-Tarun Gill,pooja.kaul@example-mail.com,22-Oct-26,HIRE,Mobile Android R1,INTERMEDIATE,Arjun Pillai,Nikhil Raut
-Anjali Verma,ruchi.naik@example-mail.com,20-Aug-26,REJECT,R1 Devops Platform,BEGINNER,Kavya Reddy,Nikhil Raut
-Anjali Verma,vivek.jaiswal@example-mail.com,17-Aug-26,REJECT,R1 Devops Platform,EXPERIENCED,Megha Kulkarni,Nikhil Raut
-Anjali Verma,rohan.hegde@example-mail.com,24-Oct-26,REJECT,R1 Devops Platform,EXPERIENCED,Tanvi Saxena,Kumarpal Shah
-Anjali Verma,rajat.dixit@example-mail.com,14-Aug-26,REJECT,R1 Devops Platform,INTERMEDIATE,Tanvi Saxena,Kumarpal Shah
-Anjali Verma,pallavi.sood@example-mail.com,06-Dec-26,REJECT,R1 Devops Platform,BEGINNER,Kavya Reddy,Kumarpal Shah
-Anjali Verma,rajat.naik@example-mail.com,22-Aug-26,KNOWLEDGE_GAP,R1 Devops Platform,EXPERIENCED,Suresh Bhat,Ishita Rana
-Anjali Verma,ritika.jaiswal@example-mail.com,20-Nov-26,REJECT,R1 Devops Platform,BEGINNER,Kavya Reddy,Kumarpal Shah
-Anjali Verma,parth.wadhwa@example-mail.com,01-Jul-26,KNOWLEDGE_GAP,R1 Devops Platform,INTERMEDIATE,Megha Kulkarni,Nikhil Raut
-Anjali Verma,sneha.trivedi@example-mail.com,24-Sep-26,KNOWLEDGE_GAP,R1 Devops Platform,BEGINNER,Arjun Pillai,Ishita Rana
-Anjali Verma,nitin.kulkarni@example-mail.com,21-Sep-26,REJECT,R1 Devops Platform,INTERMEDIATE,Suresh Bhat,Dev Bhatia
-Anjali Verma,nitin.ahuja@example-mail.com,12-Nov-26,KNOWLEDGE_GAP,R1 Devops Platform,INTERMEDIATE,Suresh Bhat,Ishita Rana
-Anjali Verma,komal.mahajan@example-mail.com,10-Jul-26,REJECT,R1 Devops Platform,EXPERIENCED,Kavya Reddy,Nikhil Raut
-Priya Menon,trisha.rastogi@example-mail.com,09-Jul-26,HIRE,R1 Java Revamped,BEGINNER,Arjun Pillai,Kumarpal Shah
-Gaurav Khanna,trisha.rastogi@example-mail.com,30-Jul-26,HIRE,R2 Java Revamped,BEGINNER,Arjun Pillai,Kumarpal Shah
-Priya Menon,juhi.kaul@example-mail.com,25-Nov-26,HIRE,R1 Java Revamped,EXPERIENCED,Devendra Patil,Ishita Rana
-Gaurav Khanna,juhi.kaul@example-mail.com,14-Dec-26,HIRE,R2 Java Revamped,BEGINNER,Devendra Patil,Ishita Rana
-Priya Menon,arjun.saxena@example-mail.com,09-Nov-26,HIRE,R1 Java Revamped,INTERMEDIATE,Devendra Patil,Harsh Kataria
-Gaurav Khanna,arjun.saxena@example-mail.com,23-Nov-26,HIRE,R2 Java Revamped,BEGINNER,Devendra Patil,Harsh Kataria
-Priya Menon,trisha.prasad@example-mail.com,28-Nov-26,HIRE,R1 Java Revamped,BEGINNER,Tanvi Saxena,Dev Bhatia
-Gaurav Khanna,trisha.prasad@example-mail.com,15-Dec-26,HIRE,R2 Java Revamped,EXPERIENCED,Tanvi Saxena,Dev Bhatia
-Priya Menon,abhay.ahuja@example-mail.com,20-Jul-26,HIRE,R1 Java Revamped,BEGINNER,Devendra Patil,Kumarpal Shah
-Gaurav Khanna,abhay.ahuja@example-mail.com,26-Jul-26,HIRE,R2 Java Revamped,INTERMEDIATE,Devendra Patil,Kumarpal Shah
-Priya Menon,juhi.nambiar@example-mail.com,14-Oct-26,HIRE,R1 Java Revamped,INTERMEDIATE,Suresh Bhat,Nikhil Raut
-Gaurav Khanna,juhi.nambiar@example-mail.com,03-Nov-26,HIRE,R2 Java Revamped,BEGINNER,Suresh Bhat,Nikhil Raut
-Priya Menon,vishal.trivedi@example-mail.com,13-Jul-26,HIRE,R1 Java Revamped,BEGINNER,Megha Kulkarni,Nikhil Raut
-Gaurav Khanna,vishal.trivedi@example-mail.com,26-Jul-26,HIRE,R2 Java Revamped,INTERMEDIATE,Megha Kulkarni,Nikhil Raut
-Priya Menon,rohan.ahuja@example-mail.com,26-Oct-26,HIRE,R1 Java Revamped,INTERMEDIATE,Suresh Bhat,Nikhil Raut
-Gaurav Khanna,rohan.ahuja@example-mail.com,02-Nov-26,HIRE,R2 Java Revamped,BEGINNER,Suresh Bhat,Nikhil Raut
-Priya Menon,shreya.naik@example-mail.com,13-Aug-26,HIRE,R1 Java Revamped,BEGINNER,Tanvi Saxena,Ishita Rana
-Gaurav Khanna,shreya.naik@example-mail.com,01-Sep-26,HIRE,R2 Java Revamped,INTERMEDIATE,Tanvi Saxena,Ishita Rana
-Priya Menon,parth.jaiswal@example-mail.com,07-Nov-26,HIRE,R1 Java Revamped,BEGINNER,Megha Kulkarni,Ishita Rana
-Gaurav Khanna,parth.jaiswal@example-mail.com,24-Nov-26,HIRE,R2 Java Revamped,BEGINNER,Megha Kulkarni,Ishita Rana
+Bruce Wayne,wally.danvers@example-mail.com,26-Nov-26,MUST_HIRE,R1 Spring Boot,INTERMEDIATE,Lois Lane,Peter Parker
+Barbara Gordon,wally.danvers@example-mail.com,15-Dec-26,MUST_HIRE,R2 Spring Boot,EXPERIENCED,Lois Lane,Peter Parker
+Victor Stone,carol.allen@example-mail.com,24-Nov-26,REJECT,Python Backend R1,EXPERIENCED,Nick Fury,Scott Lang
+Victor Stone,kate.romanoff@example-mail.com,27-Jul-26,KNOWLEDGE_GAP,1st Round Python Backend,BEGINNER,Nick Fury,Peter Parker
+Diana Prince,kara.kyle@example-mail.com,15-Nov-26,KNOWLEDGE_GAP,R-1 Java Revamped,BEGINNER,Lois Lane,Logan Howlett
+Bruce Wayne,frank.munroe@example-mail.com,01-Oct-26,HIRE,First Round Spring Boot,EXPERIENCED,Lois Lane,Ororo Munroe
+Barbara Gordon,frank.munroe@example-mail.com,11-Oct-26,REJECT,R-2 Spring Boot,INTERMEDIATE,Lois Lane,Ororo Munroe
+Steve Rogers,jason.pryde@example-mail.com,06-Dec-26,HIRE,R-1 React,BEGINNER,Lois Lane,Bruce Banner
+Steve Rogers,logan.allen@example-mail.com,18-Nov-26,KNOWLEDGE_GAP,First Round React,INTERMEDIATE,Lois Lane,Bruce Banner
+Selina Kyle,steve.kent@example-mail.com,02-Jul-26,HIRE,Round 1 Angular,BEGINNER,Lucius Fox,Logan Howlett
+Kamala Khan,steve.kent@example-mail.com,20-Jul-26,HIRE,2nd Round Angular,BEGINNER,Lucius Fox,Logan Howlett
+Wanda Maximoff,arthur.lebeau@example-mail.com,17-Aug-26,HIRE,R-1 Data Engineering,BEGINNER,Nick Fury,Ororo Munroe
+Arthur Curry,arthur.lebeau@example-mail.com,30-Aug-26,KNOWLEDGE_GAP,R-2 Data Engineering,EXPERIENCED,Nick Fury,Ororo Munroe
+Bruce Wayne,logan.pryde@example-mail.com,30-Nov-26,HIRE,Round 1 Spring Boot,INTERMEDIATE,Nick Fury,Peter Parker
+Diana Prince,jean.morales@example-mail.com,15-Oct-26,KNOWLEDGE_GAP,First Round Java Revamped,EXPERIENCED,Nick Fury,Ororo Munroe
+Wanda Maximoff,jason.castle@example-mail.com,11-Aug-26,MUST_HIRE,1st Round Java Revamped,EXPERIENCED,Lucius Fox,Ororo Munroe
+Barbara Gordon,jason.castle@example-mail.com,31-Aug-26,MUST_HIRE,Second Round Java Revamped,BEGINNER,Lucius Fox,Ororo Munroe
+Victor Stone,sam.romanoff@example-mail.com,03-Dec-26,KNOWLEDGE_GAP,Python Backend R1,BEGINNER,Lois Lane,Ororo Munroe
+Selina Kyle,ororo.summers@example-mail.com,11-Sep-26,HIRE,Round 1 Angular,EXPERIENCED,Lois Lane,Bruce Banner
+Steve Rogers,ororo.summers@example-mail.com,22-Sep-26,REJECT,Angular R2,INTERMEDIATE,Lois Lane,Bruce Banner
+Barry Allen,miles.rand@example-mail.com,30-Nov-26,MUST_HIRE,R1 React,INTERMEDIATE,Nick Fury,Ororo Munroe
+Selina Kyle,scott.grayson@example-mail.com,13-Aug-26,HIRE,Round 1 Angular,INTERMEDIATE,Lois Lane,Scott Lang
+Steve Rogers,scott.grayson@example-mail.com,06-Sep-26,HIRE,R2 Angular,EXPERIENCED,Lois Lane,Scott Lang
+Natasha Romanoff,diana.munroe@example-mail.com,04-Oct-26,HIRE,First Round Python Backend,EXPERIENCED,Nick Fury,Scott Lang
+Stephen Strange,diana.munroe@example-mail.com,11-Oct-26,HIRE,R-2 Python Backend,INTERMEDIATE,Nick Fury,Scott Lang
+Clark Kent,kitty.wayne@example-mail.com,27-Aug-26,REJECT,1st Round Data Engineering,BEGINNER,Lois Lane,Ororo Munroe
+Wanda Maximoff,scott.castle@example-mail.com,03-Nov-26,HIRE,R-1 Data Engineering,INTERMEDIATE,Lois Lane,Logan Howlett
+Arthur Curry,scott.castle@example-mail.com,09-Nov-26,REJECT,R-2 Data Engineering,INTERMEDIATE,Lois Lane,Logan Howlett
+Steve Rogers,logan.cage@example-mail.com,09-Jul-26,MUST_HIRE,First Round Angular,EXPERIENCED,Lucius Fox,Bruce Banner
+Selina Kyle,bruce.munroe@example-mail.com,09-Dec-26,MUST_HIRE,Round 1 Angular,INTERMEDIATE,Lois Lane,Bruce Banner
+Carol Danvers,elektra.curry@example-mail.com,20-Nov-26,HIRE,Round 1 Spring Boot,EXPERIENCED,Nick Fury,Scott Lang
+Wanda Maximoff,carol.prince@example-mail.com,01-Nov-26,KNOWLEDGE_GAP,Data Engineering R1,EXPERIENCED,Nick Fury,Ororo Munroe
+Steve Rogers,matt.curry@example-mail.com,09-Nov-26,REJECT,First Round Angular,EXPERIENCED,Lucius Fox,Bruce Banner
+Clark Kent,diana.summers@example-mail.com,04-Sep-26,MUST_HIRE,R-1 Data Engineering,BEGINNER,Nick Fury,Ororo Munroe
+Arthur Curry,diana.summers@example-mail.com,16-Sep-26,HIRE,R-2 Data Engineering,EXPERIENCED,Nick Fury,Ororo Munroe
+Barry Allen,selina.kyle@example-mail.com,13-Sep-26,REJECT,R-1 React,EXPERIENCED,Lucius Fox,Peter Parker
+Steve Rogers,matt.castle@example-mail.com,17-Nov-26,KNOWLEDGE_GAP,Round 1 Angular,BEGINNER,Nick Fury,Scott Lang
+Selina Kyle,jason.kyle@example-mail.com,11-Nov-26,HIRE,Angular R1,EXPERIENCED,Nick Fury,Logan Howlett
+Kamala Khan,jason.kyle@example-mail.com,23-Nov-26,HIRE,Second Round Angular,EXPERIENCED,Nick Fury,Logan Howlett
+Diana Prince,peter.wayne@example-mail.com,28-Nov-26,HIRE,First Round Java Revamped,EXPERIENCED,Nick Fury,Scott Lang
+Bruce Wayne,peter.wayne@example-mail.com,08-Dec-26,MUST_HIRE,2nd Round Java Revamped,INTERMEDIATE,Nick Fury,Scott Lang
+Selina Kyle,miles.barnes@example-mail.com,08-Oct-26,HIRE,First Round Angular,EXPERIENCED,Lois Lane,Scott Lang
+Selina Kyle,frank.wayne@example-mail.com,17-Aug-26,MUST_HIRE,First Round Angular,INTERMEDIATE,Nick Fury,Scott Lang
+Steve Rogers,frank.wayne@example-mail.com,28-Aug-26,KNOWLEDGE_GAP,Round 2 Angular,EXPERIENCED,Nick Fury,Scott Lang
+Carol Danvers,peter.pryde@example-mail.com,10-Aug-26,REJECT,First Round Spring Boot,INTERMEDIATE,Nick Fury,Peter Parker
+Clark Kent,peter.morales@example-mail.com,31-Jul-26,HIRE,First Round Data Engineering,BEGINNER,Lois Lane,Scott Lang
+Bruce Wayne,bucky.jones@example-mail.com,06-Aug-26,KNOWLEDGE_GAP,R1 Java Revamped,INTERMEDIATE,Lucius Fox,Scott Lang
+Clark Kent,damian.lebeau@example-mail.com,19-Aug-26,KNOWLEDGE_GAP,R-1 Data Engineering,EXPERIENCED,Lois Lane,Logan Howlett
+Clark Kent,bruce.howlett@example-mail.com,29-Jul-26,HIRE,1st Round Data Engineering,BEGINNER,Lois Lane,Ororo Munroe
+Wanda Maximoff,bruce.howlett@example-mail.com,23-Aug-26,REJECT,R2 Data Engineering,INTERMEDIATE,Lois Lane,Ororo Munroe
+Steve Rogers,damian.jones@example-mail.com,07-Sep-26,HIRE,R-1 React,INTERMEDIATE,Lois Lane,Ororo Munroe
+Jessica Jones,damian.jones@example-mail.com,26-Sep-26,KNOWLEDGE_GAP,R2 React,EXPERIENCED,Lois Lane,Ororo Munroe
+Diana Prince,matt.howlett@example-mail.com,31-Oct-26,REJECT,Java Revamped R1,BEGINNER,Lucius Fox,Scott Lang
+Victor Stone,gwen.rand@example-mail.com,06-Aug-26,REJECT,First Round Python Backend,BEGINNER,Lois Lane,Logan Howlett
+Carol Danvers,gwen.lebeau@example-mail.com,24-Aug-26,KNOWLEDGE_GAP,R1 Spring Boot,EXPERIENCED,Lois Lane,Peter Parker
+Diana Prince,peter.romanoff@example-mail.com,16-Oct-26,HIRE,Round 1 Java Revamped,BEGINNER,Lois Lane,Scott Lang
+Wanda Maximoff,peter.romanoff@example-mail.com,06-Nov-26,MUST_HIRE,R-2 Java Revamped,EXPERIENCED,Lois Lane,Scott Lang
+Natasha Romanoff,jean.curry@example-mail.com,14-Oct-26,REJECT,First Round Python Backend,EXPERIENCED,Lois Lane,Peter Parker
+Diana Prince,selina.romanoff@example-mail.com,23-Nov-26,HIRE,First Round Java Revamped,EXPERIENCED,Lois Lane,Ororo Munroe
+Bruce Wayne,selina.romanoff@example-mail.com,12-Dec-26,HIRE,2nd Round Java Revamped,INTERMEDIATE,Lois Lane,Ororo Munroe
+Clark Kent,kamala.stacy@example-mail.com,17-Nov-26,HIRE,R1 Data Engineering,INTERMEDIATE,Lucius Fox,Peter Parker
+Wanda Maximoff,kamala.stacy@example-mail.com,30-Nov-26,MUST_HIRE,Round 2 Data Engineering,BEGINNER,Lucius Fox,Peter Parker
+Selina Kyle,billy.danvers@example-mail.com,05-Aug-26,KNOWLEDGE_GAP,R-1 Angular,INTERMEDIATE,Lois Lane,Ororo Munroe
+Carol Danvers,zatanna.grayson@example-mail.com,29-Oct-26,KNOWLEDGE_GAP,1st Round Spring Boot,INTERMEDIATE,Nick Fury,Peter Parker
+Natasha Romanoff,bruce.wilson@example-mail.com,24-Jul-26,KNOWLEDGE_GAP,First Round Python Backend,INTERMEDIATE,Lois Lane,Bruce Banner
+Natasha Romanoff,jason.jordan@example-mail.com,07-Jul-26,KNOWLEDGE_GAP,1st Round Python Backend,EXPERIENCED,Lois Lane,Peter Parker
+Natasha Romanoff,jason.rogers@example-mail.com,31-Jul-26,MUST_HIRE,First Round Python Backend,BEGINNER,Lois Lane,Ororo Munroe
+Stephen Strange,jason.rogers@example-mail.com,16-Aug-26,KNOWLEDGE_GAP,R-2 Python Backend,EXPERIENCED,Lois Lane,Ororo Munroe
+Diana Prince,jean.wayne@example-mail.com,24-Nov-26,HIRE,1st Round Java Revamped,EXPERIENCED,Lucius Fox,Bruce Banner
+Carol Danvers,jessica.danvers@example-mail.com,22-Sep-26,HIRE,Spring Boot R1,EXPERIENCED,Lois Lane,Logan Howlett
+Carol Danvers,ororo.grey@example-mail.com,28-Aug-26,KNOWLEDGE_GAP,R-1 Spring Boot,EXPERIENCED,Lucius Fox,Logan Howlett
+Diana Prince,natasha.curry@example-mail.com,29-Nov-26,REJECT,Round 1 Java Revamped,BEGINNER,Nick Fury,Ororo Munroe
+Carol Danvers,kara.summers@example-mail.com,29-Nov-26,KNOWLEDGE_GAP,Spring Boot R1,EXPERIENCED,Lois Lane,Peter Parker
+Wanda Maximoff,arthur.khan@example-mail.com,07-Dec-26,REJECT,First Round Java Revamped,EXPERIENCED,Nick Fury,Logan Howlett
+Clark Kent,steve.cage@example-mail.com,12-Aug-26,HIRE,First Round Data Engineering,EXPERIENCED,Lois Lane,Logan Howlett
+Clark Kent,billy.allen@example-mail.com,28-Jun-26,HIRE,Round 1 Data Engineering,INTERMEDIATE,Nick Fury,Bruce Banner
+Selina Kyle,sam.stacy@example-mail.com,27-Oct-26,REJECT,1st Round Angular,EXPERIENCED,Lois Lane,Peter Parker
+Carol Danvers,damian.kyle@example-mail.com,29-Oct-26,HIRE,Spring Boot R1,EXPERIENCED,Lois Lane,Peter Parker
+Bruce Wayne,damian.kyle@example-mail.com,23-Nov-26,HIRE,Round 2 Spring Boot,INTERMEDIATE,Lois Lane,Peter Parker
+Victor Stone,hal.wayne@example-mail.com,06-Aug-26,REJECT,R-1 Python Backend,INTERMEDIATE,Nick Fury,Scott Lang
+Victor Stone,kate.murdock@example-mail.com,17-Aug-26,KNOWLEDGE_GAP,1st Round Python Backend,EXPERIENCED,Lucius Fox,Logan Howlett
+Diana Prince,danny.stone@example-mail.com,19-Sep-26,HIRE,R1 Java Revamped,EXPERIENCED,Nick Fury,Scott Lang
+Victor Stone,steve.kyle@example-mail.com,07-Dec-26,HIRE,Python Backend R1,EXPERIENCED,Lois Lane,Peter Parker
+Stephen Strange,steve.kyle@example-mail.com,15-Dec-26,REJECT,2nd Round Python Backend,EXPERIENCED,Lois Lane,Peter Parker
+Barry Allen,clark.grayson@example-mail.com,04-Aug-26,HIRE,R-1 React,EXPERIENCED,Nick Fury,Bruce Banner
+Jessica Jones,clark.grayson@example-mail.com,24-Aug-26,HIRE,Round 2 React,INTERMEDIATE,Nick Fury,Bruce Banner
+Bruce Wayne,carol.morales@example-mail.com,14-Dec-26,REJECT,Round 1 Spring Boot,EXPERIENCED,Nick Fury,Logan Howlett
+Clark Kent,matt.stone@example-mail.com,09-Nov-26,HIRE,R-1 Data Engineering,BEGINNER,Lois Lane,Logan Howlett
+Arthur Curry,matt.stone@example-mail.com,27-Nov-26,KNOWLEDGE_GAP,R2 Data Engineering,EXPERIENCED,Lois Lane,Logan Howlett
+Selina Kyle,luke.morales@example-mail.com,03-Dec-26,HIRE,First Round Angular,EXPERIENCED,Nick Fury,Ororo Munroe
+Kamala Khan,luke.morales@example-mail.com,15-Dec-26,HIRE,Angular R2,INTERMEDIATE,Nick Fury,Ororo Munroe
+Bruce Wayne,frank.parker@example-mail.com,23-Jul-26,REJECT,Java Revamped R1,BEGINNER,Lois Lane,Logan Howlett
+Victor Stone,sam.wilson@example-mail.com,09-Nov-26,REJECT,First Round Python Backend,EXPERIENCED,Lucius Fox,Peter Parker
+Carol Danvers,dick.howlett@example-mail.com,11-Oct-26,HIRE,R1 Spring Boot,EXPERIENCED,Lois Lane,Bruce Banner
+Steve Rogers,kara.murdock@example-mail.com,11-Aug-26,MUST_HIRE,React R1,EXPERIENCED,Nick Fury,Scott Lang
+Barry Allen,kitty.romanoff@example-mail.com,06-Aug-26,MUST_HIRE,React R1,BEGINNER,Lois Lane,Scott Lang
+Carol Danvers,bucky.danvers@example-mail.com,19-Nov-26,KNOWLEDGE_GAP,R-1 Spring Boot,INTERMEDIATE,Lucius Fox,Peter Parker
+Diana Prince,ororo.wayne@example-mail.com,14-Nov-26,HIRE,1st Round Java Revamped,EXPERIENCED,Nick Fury,Bruce Banner
+Selina Kyle,hal.maximoff@example-mail.com,28-Aug-26,MUST_HIRE,Round 1 Angular,EXPERIENCED,Lois Lane,Scott Lang
+Barry Allen,bruce.curry@example-mail.com,03-Aug-26,HIRE,1st Round React,BEGINNER,Nick Fury,Bruce Banner
+Kamala Khan,bruce.curry@example-mail.com,10-Aug-26,HIRE,Second Round React,EXPERIENCED,Nick Fury,Bruce Banner
+Diana Prince,frank.cage@example-mail.com,28-Jun-26,MUST_HIRE,1st Round Java Revamped,INTERMEDIATE,Lois Lane,Bruce Banner
+Bruce Wayne,frank.cage@example-mail.com,04-Jul-26,REJECT,Java Revamped R2,BEGINNER,Lois Lane,Bruce Banner
+Carol Danvers,bruce.rogers@example-mail.com,18-Sep-26,HIRE,Spring Boot R1,BEGINNER,Lois Lane,Ororo Munroe
+Barbara Gordon,bruce.rogers@example-mail.com,28-Sep-26,HIRE,Second Round Spring Boot,BEGINNER,Lois Lane,Ororo Munroe
+Wanda Maximoff,steve.munroe@example-mail.com,01-Nov-26,MUST_HIRE,R-1 Data Engineering,BEGINNER,Lucius Fox,Peter Parker
+Arthur Curry,steve.munroe@example-mail.com,22-Nov-26,HIRE,Second Round Data Engineering,EXPERIENCED,Lucius Fox,Peter Parker
+Carol Danvers,jean.stacy@example-mail.com,30-Jul-26,HIRE,Spring Boot R1,INTERMEDIATE,Lois Lane,Scott Lang
+Bruce Wayne,jean.stacy@example-mail.com,06-Aug-26,HIRE,R-2 Spring Boot,BEGINNER,Lois Lane,Scott Lang
+Clark Kent,natasha.khan@example-mail.com,30-Jun-26,HIRE,Round 1 Data Engineering,BEGINNER,Lois Lane,Scott Lang
+Diana Prince,frank.stone@example-mail.com,10-Oct-26,MUST_HIRE,First Round Java Revamped,INTERMEDIATE,Lois Lane,Scott Lang
+Wanda Maximoff,frank.stone@example-mail.com,26-Oct-26,HIRE,R2 Java Revamped,BEGINNER,Lois Lane,Scott Lang
+Barry Allen,natasha.rogers@example-mail.com,05-Oct-26,REJECT,1st Round React,INTERMEDIATE,Lucius Fox,Logan Howlett
+Steve Rogers,raven.khan@example-mail.com,28-Aug-26,MUST_HIRE,First Round React,EXPERIENCED,Nick Fury,Bruce Banner
+Steve Rogers,raven.khan@example-mail.com,19-Sep-26,HIRE,2nd Round React,EXPERIENCED,Nick Fury,Bruce Banner
+Natasha Romanoff,carol.munroe@example-mail.com,20-Jul-26,REJECT,Python Backend R1,EXPERIENCED,Nick Fury,Peter Parker
+Steve Rogers,victor.rogers@example-mail.com,14-Aug-26,REJECT,1st Round React,BEGINNER,Lois Lane,Peter Parker
+Carol Danvers,wanda.morales@example-mail.com,08-Sep-26,HIRE,R1 Spring Boot,EXPERIENCED,Nick Fury,Peter Parker
+Clark Kent,diana.prince@example-mail.com,13-Dec-26,HIRE,Data Engineering R1,BEGINNER,Lucius Fox,Logan Howlett
+Steve Rogers,diana.barnes@example-mail.com,24-Aug-26,REJECT,React R1,INTERMEDIATE,Lucius Fox,Scott Lang
+Barry Allen,jean.castle@example-mail.com,07-Dec-26,HIRE,R1 React,BEGINNER,Lois Lane,Peter Parker
+Jessica Jones,jean.castle@example-mail.com,15-Dec-26,HIRE,R2 React,BEGINNER,Lois Lane,Peter Parker
+Selina Kyle,scott.murdock@example-mail.com,11-Aug-26,MUST_HIRE,1st Round Angular,INTERMEDIATE,Lois Lane,Peter Parker
+Steve Rogers,diana.khan@example-mail.com,04-Sep-26,KNOWLEDGE_GAP,1st Round Angular,EXPERIENCED,Lucius Fox,Logan Howlett
+Steve Rogers,carol.castle@example-mail.com,13-Sep-26,HIRE,R1 React,BEGINNER,Nick Fury,Logan Howlett
+Jessica Jones,carol.castle@example-mail.com,08-Oct-26,HIRE,React R2,EXPERIENCED,Nick Fury,Logan Howlett
+Wanda Maximoff,zatanna.munroe@example-mail.com,25-Oct-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Nick Fury,Scott Lang
+Carol Danvers,jason.cage@example-mail.com,08-Oct-26,KNOWLEDGE_GAP,R1 Spring Boot,EXPERIENCED,Nick Fury,Bruce Banner
+Diana Prince,logan.jones@example-mail.com,08-Aug-26,MUST_HIRE,R1 Java Revamped,BEGINNER,Lois Lane,Ororo Munroe
+Barbara Gordon,logan.jones@example-mail.com,13-Aug-26,KNOWLEDGE_GAP,R-2 Java Revamped,INTERMEDIATE,Lois Lane,Ororo Munroe
+Steve Rogers,kitty.stacy@example-mail.com,30-Nov-26,MUST_HIRE,Round 1 Angular,INTERMEDIATE,Lois Lane,Logan Howlett
+Kamala Khan,kitty.stacy@example-mail.com,14-Dec-26,HIRE,R2 Angular,EXPERIENCED,Lois Lane,Logan Howlett
+Clark Kent,billy.khan@example-mail.com,17-Sep-26,REJECT,Data Engineering R1,EXPERIENCED,Lucius Fox,Peter Parker
+Clark Kent,elektra.murdock@example-mail.com,28-Sep-26,KNOWLEDGE_GAP,Round 1 Data Engineering,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Diana Prince,arthur.curry@example-mail.com,06-Dec-26,KNOWLEDGE_GAP,First Round Java Revamped,EXPERIENCED,Lucius Fox,Scott Lang
+Clark Kent,wanda.jordan@example-mail.com,01-Nov-26,HIRE,First Round Data Engineering,EXPERIENCED,Lois Lane,Logan Howlett
+Wanda Maximoff,wanda.jordan@example-mail.com,10-Nov-26,KNOWLEDGE_GAP,R-2 Data Engineering,BEGINNER,Lois Lane,Logan Howlett
+Clark Kent,steve.prince@example-mail.com,24-Sep-26,REJECT,R1 Data Engineering,BEGINNER,Lucius Fox,Scott Lang
+Natasha Romanoff,remy.jones@example-mail.com,23-Aug-26,HIRE,First Round Python Backend,BEGINNER,Lucius Fox,Logan Howlett
+Victor Stone,miles.allen@example-mail.com,14-Oct-26,KNOWLEDGE_GAP,Python Backend R1,INTERMEDIATE,Lois Lane,Logan Howlett
+Natasha Romanoff,bruce.cage@example-mail.com,20-Oct-26,REJECT,R1 Python Backend,BEGINNER,Lucius Fox,Bruce Banner
+Bruce Wayne,steve.maximoff@example-mail.com,27-Sep-26,KNOWLEDGE_GAP,R-1 Java Revamped,INTERMEDIATE,Nick Fury,Logan Howlett
+Diana Prince,elektra.stone@example-mail.com,07-Oct-26,MUST_HIRE,R-1 Java Revamped,EXPERIENCED,Lois Lane,Ororo Munroe
+Matt Murdock,elektra.stone@example-mail.com,25-Oct-26,HIRE,Round 2 Java Revamped,EXPERIENCED,Lois Lane,Ororo Munroe
+Selina Kyle,luke.cage@example-mail.com,19-Nov-26,HIRE,Angular R1,EXPERIENCED,Lois Lane,Bruce Banner
+Kamala Khan,luke.cage@example-mail.com,13-Dec-26,MUST_HIRE,Angular R2,INTERMEDIATE,Lois Lane,Bruce Banner
+Victor Stone,kitty.prince@example-mail.com,04-Nov-26,KNOWLEDGE_GAP,Round 1 Python Backend,BEGINNER,Lois Lane,Peter Parker
+Selina Kyle,diana.danvers@example-mail.com,02-Dec-26,HIRE,1st Round Angular,EXPERIENCED,Lucius Fox,Peter Parker
+Steve Rogers,diana.danvers@example-mail.com,15-Dec-26,REJECT,Angular R2,EXPERIENCED,Lucius Fox,Peter Parker
+Clark Kent,raven.parker@example-mail.com,29-Sep-26,MUST_HIRE,Round 1 Data Engineering,EXPERIENCED,Lois Lane,Logan Howlett
+Wanda Maximoff,raven.parker@example-mail.com,09-Oct-26,HIRE,R-2 Data Engineering,INTERMEDIATE,Lois Lane,Logan Howlett
+Steve Rogers,kate.wayne@example-mail.com,04-Aug-26,REJECT,First Round React,INTERMEDIATE,Lois Lane,Ororo Munroe
+Clark Kent,gwen.jones@example-mail.com,27-Sep-26,HIRE,R1 Data Engineering,BEGINNER,Lois Lane,Peter Parker
+Wanda Maximoff,gwen.jones@example-mail.com,03-Oct-26,KNOWLEDGE_GAP,R-2 Data Engineering,EXPERIENCED,Lois Lane,Peter Parker
+Bruce Wayne,barry.maximoff@example-mail.com,22-Oct-26,HIRE,First Round Spring Boot,INTERMEDIATE,Nick Fury,Bruce Banner
+Clark Kent,barry.rogers@example-mail.com,10-Nov-26,KNOWLEDGE_GAP,R1 Data Engineering,EXPERIENCED,Lucius Fox,Peter Parker
+Steve Rogers,frank.khan@example-mail.com,25-Oct-26,REJECT,Round 1 React,EXPERIENCED,Lucius Fox,Scott Lang
+Bruce Wayne,logan.parker@example-mail.com,08-Aug-26,MUST_HIRE,Round 1 Java Revamped,EXPERIENCED,Nick Fury,Logan Howlett
+Barbara Gordon,logan.parker@example-mail.com,27-Aug-26,KNOWLEDGE_GAP,Round 2 Java Revamped,INTERMEDIATE,Nick Fury,Logan Howlett
+Diana Prince,selina.danvers@example-mail.com,23-Aug-26,REJECT,1st Round Java Revamped,INTERMEDIATE,Lucius Fox,Bruce Banner
+Bruce Wayne,tim.barnes@example-mail.com,02-Dec-26,HIRE,R-1 Spring Boot,BEGINNER,Lois Lane,Peter Parker
+Barbara Gordon,tim.barnes@example-mail.com,14-Dec-26,HIRE,R2 Spring Boot,INTERMEDIATE,Lois Lane,Peter Parker
+Natasha Romanoff,logan.jordan@example-mail.com,21-Nov-26,MUST_HIRE,Python Backend R1,BEGINNER,Lucius Fox,Logan Howlett
+Stephen Strange,logan.jordan@example-mail.com,30-Nov-26,REJECT,Round 2 Python Backend,BEGINNER,Lucius Fox,Logan Howlett
+Victor Stone,billy.cage@example-mail.com,26-Oct-26,HIRE,Round 1 Python Backend,BEGINNER,Lucius Fox,Ororo Munroe
+Stephen Strange,billy.cage@example-mail.com,17-Nov-26,HIRE,Python Backend R2,BEGINNER,Lucius Fox,Ororo Munroe
+Bruce Wayne,tim.pryde@example-mail.com,18-Oct-26,REJECT,Round 1 Java Revamped,INTERMEDIATE,Nick Fury,Ororo Munroe
+Diana Prince,jessica.howlett@example-mail.com,03-Aug-26,KNOWLEDGE_GAP,1st Round Java Revamped,EXPERIENCED,Nick Fury,Bruce Banner
+Steve Rogers,kate.grayson@example-mail.com,30-Aug-26,REJECT,R1 React,INTERMEDIATE,Lucius Fox,Scott Lang
+Selina Kyle,steve.wilson@example-mail.com,06-Nov-26,HIRE,R-1 Angular,EXPERIENCED,Lois Lane,Peter Parker
+Kamala Khan,steve.wilson@example-mail.com,25-Nov-26,REJECT,2nd Round Angular,BEGINNER,Lois Lane,Peter Parker
+Selina Kyle,wanda.rogers@example-mail.com,02-Dec-26,KNOWLEDGE_GAP,First Round Angular,BEGINNER,Lois Lane,Peter Parker
+Bruce Wayne,kara.cage@example-mail.com,17-Oct-26,MUST_HIRE,Java Revamped R1,INTERMEDIATE,Lois Lane,Peter Parker
+Matt Murdock,kara.cage@example-mail.com,04-Nov-26,KNOWLEDGE_GAP,R2 Java Revamped,EXPERIENCED,Lois Lane,Peter Parker
+Diana Prince,barry.kyle@example-mail.com,10-Dec-26,KNOWLEDGE_GAP,Round 1 Java Revamped,EXPERIENCED,Nick Fury,Ororo Munroe
+Steve Rogers,barry.grey@example-mail.com,20-Sep-26,REJECT,Round 1 Angular,BEGINNER,Nick Fury,Scott Lang
+Carol Danvers,hal.curry@example-mail.com,24-Sep-26,REJECT,Spring Boot R1,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Steve Rogers,jean.stone@example-mail.com,13-Aug-26,KNOWLEDGE_GAP,First Round Angular,INTERMEDIATE,Lois Lane,Logan Howlett
+Barry Allen,wally.rogers@example-mail.com,29-Jul-26,HIRE,React R1,EXPERIENCED,Lucius Fox,Peter Parker
+Kamala Khan,wally.rogers@example-mail.com,06-Aug-26,REJECT,R-2 React,EXPERIENCED,Lucius Fox,Peter Parker
+Barry Allen,kate.howlett@example-mail.com,07-Jul-26,HIRE,React R1,BEGINNER,Lucius Fox,Ororo Munroe
+Kamala Khan,kate.howlett@example-mail.com,25-Jul-26,HIRE,Round 2 React,BEGINNER,Lucius Fox,Ororo Munroe
+Wanda Maximoff,zatanna.danvers@example-mail.com,13-Oct-26,HIRE,1st Round Java Revamped,EXPERIENCED,Lois Lane,Scott Lang
+Barbara Gordon,zatanna.danvers@example-mail.com,04-Nov-26,HIRE,R-2 Java Revamped,EXPERIENCED,Lois Lane,Scott Lang
+Barry Allen,hal.munroe@example-mail.com,17-Aug-26,KNOWLEDGE_GAP,React R1,BEGINNER,Nick Fury,Ororo Munroe
+Clark Kent,luke.prince@example-mail.com,23-Jun-26,HIRE,R1 Data Engineering,INTERMEDIATE,Lois Lane,Scott Lang
+Arthur Curry,luke.prince@example-mail.com,10-Jul-26,MUST_HIRE,R-2 Data Engineering,EXPERIENCED,Lois Lane,Scott Lang
+Wanda Maximoff,miles.kent@example-mail.com,27-Jul-26,HIRE,First Round Data Engineering,EXPERIENCED,Nick Fury,Peter Parker
+Barry Allen,luke.jones@example-mail.com,02-Oct-26,KNOWLEDGE_GAP,React R1,EXPERIENCED,Lois Lane,Bruce Banner
+Selina Kyle,damian.kent@example-mail.com,16-Nov-26,HIRE,Round 1 Angular,INTERMEDIATE,Nick Fury,Peter Parker
+Kamala Khan,damian.kent@example-mail.com,30-Nov-26,HIRE,R-2 Angular,INTERMEDIATE,Nick Fury,Peter Parker
+Diana Prince,remy.stacy@example-mail.com,05-Sep-26,REJECT,1st Round Java Revamped,INTERMEDIATE,Lois Lane,Scott Lang
+Wanda Maximoff,kara.allen@example-mail.com,25-Aug-26,MUST_HIRE,R1 Data Engineering,EXPERIENCED,Nick Fury,Peter Parker
+Wanda Maximoff,kara.allen@example-mail.com,03-Sep-26,HIRE,R-2 Data Engineering,BEGINNER,Nick Fury,Peter Parker
+Wanda Maximoff,kamala.khan@example-mail.com,04-Nov-26,HIRE,R-1 Java Revamped,EXPERIENCED,Lucius Fox,Ororo Munroe
+Bruce Wayne,kamala.khan@example-mail.com,29-Nov-26,MUST_HIRE,R2 Java Revamped,EXPERIENCED,Lucius Fox,Ororo Munroe
+Diana Prince,kara.maximoff@example-mail.com,10-Oct-26,MUST_HIRE,1st Round Java Revamped,EXPERIENCED,Lois Lane,Peter Parker
+Diana Prince,natasha.lebeau@example-mail.com,10-Aug-26,HIRE,First Round Java Revamped,INTERMEDIATE,Lois Lane,Bruce Banner
+Natasha Romanoff,elektra.rogers@example-mail.com,16-Sep-26,MUST_HIRE,R1 Python Backend,EXPERIENCED,Lucius Fox,Peter Parker
+Stephen Strange,elektra.rogers@example-mail.com,01-Oct-26,HIRE,Python Backend R2,INTERMEDIATE,Lucius Fox,Peter Parker
+Victor Stone,barry.kent@example-mail.com,05-Sep-26,HIRE,R-1 Python Backend,BEGINNER,Lois Lane,Ororo Munroe
+Stephen Strange,barry.kent@example-mail.com,22-Sep-26,MUST_HIRE,R-2 Python Backend,INTERMEDIATE,Lois Lane,Ororo Munroe
+Steve Rogers,carol.grey@example-mail.com,27-Jul-26,HIRE,Round 1 Angular,BEGINNER,Lucius Fox,Ororo Munroe
+Steve Rogers,carol.grey@example-mail.com,14-Aug-26,KNOWLEDGE_GAP,2nd Round Angular,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Victor Stone,gwen.curry@example-mail.com,26-Nov-26,KNOWLEDGE_GAP,R1 Python Backend,EXPERIENCED,Lois Lane,Logan Howlett
+Barry Allen,damian.grey@example-mail.com,05-Nov-26,HIRE,Round 1 React,EXPERIENCED,Lucius Fox,Logan Howlett
+Steve Rogers,damian.grey@example-mail.com,22-Nov-26,HIRE,Round 2 React,EXPERIENCED,Lucius Fox,Logan Howlett
+Bruce Wayne,luke.grey@example-mail.com,03-Sep-26,HIRE,1st Round Spring Boot,BEGINNER,Lois Lane,Logan Howlett
+Carol Danvers,luke.danvers@example-mail.com,16-Sep-26,REJECT,First Round Spring Boot,BEGINNER,Nick Fury,Peter Parker
+Barry Allen,arthur.rogers@example-mail.com,12-Oct-26,MUST_HIRE,Round 1 React,BEGINNER,Lois Lane,Logan Howlett
+Steve Rogers,arthur.rogers@example-mail.com,21-Oct-26,HIRE,Round 2 React,BEGINNER,Lois Lane,Logan Howlett
+Bruce Wayne,barry.castle@example-mail.com,12-Sep-26,KNOWLEDGE_GAP,R-1 Spring Boot,INTERMEDIATE,Lois Lane,Scott Lang
+Natasha Romanoff,dick.morales@example-mail.com,21-Jul-26,KNOWLEDGE_GAP,R-1 Python Backend,BEGINNER,Lucius Fox,Ororo Munroe
+Wanda Maximoff,logan.grayson@example-mail.com,22-Jul-26,KNOWLEDGE_GAP,Data Engineering R1,EXPERIENCED,Lois Lane,Peter Parker
+Diana Prince,peter.rogers@example-mail.com,29-Sep-26,KNOWLEDGE_GAP,1st Round Java Revamped,INTERMEDIATE,Nick Fury,Scott Lang
+Victor Stone,gwen.khan@example-mail.com,01-Nov-26,REJECT,Round 1 Python Backend,EXPERIENCED,Lois Lane,Bruce Banner
+Steve Rogers,danny.jordan@example-mail.com,26-Aug-26,REJECT,Angular R1,INTERMEDIATE,Nick Fury,Logan Howlett
+Steve Rogers,barry.allen@example-mail.com,18-Nov-26,REJECT,R1 Angular,INTERMEDIATE,Nick Fury,Bruce Banner
+Bruce Wayne,sam.allen@example-mail.com,07-Dec-26,KNOWLEDGE_GAP,1st Round Java Revamped,BEGINNER,Lucius Fox,Scott Lang
+Wanda Maximoff,miles.khan@example-mail.com,07-Aug-26,HIRE,1st Round Java Revamped,EXPERIENCED,Nick Fury,Bruce Banner
+Bruce Wayne,miles.khan@example-mail.com,21-Aug-26,HIRE,R2 Java Revamped,EXPERIENCED,Nick Fury,Bruce Banner
+Diana Prince,scott.rogers@example-mail.com,08-Nov-26,HIRE,1st Round Java Revamped,INTERMEDIATE,Lois Lane,Peter Parker
+Victor Stone,danny.wilson@example-mail.com,18-Nov-26,REJECT,Python Backend R1,INTERMEDIATE,Lois Lane,Bruce Banner
+Selina Kyle,victor.murdock@example-mail.com,15-Aug-26,MUST_HIRE,Round 1 Angular,EXPERIENCED,Nick Fury,Peter Parker
+Steve Rogers,victor.murdock@example-mail.com,31-Aug-26,KNOWLEDGE_GAP,R-2 Angular,INTERMEDIATE,Nick Fury,Peter Parker
+Clark Kent,selina.cage@example-mail.com,16-Aug-26,KNOWLEDGE_GAP,R-1 Data Engineering,BEGINNER,Lucius Fox,Ororo Munroe
+Bruce Wayne,wally.allen@example-mail.com,06-Sep-26,REJECT,1st Round Java Revamped,BEGINNER,Lucius Fox,Scott Lang
+Bruce Wayne,wanda.jones@example-mail.com,13-Nov-26,HIRE,Spring Boot R1,EXPERIENCED,Nick Fury,Bruce Banner
+Selina Kyle,kara.stone@example-mail.com,06-Dec-26,MUST_HIRE,Angular R1,INTERMEDIATE,Lois Lane,Logan Howlett
+Steve Rogers,danny.grayson@example-mail.com,09-Sep-26,HIRE,R1 Angular,INTERMEDIATE,Nick Fury,Ororo Munroe
+Kamala Khan,danny.grayson@example-mail.com,27-Sep-26,HIRE,Second Round Angular,INTERMEDIATE,Nick Fury,Ororo Munroe
+Diana Prince,selina.prince@example-mail.com,03-Aug-26,HIRE,1st Round Java Revamped,BEGINNER,Nick Fury,Ororo Munroe
+Selina Kyle,bruce.summers@example-mail.com,23-Aug-26,HIRE,1st Round Angular,BEGINNER,Nick Fury,Bruce Banner
+Kamala Khan,bruce.summers@example-mail.com,02-Sep-26,KNOWLEDGE_GAP,R2 Angular,BEGINNER,Nick Fury,Bruce Banner
+Natasha Romanoff,remy.grayson@example-mail.com,03-Sep-26,HIRE,R1 Python Backend,EXPERIENCED,Lois Lane,Ororo Munroe
+Stephen Strange,remy.grayson@example-mail.com,19-Sep-26,HIRE,2nd Round Python Backend,EXPERIENCED,Lois Lane,Ororo Munroe
+Wanda Maximoff,damian.grayson@example-mail.com,03-Dec-26,KNOWLEDGE_GAP,R-1 Data Engineering,INTERMEDIATE,Nick Fury,Logan Howlett
+Barry Allen,miles.stone@example-mail.com,08-Sep-26,HIRE,R-1 React,BEGINNER,Lois Lane,Scott Lang
+Selina Kyle,matt.danvers@example-mail.com,06-Nov-26,HIRE,R-1 Angular,INTERMEDIATE,Nick Fury,Peter Parker
+Steve Rogers,matt.danvers@example-mail.com,29-Nov-26,KNOWLEDGE_GAP,R2 Angular,BEGINNER,Nick Fury,Peter Parker
+Wanda Maximoff,zatanna.maximoff@example-mail.com,20-Sep-26,KNOWLEDGE_GAP,R-1 Java Revamped,BEGINNER,Lucius Fox,Bruce Banner
+Selina Kyle,barry.lebeau@example-mail.com,09-Oct-26,HIRE,Angular R1,INTERMEDIATE,Lois Lane,Logan Howlett
+Steve Rogers,barry.lebeau@example-mail.com,24-Oct-26,MUST_HIRE,Angular R2,INTERMEDIATE,Lois Lane,Logan Howlett
+Diana Prince,jason.howlett@example-mail.com,08-Aug-26,HIRE,1st Round Java Revamped,EXPERIENCED,Nick Fury,Ororo Munroe
+Barbara Gordon,jason.howlett@example-mail.com,21-Aug-26,HIRE,R-2 Java Revamped,BEGINNER,Nick Fury,Ororo Munroe
+Clark Kent,selina.murdock@example-mail.com,05-Dec-26,REJECT,R1 Data Engineering,BEGINNER,Lucius Fox,Ororo Munroe
+Victor Stone,wally.pryde@example-mail.com,14-Sep-26,HIRE,R-1 Python Backend,INTERMEDIATE,Lucius Fox,Logan Howlett
+Stephen Strange,wally.pryde@example-mail.com,22-Sep-26,REJECT,2nd Round Python Backend,BEGINNER,Lucius Fox,Logan Howlett
+Steve Rogers,arthur.kent@example-mail.com,29-Nov-26,HIRE,R-1 React,INTERMEDIATE,Lois Lane,Logan Howlett
+Steve Rogers,arthur.kent@example-mail.com,12-Dec-26,KNOWLEDGE_GAP,React R2,EXPERIENCED,Lois Lane,Logan Howlett
+Bruce Wayne,remy.rand@example-mail.com,06-Sep-26,HIRE,First Round Spring Boot,BEGINNER,Nick Fury,Bruce Banner
+Barbara Gordon,remy.rand@example-mail.com,28-Sep-26,MUST_HIRE,Second Round Spring Boot,INTERMEDIATE,Nick Fury,Bruce Banner
+Victor Stone,natasha.rand@example-mail.com,08-Dec-26,KNOWLEDGE_GAP,R-1 Python Backend,EXPERIENCED,Lois Lane,Scott Lang
+Victor Stone,danny.kyle@example-mail.com,16-Oct-26,REJECT,First Round Python Backend,INTERMEDIATE,Lucius Fox,Peter Parker
+Victor Stone,barry.howlett@example-mail.com,08-Aug-26,REJECT,R1 Python Backend,INTERMEDIATE,Lois Lane,Logan Howlett
+Wanda Maximoff,luke.summers@example-mail.com,01-Jul-26,KNOWLEDGE_GAP,R-1 Data Engineering,BEGINNER,Lucius Fox,Logan Howlett
+Clark Kent,hal.murdock@example-mail.com,30-Oct-26,HIRE,First Round Data Engineering,INTERMEDIATE,Lucius Fox,Bruce Banner
+Arthur Curry,hal.murdock@example-mail.com,23-Nov-26,REJECT,Data Engineering R2,INTERMEDIATE,Lucius Fox,Bruce Banner
+Natasha Romanoff,danny.curry@example-mail.com,22-Sep-26,KNOWLEDGE_GAP,Python Backend R1,EXPERIENCED,Nick Fury,Peter Parker
+Natasha Romanoff,scott.curry@example-mail.com,07-Oct-26,MUST_HIRE,Python Backend R1,BEGINNER,Lucius Fox,Ororo Munroe
+Stephen Strange,scott.curry@example-mail.com,17-Oct-26,MUST_HIRE,R2 Python Backend,BEGINNER,Lucius Fox,Ororo Munroe
+Steve Rogers,danny.howlett@example-mail.com,06-Sep-26,HIRE,R-1 React,EXPERIENCED,Nick Fury,Bruce Banner
+Steve Rogers,danny.howlett@example-mail.com,12-Sep-26,HIRE,React R2,INTERMEDIATE,Nick Fury,Bruce Banner
+Barry Allen,billy.kent@example-mail.com,20-Oct-26,HIRE,First Round React,EXPERIENCED,Nick Fury,Peter Parker
+Steve Rogers,billy.kent@example-mail.com,07-Nov-26,HIRE,R-2 React,EXPERIENCED,Nick Fury,Peter Parker
+Clark Kent,logan.summers@example-mail.com,09-Jul-26,KNOWLEDGE_GAP,Data Engineering R1,BEGINNER,Lois Lane,Scott Lang
+Steve Rogers,hal.howlett@example-mail.com,02-Oct-26,KNOWLEDGE_GAP,Angular R1,EXPERIENCED,Nick Fury,Bruce Banner
+Bruce Wayne,jessica.kent@example-mail.com,02-Sep-26,HIRE,Round 1 Java Revamped,EXPERIENCED,Lois Lane,Bruce Banner
+Victor Stone,billy.summers@example-mail.com,18-Oct-26,HIRE,Python Backend R1,INTERMEDIATE,Lois Lane,Bruce Banner
+Stephen Strange,billy.summers@example-mail.com,12-Nov-26,HIRE,2nd Round Python Backend,INTERMEDIATE,Lois Lane,Bruce Banner
+Carol Danvers,steve.wayne@example-mail.com,03-Aug-26,KNOWLEDGE_GAP,Spring Boot R1,INTERMEDIATE,Lucius Fox,Scott Lang
+Diana Prince,peter.kent@example-mail.com,03-Oct-26,MUST_HIRE,Java Revamped R1,INTERMEDIATE,Nick Fury,Ororo Munroe
+Diana Prince,billy.rand@example-mail.com,04-Aug-26,REJECT,Java Revamped R1,INTERMEDIATE,Nick Fury,Logan Howlett
+Diana Prince,diana.murdock@example-mail.com,19-Jun-26,HIRE,1st Round Java Revamped,BEGINNER,Nick Fury,Scott Lang
+Victor Stone,jessica.wilson@example-mail.com,26-Nov-26,REJECT,First Round Python Backend,EXPERIENCED,Lois Lane,Peter Parker
+Barry Allen,miles.wayne@example-mail.com,31-Oct-26,HIRE,R-1 React,EXPERIENCED,Nick Fury,Ororo Munroe
+Clark Kent,elektra.wilson@example-mail.com,18-Sep-26,MUST_HIRE,1st Round Data Engineering,EXPERIENCED,Lois Lane,Ororo Munroe
+Natasha Romanoff,billy.jordan@example-mail.com,02-Sep-26,HIRE,Round 1 Python Backend,BEGINNER,Lois Lane,Bruce Banner
+Stephen Strange,billy.jordan@example-mail.com,23-Sep-26,MUST_HIRE,R-2 Python Backend,EXPERIENCED,Lois Lane,Bruce Banner
+Selina Kyle,billy.munroe@example-mail.com,14-Sep-26,HIRE,Angular R1,EXPERIENCED,Nick Fury,Bruce Banner
+Steve Rogers,billy.munroe@example-mail.com,19-Sep-26,KNOWLEDGE_GAP,Round 2 Angular,INTERMEDIATE,Nick Fury,Bruce Banner
+Natasha Romanoff,jessica.khan@example-mail.com,30-Oct-26,HIRE,Round 1 Python Backend,INTERMEDIATE,Lois Lane,Ororo Munroe
+Stephen Strange,jessica.khan@example-mail.com,08-Nov-26,REJECT,R2 Python Backend,EXPERIENCED,Lois Lane,Ororo Munroe
+Barry Allen,wanda.kent@example-mail.com,26-Aug-26,HIRE,First Round React,INTERMEDIATE,Nick Fury,Logan Howlett
+Jessica Jones,wanda.kent@example-mail.com,08-Sep-26,REJECT,Round 2 React,EXPERIENCED,Nick Fury,Logan Howlett
+Wanda Maximoff,diana.jones@example-mail.com,08-Dec-26,HIRE,Data Engineering R1,EXPERIENCED,Nick Fury,Scott Lang
+Wanda Maximoff,diana.jones@example-mail.com,15-Dec-26,REJECT,R2 Data Engineering,BEGINNER,Nick Fury,Scott Lang
+Diana Prince,hal.rand@example-mail.com,14-Aug-26,HIRE,R1 Java Revamped,BEGINNER,Lucius Fox,Ororo Munroe
+Matt Murdock,hal.rand@example-mail.com,23-Aug-26,MUST_HIRE,Java Revamped R2,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Victor Stone,barry.summers@example-mail.com,03-Aug-26,HIRE,R1 Python Backend,BEGINNER,Lois Lane,Scott Lang
+Stephen Strange,barry.summers@example-mail.com,23-Aug-26,HIRE,Python Backend R2,BEGINNER,Lois Lane,Scott Lang
+Steve Rogers,frank.rand@example-mail.com,23-Nov-26,HIRE,Round 1 Angular,BEGINNER,Nick Fury,Ororo Munroe
+Kamala Khan,frank.rand@example-mail.com,01-Dec-26,REJECT,2nd Round Angular,EXPERIENCED,Nick Fury,Ororo Munroe
+Carol Danvers,scott.howlett@example-mail.com,03-Nov-26,KNOWLEDGE_GAP,1st Round Spring Boot,BEGINNER,Nick Fury,Logan Howlett
+Victor Stone,billy.prince@example-mail.com,23-Nov-26,KNOWLEDGE_GAP,R1 Python Backend,EXPERIENCED,Nick Fury,Scott Lang
+Diana Prince,kitty.jordan@example-mail.com,17-Oct-26,HIRE,1st Round Java Revamped,INTERMEDIATE,Lucius Fox,Bruce Banner
+Barbara Gordon,kitty.jordan@example-mail.com,24-Oct-26,REJECT,Second Round Java Revamped,BEGINNER,Lucius Fox,Bruce Banner
+Diana Prince,sam.lebeau@example-mail.com,28-Jun-26,REJECT,R1 Java Revamped,INTERMEDIATE,Nick Fury,Scott Lang
+Bruce Wayne,bruce.romanoff@example-mail.com,05-Dec-26,REJECT,Spring Boot R1,BEGINNER,Lois Lane,Logan Howlett
+Steve Rogers,arthur.jordan@example-mail.com,05-Nov-26,HIRE,Round 1 React,EXPERIENCED,Lois Lane,Ororo Munroe
+Steve Rogers,arthur.jordan@example-mail.com,23-Nov-26,HIRE,React R2,INTERMEDIATE,Lois Lane,Ororo Munroe
+Victor Stone,dick.summers@example-mail.com,21-Nov-26,KNOWLEDGE_GAP,R-1 Python Backend,BEGINNER,Lucius Fox,Scott Lang
+Victor Stone,barry.prince@example-mail.com,30-Nov-26,REJECT,R1 Python Backend,INTERMEDIATE,Nick Fury,Bruce Banner
+Natasha Romanoff,raven.prince@example-mail.com,15-Nov-26,MUST_HIRE,First Round Python Backend,BEGINNER,Lois Lane,Scott Lang
+Stephen Strange,raven.prince@example-mail.com,09-Dec-26,KNOWLEDGE_GAP,Python Backend R2,INTERMEDIATE,Lois Lane,Scott Lang
+Victor Stone,natasha.morales@example-mail.com,05-Nov-26,REJECT,Round 1 Python Backend,INTERMEDIATE,Lois Lane,Ororo Munroe
+Natasha Romanoff,clark.curry@example-mail.com,11-Aug-26,HIRE,R-1 Python Backend,BEGINNER,Nick Fury,Peter Parker
+Stephen Strange,clark.curry@example-mail.com,17-Aug-26,KNOWLEDGE_GAP,R2 Python Backend,INTERMEDIATE,Nick Fury,Peter Parker
+Victor Stone,steve.jones@example-mail.com,02-Oct-26,KNOWLEDGE_GAP,1st Round Python Backend,EXPERIENCED,Lucius Fox,Bruce Banner
+Diana Prince,ororo.stone@example-mail.com,02-Oct-26,REJECT,R-1 Java Revamped,EXPERIENCED,Nick Fury,Ororo Munroe
+Steve Rogers,gwen.grey@example-mail.com,08-Sep-26,HIRE,R1 React,INTERMEDIATE,Lucius Fox,Scott Lang
+Kamala Khan,gwen.grey@example-mail.com,26-Sep-26,KNOWLEDGE_GAP,Round 2 React,EXPERIENCED,Lucius Fox,Scott Lang
+Natasha Romanoff,ororo.grayson@example-mail.com,07-Dec-26,REJECT,1st Round Python Backend,INTERMEDIATE,Nick Fury,Peter Parker
+Steve Rogers,steve.rand@example-mail.com,04-Dec-26,KNOWLEDGE_GAP,R1 Angular,INTERMEDIATE,Nick Fury,Peter Parker
+Clark Kent,raven.curry@example-mail.com,15-Jul-26,HIRE,Data Engineering R1,BEGINNER,Lois Lane,Peter Parker
+Wanda Maximoff,raven.curry@example-mail.com,07-Aug-26,HIRE,2nd Round Data Engineering,INTERMEDIATE,Lois Lane,Peter Parker
+Carol Danvers,bruce.prince@example-mail.com,12-Oct-26,KNOWLEDGE_GAP,Round 1 Spring Boot,BEGINNER,Nick Fury,Bruce Banner
+Victor Stone,logan.munroe@example-mail.com,04-Dec-26,REJECT,Round 1 Python Backend,BEGINNER,Lois Lane,Ororo Munroe
+Selina Kyle,kitty.castle@example-mail.com,04-Dec-26,HIRE,R-1 Angular,INTERMEDIATE,Lois Lane,Logan Howlett
+Steve Rogers,kitty.castle@example-mail.com,15-Dec-26,REJECT,Angular R2,INTERMEDIATE,Lois Lane,Logan Howlett
+Selina Kyle,arthur.wilson@example-mail.com,20-Nov-26,HIRE,Round 1 Angular,BEGINNER,Lucius Fox,Ororo Munroe
+Kamala Khan,arthur.wilson@example-mail.com,13-Dec-26,REJECT,Round 2 Angular,BEGINNER,Lucius Fox,Ororo Munroe
+Clark Kent,matt.kyle@example-mail.com,07-Oct-26,KNOWLEDGE_GAP,Round 1 Data Engineering,EXPERIENCED,Nick Fury,Ororo Munroe
+Natasha Romanoff,ororo.rogers@example-mail.com,03-Nov-26,KNOWLEDGE_GAP,R-1 Python Backend,BEGINNER,Lois Lane,Scott Lang
+Bruce Wayne,ororo.pryde@example-mail.com,24-Aug-26,REJECT,1st Round Spring Boot,INTERMEDIATE,Lois Lane,Scott Lang
+Wanda Maximoff,kara.munroe@example-mail.com,22-Oct-26,HIRE,1st Round Data Engineering,INTERMEDIATE,Lois Lane,Ororo Munroe
+Steve Rogers,diana.parker@example-mail.com,10-Jul-26,REJECT,1st Round Angular,EXPERIENCED,Nick Fury,Ororo Munroe
+Wanda Maximoff,kate.munroe@example-mail.com,05-Aug-26,REJECT,First Round Java Revamped,INTERMEDIATE,Lois Lane,Ororo Munroe
+Carol Danvers,arthur.stone@example-mail.com,16-Aug-26,HIRE,Round 1 Spring Boot,INTERMEDIATE,Lois Lane,Bruce Banner
+Bruce Wayne,arthur.stone@example-mail.com,10-Sep-26,HIRE,Spring Boot R2,EXPERIENCED,Lois Lane,Bruce Banner
+Diana Prince,remy.kent@example-mail.com,02-Oct-26,KNOWLEDGE_GAP,First Round Java Revamped,EXPERIENCED,Lois Lane,Ororo Munroe
+Clark Kent,jessica.grayson@example-mail.com,19-Oct-26,HIRE,Data Engineering R1,EXPERIENCED,Lucius Fox,Peter Parker
+Carol Danvers,scott.rand@example-mail.com,14-Jul-26,KNOWLEDGE_GAP,Round 1 Spring Boot,BEGINNER,Nick Fury,Scott Lang
+Diana Prince,damian.jordan@example-mail.com,19-Aug-26,MUST_HIRE,1st Round Java Revamped,BEGINNER,Nick Fury,Peter Parker
+Bruce Wayne,damian.jordan@example-mail.com,07-Sep-26,MUST_HIRE,R2 Java Revamped,INTERMEDIATE,Nick Fury,Peter Parker
+Wanda Maximoff,zatanna.grey@example-mail.com,21-Nov-26,MUST_HIRE,R-1 Java Revamped,INTERMEDIATE,Nick Fury,Bruce Banner
+Bruce Wayne,zatanna.grey@example-mail.com,15-Dec-26,REJECT,2nd Round Java Revamped,INTERMEDIATE,Nick Fury,Bruce Banner
+Natasha Romanoff,victor.cage@example-mail.com,19-Sep-26,HIRE,R1 Python Backend,EXPERIENCED,Nick Fury,Logan Howlett
+Stephen Strange,victor.cage@example-mail.com,06-Oct-26,KNOWLEDGE_GAP,2nd Round Python Backend,EXPERIENCED,Nick Fury,Logan Howlett
+Diana Prince,clark.morales@example-mail.com,03-Dec-26,HIRE,1st Round Java Revamped,INTERMEDIATE,Nick Fury,Bruce Banner
+Wanda Maximoff,clark.morales@example-mail.com,12-Dec-26,REJECT,R-2 Java Revamped,EXPERIENCED,Nick Fury,Bruce Banner
+Barry Allen,peter.barnes@example-mail.com,09-Sep-26,HIRE,First Round React,BEGINNER,Lois Lane,Bruce Banner
+Wanda Maximoff,bucky.khan@example-mail.com,09-Dec-26,REJECT,1st Round Java Revamped,INTERMEDIATE,Lucius Fox,Peter Parker
+Diana Prince,kara.danvers@example-mail.com,26-Sep-26,MUST_HIRE,R1 Java Revamped,EXPERIENCED,Lois Lane,Peter Parker
+Clark Kent,gwen.jordan@example-mail.com,27-Nov-26,REJECT,1st Round Data Engineering,BEGINNER,Nick Fury,Scott Lang
+Natasha Romanoff,frank.stacy@example-mail.com,22-Nov-26,HIRE,R-1 Python Backend,BEGINNER,Lucius Fox,Scott Lang
+Stephen Strange,frank.stacy@example-mail.com,30-Nov-26,MUST_HIRE,Round 2 Python Backend,BEGINNER,Lucius Fox,Scott Lang
+Selina Kyle,natasha.prince@example-mail.com,18-Aug-26,HIRE,Angular R1,BEGINNER,Nick Fury,Peter Parker
+Steve Rogers,natasha.prince@example-mail.com,28-Aug-26,HIRE,2nd Round Angular,BEGINNER,Nick Fury,Peter Parker
+Natasha Romanoff,tim.rogers@example-mail.com,30-Jul-26,MUST_HIRE,Python Backend R1,BEGINNER,Nick Fury,Scott Lang
+Bruce Wayne,elektra.howlett@example-mail.com,22-Nov-26,REJECT,First Round Spring Boot,INTERMEDIATE,Lois Lane,Scott Lang
+Carol Danvers,steve.murdock@example-mail.com,25-Oct-26,REJECT,R-1 Spring Boot,EXPERIENCED,Nick Fury,Bruce Banner
+Selina Kyle,natasha.parker@example-mail.com,11-Aug-26,HIRE,R1 Angular,INTERMEDIATE,Lucius Fox,Logan Howlett
+Diana Prince,wally.castle@example-mail.com,19-Nov-26,HIRE,Round 1 Java Revamped,INTERMEDIATE,Nick Fury,Logan Howlett
+Steve Rogers,wanda.kyle@example-mail.com,02-Sep-26,REJECT,R-1 Angular,EXPERIENCED,Lois Lane,Bruce Banner
+Clark Kent,victor.lebeau@example-mail.com,02-Oct-26,KNOWLEDGE_GAP,R-1 Data Engineering,BEGINNER,Lois Lane,Ororo Munroe
+Barry Allen,peter.prince@example-mail.com,03-Sep-26,REJECT,Round 1 React,INTERMEDIATE,Lois Lane,Peter Parker
+Natasha Romanoff,billy.lebeau@example-mail.com,11-Dec-26,HIRE,R-1 Python Backend,INTERMEDIATE,Lucius Fox,Bruce Banner
+Stephen Strange,billy.lebeau@example-mail.com,15-Dec-26,KNOWLEDGE_GAP,R-2 Python Backend,EXPERIENCED,Lucius Fox,Bruce Banner
+Carol Danvers,bruce.kent@example-mail.com,22-Oct-26,REJECT,Round 1 Spring Boot,BEGINNER,Nick Fury,Logan Howlett
+Selina Kyle,dick.allen@example-mail.com,22-Oct-26,HIRE,Angular R1,BEGINNER,Nick Fury,Scott Lang
+Steve Rogers,kitty.rogers@example-mail.com,23-Oct-26,REJECT,React R1,EXPERIENCED,Lucius Fox,Logan Howlett
+Steve Rogers,jean.jones@example-mail.com,15-Jun-26,KNOWLEDGE_GAP,1st Round Angular,EXPERIENCED,Lois Lane,Ororo Munroe
+Carol Danvers,wally.romanoff@example-mail.com,23-Sep-26,REJECT,Round 1 Spring Boot,BEGINNER,Nick Fury,Logan Howlett
+Carol Danvers,damian.morales@example-mail.com,05-Aug-26,REJECT,1st Round Spring Boot,EXPERIENCED,Lucius Fox,Ororo Munroe
+Victor Stone,bucky.parker@example-mail.com,17-Aug-26,REJECT,R-1 Python Backend,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Victor Stone,miles.grayson@example-mail.com,25-Oct-26,KNOWLEDGE_GAP,Python Backend R1,EXPERIENCED,Lois Lane,Scott Lang
+Carol Danvers,selina.wayne@example-mail.com,25-Jun-26,HIRE,R1 Spring Boot,BEGINNER,Lois Lane,Logan Howlett
+Barbara Gordon,selina.wayne@example-mail.com,15-Jul-26,KNOWLEDGE_GAP,Second Round Spring Boot,BEGINNER,Lois Lane,Logan Howlett
+Natasha Romanoff,sam.cage@example-mail.com,17-Oct-26,MUST_HIRE,1st Round Python Backend,INTERMEDIATE,Lucius Fox,Logan Howlett
+Stephen Strange,sam.cage@example-mail.com,25-Oct-26,REJECT,Second Round Python Backend,BEGINNER,Lucius Fox,Logan Howlett
+Victor Stone,logan.stone@example-mail.com,13-Sep-26,REJECT,First Round Python Backend,BEGINNER,Lucius Fox,Logan Howlett
+Victor Stone,logan.kyle@example-mail.com,11-Nov-26,REJECT,R1 Python Backend,EXPERIENCED,Lucius Fox,Peter Parker
+Wanda Maximoff,steve.lebeau@example-mail.com,15-Oct-26,MUST_HIRE,First Round Data Engineering,INTERMEDIATE,Nick Fury,Ororo Munroe
+Arthur Curry,steve.lebeau@example-mail.com,27-Oct-26,HIRE,2nd Round Data Engineering,EXPERIENCED,Nick Fury,Ororo Munroe
+Bruce Wayne,victor.danvers@example-mail.com,30-Oct-26,HIRE,R1 Spring Boot,INTERMEDIATE,Lois Lane,Peter Parker
+Barbara Gordon,victor.danvers@example-mail.com,05-Nov-26,REJECT,Round 2 Spring Boot,EXPERIENCED,Lois Lane,Peter Parker
+Bruce Wayne,tim.howlett@example-mail.com,18-Sep-26,HIRE,First Round Spring Boot,BEGINNER,Lois Lane,Peter Parker
+Victor Stone,jessica.lebeau@example-mail.com,05-Nov-26,HIRE,Round 1 Python Backend,BEGINNER,Lucius Fox,Bruce Banner
+Stephen Strange,jessica.lebeau@example-mail.com,30-Nov-26,KNOWLEDGE_GAP,R-2 Python Backend,EXPERIENCED,Lucius Fox,Bruce Banner
+Selina Kyle,bucky.barnes@example-mail.com,25-Nov-26,HIRE,R-1 Angular,BEGINNER,Nick Fury,Peter Parker
+Steve Rogers,bucky.barnes@example-mail.com,30-Nov-26,HIRE,2nd Round Angular,EXPERIENCED,Nick Fury,Peter Parker
+Bruce Wayne,sam.kent@example-mail.com,27-Oct-26,HIRE,1st Round Java Revamped,INTERMEDIATE,Lois Lane,Logan Howlett
+Wanda Maximoff,sam.kent@example-mail.com,11-Nov-26,MUST_HIRE,R2 Java Revamped,INTERMEDIATE,Lois Lane,Logan Howlett
+Bruce Wayne,damian.wilson@example-mail.com,14-Dec-26,KNOWLEDGE_GAP,First Round Java Revamped,EXPERIENCED,Lois Lane,Ororo Munroe
+Diana Prince,natasha.wayne@example-mail.com,20-Oct-26,HIRE,R1 Java Revamped,BEGINNER,Nick Fury,Bruce Banner
+Barbara Gordon,natasha.wayne@example-mail.com,10-Nov-26,HIRE,Round 2 Java Revamped,INTERMEDIATE,Nick Fury,Bruce Banner
+Natasha Romanoff,steve.jordan@example-mail.com,08-Aug-26,HIRE,Round 1 Python Backend,EXPERIENCED,Lois Lane,Ororo Munroe
+Selina Kyle,bruce.grayson@example-mail.com,15-Sep-26,HIRE,1st Round Angular,INTERMEDIATE,Nick Fury,Bruce Banner
+Steve Rogers,bruce.grayson@example-mail.com,03-Oct-26,REJECT,Angular R2,EXPERIENCED,Nick Fury,Bruce Banner
+Bruce Wayne,carol.kyle@example-mail.com,18-Nov-26,HIRE,Round 1 Java Revamped,BEGINNER,Lois Lane,Peter Parker
+Bruce Wayne,carol.kyle@example-mail.com,07-Dec-26,HIRE,R-2 Java Revamped,INTERMEDIATE,Lois Lane,Peter Parker
+Bruce Wayne,hal.castle@example-mail.com,04-Jul-26,HIRE,First Round Spring Boot,BEGINNER,Lois Lane,Logan Howlett
+Barbara Gordon,hal.castle@example-mail.com,22-Jul-26,REJECT,Round 2 Spring Boot,INTERMEDIATE,Lois Lane,Logan Howlett
+Bruce Wayne,matt.lebeau@example-mail.com,08-Dec-26,MUST_HIRE,1st Round Java Revamped,INTERMEDIATE,Nick Fury,Logan Howlett
+Diana Prince,bruce.stacy@example-mail.com,27-Oct-26,KNOWLEDGE_GAP,First Round Java Revamped,BEGINNER,Lois Lane,Ororo Munroe
+Wanda Maximoff,gwen.castle@example-mail.com,13-Jul-26,KNOWLEDGE_GAP,R1 Data Engineering,EXPERIENCED,Lois Lane,Logan Howlett
+Bruce Wayne,luke.maximoff@example-mail.com,02-Sep-26,HIRE,Java Revamped R1,BEGINNER,Lucius Fox,Ororo Munroe
+Barbara Gordon,luke.maximoff@example-mail.com,19-Sep-26,KNOWLEDGE_GAP,2nd Round Java Revamped,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Selina Kyle,jason.summers@example-mail.com,08-Aug-26,HIRE,Angular R1,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Steve Rogers,jason.summers@example-mail.com,20-Aug-26,MUST_HIRE,R-2 Angular,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Victor Stone,bucky.rogers@example-mail.com,02-Nov-26,REJECT,First Round Python Backend,EXPERIENCED,Lucius Fox,Peter Parker
+Bruce Wayne,ororo.barnes@example-mail.com,12-Sep-26,HIRE,Spring Boot R1,BEGINNER,Lois Lane,Bruce Banner
+Bruce Wayne,ororo.barnes@example-mail.com,29-Sep-26,HIRE,Second Round Spring Boot,EXPERIENCED,Lois Lane,Bruce Banner
+Clark Kent,raven.rand@example-mail.com,23-Aug-26,REJECT,R-1 Data Engineering,BEGINNER,Lois Lane,Bruce Banner
+Victor Stone,wally.cage@example-mail.com,04-Sep-26,REJECT,R1 Python Backend,EXPERIENCED,Lois Lane,Peter Parker
+Wanda Maximoff,clark.romanoff@example-mail.com,01-Aug-26,REJECT,Round 1 Java Revamped,EXPERIENCED,Nick Fury,Bruce Banner
+Carol Danvers,wanda.rand@example-mail.com,10-Oct-26,HIRE,Spring Boot R1,INTERMEDIATE,Lois Lane,Bruce Banner
+Barbara Gordon,wanda.rand@example-mail.com,28-Oct-26,KNOWLEDGE_GAP,Second Round Spring Boot,EXPERIENCED,Lois Lane,Bruce Banner
+Diana Prince,scott.maximoff@example-mail.com,02-Dec-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Lois Lane,Ororo Munroe
+Wanda Maximoff,scott.maximoff@example-mail.com,15-Dec-26,REJECT,Java Revamped R2,INTERMEDIATE,Lois Lane,Ororo Munroe
+Bruce Wayne,raven.wayne@example-mail.com,24-Jul-26,REJECT,R-1 Spring Boot,INTERMEDIATE,Lois Lane,Bruce Banner
+Wanda Maximoff,kate.curry@example-mail.com,03-Sep-26,KNOWLEDGE_GAP,R1 Java Revamped,EXPERIENCED,Lucius Fox,Ororo Munroe
+Wanda Maximoff,matt.jones@example-mail.com,02-Jul-26,HIRE,Data Engineering R1,INTERMEDIATE,Lucius Fox,Bruce Banner
+Arthur Curry,matt.jones@example-mail.com,15-Jul-26,REJECT,Round 2 Data Engineering,BEGINNER,Lucius Fox,Bruce Banner
+Diana Prince,natasha.stone@example-mail.com,10-Jul-26,REJECT,Round 1 Java Revamped,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Wanda Maximoff,arthur.romanoff@example-mail.com,14-Nov-26,HIRE,Round 1 Java Revamped,EXPERIENCED,Pepper Potts,Logan Howlett
+Wanda Maximoff,arthur.romanoff@example-mail.com,01-Dec-26,HIRE,R2 Java Revamped,INTERMEDIATE,Pepper Potts,Logan Howlett
+Diana Prince,kamala.barnes@example-mail.com,05-Dec-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Pepper Potts,Peter Parker
+Barbara Gordon,kamala.barnes@example-mail.com,14-Dec-26,MUST_HIRE,R-2 Java Revamped,INTERMEDIATE,Pepper Potts,Peter Parker
+Diana Prince,zatanna.khan@example-mail.com,18-Nov-26,MUST_HIRE,Java Revamped R1,INTERMEDIATE,Pepper Potts,Scott Lang
+Matt Murdock,zatanna.khan@example-mail.com,07-Dec-26,HIRE,R2 Java Revamped,EXPERIENCED,Pepper Potts,Scott Lang
+Wanda Maximoff,carol.jones@example-mail.com,27-Nov-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Bruce Wayne,carol.jones@example-mail.com,11-Dec-26,MUST_HIRE,R2 Java Revamped,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Wanda Maximoff,tim.danvers@example-mail.com,21-Oct-26,HIRE,First Round Java Revamped,BEGINNER,Pepper Potts,Logan Howlett
+Barbara Gordon,tim.danvers@example-mail.com,04-Nov-26,MUST_HIRE,2nd Round Java Revamped,BEGINNER,Pepper Potts,Logan Howlett
+Bruce Wayne,frank.lebeau@example-mail.com,25-Nov-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Barbara Gordon,frank.lebeau@example-mail.com,15-Dec-26,HIRE,Second Round Java Revamped,BEGINNER,Pepper Potts,Ororo Munroe
+Wanda Maximoff,gwen.wilson@example-mail.com,26-Oct-26,HIRE,Java Revamped R1,BEGINNER,Pepper Potts,Scott Lang
+Matt Murdock,gwen.wilson@example-mail.com,06-Nov-26,MUST_HIRE,R-2 Java Revamped,INTERMEDIATE,Pepper Potts,Scott Lang
+Bruce Wayne,dick.maximoff@example-mail.com,09-Nov-26,MUST_HIRE,R-1 Java Revamped,BEGINNER,Pepper Potts,Bruce Banner
+Wanda Maximoff,dick.maximoff@example-mail.com,24-Nov-26,HIRE,R-2 Java Revamped,BEGINNER,Pepper Potts,Bruce Banner
+Bruce Wayne,kara.pryde@example-mail.com,28-Sep-26,HIRE,Round 1 Java Revamped,INTERMEDIATE,Pepper Potts,Peter Parker
+Matt Murdock,kara.pryde@example-mail.com,12-Oct-26,HIRE,Second Round Java Revamped,EXPERIENCED,Pepper Potts,Peter Parker
+Diana Prince,matt.allen@example-mail.com,03-Dec-26,MUST_HIRE,Round 1 Java Revamped,EXPERIENCED,Pepper Potts,Ororo Munroe
+Wanda Maximoff,matt.allen@example-mail.com,10-Dec-26,HIRE,2nd Round Java Revamped,BEGINNER,Pepper Potts,Ororo Munroe
+Diana Prince,kate.maximoff@example-mail.com,16-Jul-26,HIRE,1st Round Java Revamped,EXPERIENCED,Pepper Potts,Logan Howlett
+Wanda Maximoff,kate.maximoff@example-mail.com,01-Aug-26,HIRE,2nd Round Java Revamped,EXPERIENCED,Pepper Potts,Logan Howlett
+Diana Prince,dick.murdock@example-mail.com,16-Aug-26,MUST_HIRE,Round 1 Java Revamped,BEGINNER,Pepper Potts,Peter Parker
+Wanda Maximoff,dick.murdock@example-mail.com,22-Aug-26,MUST_HIRE,2nd Round Java Revamped,EXPERIENCED,Pepper Potts,Peter Parker
+Wanda Maximoff,natasha.maximoff@example-mail.com,12-Aug-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Pepper Potts,Peter Parker
+Matt Murdock,natasha.maximoff@example-mail.com,27-Aug-26,MUST_HIRE,Round 2 Java Revamped,BEGINNER,Pepper Potts,Peter Parker
+Bruce Wayne,barry.stacy@example-mail.com,24-Nov-26,HIRE,First Round Java Revamped,INTERMEDIATE,Pepper Potts,Logan Howlett
+Matt Murdock,barry.stacy@example-mail.com,02-Dec-26,HIRE,Second Round Java Revamped,EXPERIENCED,Pepper Potts,Logan Howlett
+Wanda Maximoff,kate.lebeau@example-mail.com,07-Dec-26,HIRE,1st Round Java Revamped,BEGINNER,Pepper Potts,Scott Lang
+Wanda Maximoff,kate.lebeau@example-mail.com,15-Dec-26,HIRE,R2 Java Revamped,INTERMEDIATE,Pepper Potts,Scott Lang
+Diana Prince,wally.murdock@example-mail.com,19-Jun-26,MUST_HIRE,First Round Java Revamped,BEGINNER,Pepper Potts,Logan Howlett
+Barbara Gordon,wally.murdock@example-mail.com,14-Jul-26,HIRE,R-2 Java Revamped,INTERMEDIATE,Pepper Potts,Logan Howlett
+Bruce Wayne,jean.summers@example-mail.com,02-Dec-26,HIRE,R1 Java Revamped,EXPERIENCED,Pepper Potts,Peter Parker
+Matt Murdock,jean.summers@example-mail.com,15-Dec-26,MUST_HIRE,Second Round Java Revamped,BEGINNER,Pepper Potts,Peter Parker
+Bruce Wayne,jean.howlett@example-mail.com,06-Oct-26,HIRE,First Round Java Revamped,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Wanda Maximoff,jean.howlett@example-mail.com,20-Oct-26,HIRE,R2 Java Revamped,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Bruce Wayne,miles.cage@example-mail.com,16-Sep-26,KNOWLEDGE_GAP,First Round Spring Boot,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Selina Kyle,natasha.grey@example-mail.com,19-Sep-26,REJECT,R-1 Angular,BEGINNER,Lucius Fox,Logan Howlett
+Diana Prince,jean.danvers@example-mail.com,12-Nov-26,HIRE,R-1 Java Revamped,BEGINNER,Lucius Fox,Scott Lang
+Wanda Maximoff,jean.danvers@example-mail.com,05-Dec-26,HIRE,R-2 Java Revamped,BEGINNER,Lucius Fox,Scott Lang
+Selina Kyle,raven.stone@example-mail.com,28-Oct-26,KNOWLEDGE_GAP,1st Round Angular,EXPERIENCED,Lucius Fox,Peter Parker
+Selina Kyle,wanda.grayson@example-mail.com,08-Sep-26,REJECT,1st Round Angular,BEGINNER,Lucius Fox,Scott Lang
+Selina Kyle,remy.kyle@example-mail.com,05-Dec-26,MUST_HIRE,First Round Angular,BEGINNER,Lucius Fox,Logan Howlett
+Bruce Wayne,danny.munroe@example-mail.com,14-Dec-26,KNOWLEDGE_GAP,R-1 Java Revamped,EXPERIENCED,Lucius Fox,Bruce Banner
+Barry Allen,sam.jones@example-mail.com,21-Jul-26,KNOWLEDGE_GAP,Round 1 React,INTERMEDIATE,Lucius Fox,Logan Howlett
+Selina Kyle,tim.kent@example-mail.com,23-Oct-26,REJECT,R-1 Angular,BEGINNER,Lucius Fox,Bruce Banner
+Steve Rogers,ororo.wilson@example-mail.com,23-Oct-26,KNOWLEDGE_GAP,Round 1 React,BEGINNER,Lucius Fox,Logan Howlett
+Victor Stone,matt.prince@example-mail.com,12-Dec-26,KNOWLEDGE_GAP,R-1 Python Backend,INTERMEDIATE,Lucius Fox,Logan Howlett
+Diana Prince,sam.summers@example-mail.com,30-Nov-26,HIRE,Java Revamped R1,EXPERIENCED,Lucius Fox,Ororo Munroe
+Wanda Maximoff,sam.summers@example-mail.com,15-Dec-26,HIRE,2nd Round Java Revamped,BEGINNER,Lucius Fox,Ororo Munroe
+Barry Allen,bruce.jones@example-mail.com,05-Oct-26,KNOWLEDGE_GAP,Round 1 React,BEGINNER,Lucius Fox,Bruce Banner
+Selina Kyle,carol.murdock@example-mail.com,21-Oct-26,HIRE,First Round Angular,BEGINNER,Lucius Fox,Scott Lang
+Selina Kyle,steve.allen@example-mail.com,12-Dec-26,REJECT,Angular R1,BEGINNER,Lucius Fox,Bruce Banner
+Bruce Wayne,elektra.cage@example-mail.com,28-Aug-26,REJECT,R1 Java Revamped,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Selina Kyle,gwen.prince@example-mail.com,09-Nov-26,MUST_HIRE,R-1 Angular,EXPERIENCED,Lucius Fox,Ororo Munroe
+Steve Rogers,gwen.prince@example-mail.com,02-Dec-26,KNOWLEDGE_GAP,Round 2 Angular,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Selina Kyle,diana.stacy@example-mail.com,21-Nov-26,REJECT,First Round Angular,EXPERIENCED,Lucius Fox,Scott Lang
+Diana Prince,remy.lebeau@example-mail.com,10-Sep-26,KNOWLEDGE_GAP,R1 Java Revamped,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Selina Kyle,bruce.kyle@example-mail.com,11-Jul-26,REJECT,R-1 Angular,BEGINNER,Lucius Fox,Bruce Banner
+Clark Kent,arthur.howlett@example-mail.com,05-Aug-26,REJECT,Data Engineering R1,EXPERIENCED,Lucius Fox,Ororo Munroe
+Barry Allen,raven.castle@example-mail.com,16-Nov-26,REJECT,R1 React,INTERMEDIATE,Lucius Fox,Logan Howlett
+Selina Kyle,steve.castle@example-mail.com,21-Sep-26,REJECT,1st Round Angular,INTERMEDIATE,Lucius Fox,Peter Parker
+Natasha Romanoff,hal.stacy@example-mail.com,27-Sep-26,MUST_HIRE,R-1 Python Backend,BEGINNER,Lucius Fox,Bruce Banner
+Stephen Strange,hal.stacy@example-mail.com,05-Oct-26,KNOWLEDGE_GAP,R2 Python Backend,EXPERIENCED,Lucius Fox,Bruce Banner
+Diana Prince,bucky.maximoff@example-mail.com,04-Nov-26,KNOWLEDGE_GAP,First Round Java Revamped,EXPERIENCED,Lucius Fox,Ororo Munroe
+Steve Rogers,bucky.jordan@example-mail.com,16-Nov-26,KNOWLEDGE_GAP,R-1 React,BEGINNER,Lucius Fox,Bruce Banner
+Clark Kent,wanda.wilson@example-mail.com,25-Aug-26,HIRE,Data Engineering R1,INTERMEDIATE,Maria Hill,Bruce Banner
+Wanda Maximoff,wanda.wilson@example-mail.com,13-Sep-26,MUST_HIRE,Second Round Data Engineering,BEGINNER,Maria Hill,Bruce Banner
+Clark Kent,danny.castle@example-mail.com,27-Jun-26,HIRE,R1 Data Engineering,EXPERIENCED,Maria Hill,Peter Parker
+Arthur Curry,danny.castle@example-mail.com,04-Jul-26,MUST_HIRE,R2 Data Engineering,EXPERIENCED,Maria Hill,Peter Parker
+Wanda Maximoff,matt.khan@example-mail.com,25-Aug-26,MUST_HIRE,1st Round Data Engineering,EXPERIENCED,Maria Hill,Peter Parker
+Wanda Maximoff,matt.khan@example-mail.com,18-Sep-26,HIRE,2nd Round Data Engineering,INTERMEDIATE,Maria Hill,Peter Parker
+Wanda Maximoff,matt.barnes@example-mail.com,11-Jul-26,HIRE,First Round Data Engineering,BEGINNER,Maria Hill,Bruce Banner
+Arthur Curry,matt.barnes@example-mail.com,31-Jul-26,HIRE,R-2 Data Engineering,INTERMEDIATE,Maria Hill,Bruce Banner
+Oliver Queen,steve.stacy@example-mail.com,10-Sep-26,HIRE,1st Round Data Engineering,EXPERIENCED,Maria Hill,Peter Parker
+Wanda Maximoff,steve.stacy@example-mail.com,16-Sep-26,HIRE,Second Round Data Engineering,INTERMEDIATE,Maria Hill,Peter Parker
+Clark Kent,kamala.castle@example-mail.com,28-Oct-26,HIRE,R1 Data Engineering,EXPERIENCED,Maria Hill,Ororo Munroe
+Arthur Curry,kamala.castle@example-mail.com,07-Nov-26,KNOWLEDGE_GAP,2nd Round Data Engineering,BEGINNER,Maria Hill,Ororo Munroe
+Wanda Maximoff,wanda.munroe@example-mail.com,14-Nov-26,HIRE,First Round Data Engineering,BEGINNER,Maria Hill,Ororo Munroe
+Wanda Maximoff,wanda.munroe@example-mail.com,27-Nov-26,KNOWLEDGE_GAP,Second Round Data Engineering,BEGINNER,Maria Hill,Ororo Munroe
+Clark Kent,steve.howlett@example-mail.com,10-Dec-26,HIRE,Data Engineering R1,EXPERIENCED,Maria Hill,Scott Lang
+Arthur Curry,steve.howlett@example-mail.com,15-Dec-26,KNOWLEDGE_GAP,R2 Data Engineering,BEGINNER,Maria Hill,Scott Lang
+Clark Kent,remy.maximoff@example-mail.com,20-Nov-26,MUST_HIRE,1st Round Data Engineering,INTERMEDIATE,Maria Hill,Ororo Munroe
+Arthur Curry,remy.maximoff@example-mail.com,27-Nov-26,REJECT,Data Engineering R2,BEGINNER,Maria Hill,Ororo Munroe
+Clark Kent,wanda.pryde@example-mail.com,20-Jul-26,MUST_HIRE,Data Engineering R1,INTERMEDIATE,Maria Hill,Peter Parker
+Arthur Curry,wanda.pryde@example-mail.com,04-Aug-26,MUST_HIRE,Data Engineering R2,BEGINNER,Maria Hill,Peter Parker
+Wanda Maximoff,wally.khan@example-mail.com,14-Jul-26,MUST_HIRE,Data Engineering R1,EXPERIENCED,Maria Hill,Scott Lang
+Wanda Maximoff,wally.khan@example-mail.com,21-Jul-26,HIRE,R-2 Data Engineering,EXPERIENCED,Maria Hill,Scott Lang
+Wanda Maximoff,jessica.maximoff@example-mail.com,07-Dec-26,HIRE,Data Engineering R1,EXPERIENCED,Maria Hill,Logan Howlett
+Arthur Curry,jessica.maximoff@example-mail.com,15-Dec-26,REJECT,Round 2 Data Engineering,BEGINNER,Maria Hill,Logan Howlett
+Clark Kent,damian.rogers@example-mail.com,30-Oct-26,HIRE,Data Engineering R1,INTERMEDIATE,Maria Hill,Bruce Banner
+Wanda Maximoff,damian.rogers@example-mail.com,20-Nov-26,KNOWLEDGE_GAP,Round 2 Data Engineering,INTERMEDIATE,Maria Hill,Bruce Banner
+Clark Kent,miles.curry@example-mail.com,27-Nov-26,HIRE,Round 1 Data Engineering,INTERMEDIATE,Maria Hill,Bruce Banner
+Wanda Maximoff,miles.curry@example-mail.com,15-Dec-26,KNOWLEDGE_GAP,Second Round Data Engineering,INTERMEDIATE,Maria Hill,Bruce Banner
+Clark Kent,scott.morales@example-mail.com,26-Oct-26,HIRE,Round 1 Data Engineering,EXPERIENCED,Maria Hill,Scott Lang
+Arthur Curry,scott.morales@example-mail.com,11-Nov-26,REJECT,Round 2 Data Engineering,EXPERIENCED,Maria Hill,Scott Lang
+Wanda Maximoff,kitty.grayson@example-mail.com,05-Dec-26,MUST_HIRE,1st Round Data Engineering,INTERMEDIATE,Maria Hill,Scott Lang
+Wanda Maximoff,kitty.grayson@example-mail.com,15-Dec-26,KNOWLEDGE_GAP,Data Engineering R2,EXPERIENCED,Maria Hill,Scott Lang
+Clark Kent,ororo.jones@example-mail.com,10-Nov-26,HIRE,Data Engineering R1,EXPERIENCED,Maria Hill,Ororo Munroe
+Wanda Maximoff,kitty.allen@example-mail.com,09-Jul-26,MUST_HIRE,Data Engineering R1,EXPERIENCED,Maria Hill,Ororo Munroe
+Wanda Maximoff,kitty.allen@example-mail.com,26-Jul-26,MUST_HIRE,2nd Round Data Engineering,BEGINNER,Maria Hill,Ororo Munroe
+Wanda Maximoff,kitty.lebeau@example-mail.com,16-Jun-26,HIRE,Data Engineering R1,EXPERIENCED,Maria Hill,Bruce Banner
+Arthur Curry,kitty.lebeau@example-mail.com,05-Jul-26,KNOWLEDGE_GAP,Data Engineering R2,INTERMEDIATE,Maria Hill,Bruce Banner
+Wanda Maximoff,scott.lebeau@example-mail.com,08-Sep-26,HIRE,Round 1 Data Engineering,BEGINNER,Maria Hill,Logan Howlett
+Wanda Maximoff,scott.lebeau@example-mail.com,17-Sep-26,MUST_HIRE,Data Engineering R2,EXPERIENCED,Maria Hill,Logan Howlett
+Wanda Maximoff,kate.grey@example-mail.com,21-Nov-26,HIRE,Data Engineering R1,INTERMEDIATE,Maria Hill,Bruce Banner
+Arthur Curry,kate.grey@example-mail.com,13-Dec-26,REJECT,R-2 Data Engineering,INTERMEDIATE,Maria Hill,Bruce Banner
+Clark Kent,sam.danvers@example-mail.com,12-Dec-26,HIRE,R1 Data Engineering,EXPERIENCED,Maria Hill,Scott Lang
+Wanda Maximoff,sam.danvers@example-mail.com,15-Dec-26,MUST_HIRE,2nd Round Data Engineering,EXPERIENCED,Maria Hill,Scott Lang
+Barry Allen,damian.curry@example-mail.com,29-Sep-26,HIRE,First Round React,INTERMEDIATE,Pepper Potts,Logan Howlett
+Kamala Khan,damian.curry@example-mail.com,20-Oct-26,HIRE,2nd Round React,BEGINNER,Pepper Potts,Logan Howlett
+Bruce Wayne,scott.prince@example-mail.com,07-Oct-26,HIRE,R1 Java Revamped,INTERMEDIATE,Pepper Potts,Logan Howlett
+Wanda Maximoff,scott.prince@example-mail.com,23-Oct-26,HIRE,R-2 Java Revamped,INTERMEDIATE,Pepper Potts,Logan Howlett
+Steve Rogers,kate.jordan@example-mail.com,27-Oct-26,HIRE,First Round Angular,BEGINNER,Pepper Potts,Scott Lang
+Kamala Khan,kate.jordan@example-mail.com,12-Nov-26,HIRE,Round 2 Angular,INTERMEDIATE,Pepper Potts,Scott Lang
+Carol Danvers,natasha.castle@example-mail.com,27-Jul-26,HIRE,1st Round Spring Boot,EXPERIENCED,Pepper Potts,Peter Parker
+Barbara Gordon,natasha.castle@example-mail.com,14-Aug-26,MUST_HIRE,2nd Round Spring Boot,BEGINNER,Pepper Potts,Peter Parker
+Steve Rogers,wanda.cage@example-mail.com,27-Nov-26,HIRE,R1 Angular,INTERMEDIATE,Pepper Potts,Logan Howlett
+Steve Rogers,wanda.cage@example-mail.com,09-Dec-26,HIRE,Second Round Angular,EXPERIENCED,Pepper Potts,Logan Howlett
+Victor Stone,bruce.danvers@example-mail.com,13-Oct-26,HIRE,First Round Python Backend,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Stephen Strange,bruce.danvers@example-mail.com,06-Nov-26,HIRE,2nd Round Python Backend,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Bruce Wayne,victor.grayson@example-mail.com,15-Nov-26,HIRE,1st Round Spring Boot,BEGINNER,Pepper Potts,Ororo Munroe
+Bruce Wayne,victor.grayson@example-mail.com,05-Dec-26,HIRE,Second Round Spring Boot,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Steve Rogers,selina.maximoff@example-mail.com,06-Dec-26,HIRE,R-1 Angular,BEGINNER,Pepper Potts,Bruce Banner
+Kamala Khan,selina.maximoff@example-mail.com,15-Dec-26,HIRE,R2 Angular,BEGINNER,Pepper Potts,Bruce Banner
+Barry Allen,wanda.allen@example-mail.com,27-Nov-26,MUST_HIRE,R1 React,INTERMEDIATE,Pepper Potts,Logan Howlett
+Steve Rogers,wanda.allen@example-mail.com,15-Dec-26,MUST_HIRE,Round 2 React,EXPERIENCED,Pepper Potts,Logan Howlett
+Barry Allen,carol.stacy@example-mail.com,27-Oct-26,HIRE,Round 1 React,EXPERIENCED,Pepper Potts,Logan Howlett
+Steve Rogers,carol.stacy@example-mail.com,01-Nov-26,MUST_HIRE,Round 2 React,INTERMEDIATE,Pepper Potts,Logan Howlett
+Carol Danvers,jason.grey@example-mail.com,17-Nov-26,HIRE,1st Round Spring Boot,EXPERIENCED,Pepper Potts,Ororo Munroe
+Barbara Gordon,jason.grey@example-mail.com,28-Nov-26,HIRE,Second Round Spring Boot,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Carol Danvers,hal.romanoff@example-mail.com,27-Aug-26,HIRE,R-1 Spring Boot,EXPERIENCED,Pepper Potts,Ororo Munroe
+Barbara Gordon,hal.romanoff@example-mail.com,08-Sep-26,HIRE,R-2 Spring Boot,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Bruce Wayne,peter.wilson@example-mail.com,04-Sep-26,HIRE,Java Revamped R1,EXPERIENCED,Pepper Potts,Peter Parker
+Matt Murdock,peter.wilson@example-mail.com,27-Sep-26,HIRE,R2 Java Revamped,BEGINNER,Pepper Potts,Peter Parker
+Clark Kent,kara.rogers@example-mail.com,15-Jul-26,HIRE,Round 1 Data Engineering,BEGINNER,Pepper Potts,Peter Parker
+Arthur Curry,kara.rogers@example-mail.com,04-Aug-26,HIRE,R-2 Data Engineering,EXPERIENCED,Pepper Potts,Peter Parker
+Clark Kent,jean.jordan@example-mail.com,06-Aug-26,HIRE,1st Round Data Engineering,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Wanda Maximoff,jean.jordan@example-mail.com,19-Aug-26,MUST_HIRE,R2 Data Engineering,BEGINNER,Pepper Potts,Ororo Munroe
+Clark Kent,selina.grayson@example-mail.com,10-Sep-26,HIRE,Round 1 Data Engineering,BEGINNER,Pepper Potts,Peter Parker
+Arthur Curry,selina.grayson@example-mail.com,22-Sep-26,MUST_HIRE,R-2 Data Engineering,BEGINNER,Pepper Potts,Peter Parker
+Wanda Maximoff,bucky.pryde@example-mail.com,27-Oct-26,HIRE,Java Revamped R1,EXPERIENCED,Pepper Potts,Logan Howlett
+Barbara Gordon,bucky.pryde@example-mail.com,07-Nov-26,HIRE,2nd Round Java Revamped,INTERMEDIATE,Pepper Potts,Logan Howlett
+Victor Stone,elektra.parker@example-mail.com,16-Nov-26,MUST_HIRE,First Round Python Backend,EXPERIENCED,Pepper Potts,Bruce Banner
+Stephen Strange,elektra.parker@example-mail.com,10-Dec-26,MUST_HIRE,Round 2 Python Backend,INTERMEDIATE,Pepper Potts,Bruce Banner
+Natasha Romanoff,clark.allen@example-mail.com,22-Aug-26,HIRE,R1 Python Backend,EXPERIENCED,Pepper Potts,Scott Lang
+Stephen Strange,clark.allen@example-mail.com,29-Aug-26,HIRE,R2 Python Backend,BEGINNER,Pepper Potts,Scott Lang
+Barry Allen,natasha.murdock@example-mail.com,20-Aug-26,HIRE,React R1,BEGINNER,Pepper Potts,Peter Parker
+Steve Rogers,natasha.murdock@example-mail.com,14-Sep-26,HIRE,React R2,INTERMEDIATE,Pepper Potts,Peter Parker
+Natasha Romanoff,kitty.stone@example-mail.com,04-Oct-26,MUST_HIRE,R1 Python Backend,EXPERIENCED,Pepper Potts,Bruce Banner
+Stephen Strange,kitty.stone@example-mail.com,25-Oct-26,MUST_HIRE,Round 2 Python Backend,EXPERIENCED,Pepper Potts,Bruce Banner
+Barry Allen,jean.rand@example-mail.com,21-Jun-26,HIRE,React R1,INTERMEDIATE,Pepper Potts,Peter Parker
+Jessica Jones,jean.rand@example-mail.com,27-Jun-26,HIRE,React R2,INTERMEDIATE,Pepper Potts,Peter Parker
+Wanda Maximoff,kamala.wilson@example-mail.com,12-Aug-26,MUST_HIRE,R1 Data Engineering,EXPERIENCED,Pepper Potts,Ororo Munroe
+Arthur Curry,kamala.wilson@example-mail.com,17-Aug-26,HIRE,R2 Data Engineering,EXPERIENCED,Pepper Potts,Ororo Munroe
+Bruce Wayne,hal.morales@example-mail.com,25-Aug-26,HIRE,1st Round Java Revamped,BEGINNER,Pepper Potts,Peter Parker
+Wanda Maximoff,hal.morales@example-mail.com,12-Sep-26,HIRE,Round 2 Java Revamped,BEGINNER,Pepper Potts,Peter Parker
+Victor Stone,tim.morales@example-mail.com,24-Jul-26,MUST_HIRE,R1 Python Backend,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Stephen Strange,tim.morales@example-mail.com,03-Aug-26,HIRE,Python Backend R2,EXPERIENCED,Pepper Potts,Ororo Munroe
+Diana Prince,wally.grey@example-mail.com,30-Sep-26,HIRE,Java Revamped R1,EXPERIENCED,Pepper Potts,Scott Lang
+Barbara Gordon,wally.grey@example-mail.com,21-Oct-26,HIRE,2nd Round Java Revamped,BEGINNER,Pepper Potts,Scott Lang
+Bruce Wayne,kara.howlett@example-mail.com,23-Nov-26,HIRE,R1 Spring Boot,INTERMEDIATE,Harley Quinn,Scott Lang
+Bruce Wayne,selina.parker@example-mail.com,08-Sep-26,HIRE,R1 Spring Boot,BEGINNER,Harley Quinn,Ororo Munroe
+Bruce Wayne,tim.lebeau@example-mail.com,03-Oct-26,HIRE,R1 Spring Boot,BEGINNER,Harley Quinn,Bruce Banner
+Bruce Wayne,raven.wilson@example-mail.com,15-Sep-26,HIRE,R1 Spring Boot,BEGINNER,Harley Quinn,Peter Parker
+Bruce Wayne,zatanna.barnes@example-mail.com,06-Dec-26,HIRE,R1 Spring Boot,BEGINNER,Harley Quinn,Scott Lang
+Bruce Wayne,logan.barnes@example-mail.com,03-Dec-26,HIRE,R1 Spring Boot,INTERMEDIATE,Harley Quinn,Peter Parker
+Bruce Wayne,scott.jordan@example-mail.com,22-Oct-26,KNOWLEDGE_GAP,R-1 Java Revamped,EXPERIENCED,Phil Coulson,Bruce Banner
+Diana Prince,dick.jordan@example-mail.com,18-Sep-26,HIRE,First Round Java Revamped,BEGINNER,Phil Coulson,Logan Howlett
+Barbara Gordon,dick.jordan@example-mail.com,04-Oct-26,KNOWLEDGE_GAP,Second Round Java Revamped,INTERMEDIATE,Phil Coulson,Logan Howlett
+Diana Prince,raven.munroe@example-mail.com,22-Jun-26,HIRE,R1 Java Revamped,EXPERIENCED,Phil Coulson,Peter Parker
+Barbara Gordon,raven.munroe@example-mail.com,02-Jul-26,HIRE,Round 2 Java Revamped,EXPERIENCED,Phil Coulson,Peter Parker
+Carol Danvers,danny.morales@example-mail.com,14-Oct-26,HIRE,First Round Spring Boot,BEGINNER,Phil Coulson,Logan Howlett
+Barbara Gordon,danny.morales@example-mail.com,31-Oct-26,HIRE,Round 2 Spring Boot,INTERMEDIATE,Phil Coulson,Logan Howlett
+Bruce Wayne,clark.stacy@example-mail.com,25-Oct-26,HIRE,R1 Java Revamped,INTERMEDIATE,Phil Coulson,Logan Howlett
+Diana Prince,selina.grey@example-mail.com,29-Aug-26,HIRE,First Round Java Revamped,EXPERIENCED,Phil Coulson,Ororo Munroe
+Matt Murdock,selina.grey@example-mail.com,22-Sep-26,HIRE,R-2 Java Revamped,EXPERIENCED,Phil Coulson,Ororo Munroe
+Wanda Maximoff,miles.howlett@example-mail.com,30-Aug-26,MUST_HIRE,Data Engineering R1,EXPERIENCED,Phil Coulson,Logan Howlett
+Wanda Maximoff,miles.howlett@example-mail.com,15-Sep-26,HIRE,Second Round Data Engineering,BEGINNER,Phil Coulson,Logan Howlett
+Barry Allen,sam.jordan@example-mail.com,25-Nov-26,HIRE,First Round React,INTERMEDIATE,Not Scheduled,Scott Lang
+Barry Allen,danny.khan@example-mail.com,08-Dec-26,HIRE,Round 1 React,BEGINNER,Not Scheduled,Logan Howlett
+Jessica Jones,danny.khan@example-mail.com,15-Dec-26,MUST_HIRE,Second Round React,INTERMEDIATE,Not Scheduled,Logan Howlett
+Steve Rogers,frank.howlett@example-mail.com,05-Dec-26,REJECT,Round 1 Angular,BEGINNER,Not Scheduled,Bruce Banner
+Steve Rogers,bruce.murdock@example-mail.com,29-Jul-26,HIRE,React R1,EXPERIENCED,Not Scheduled,Logan Howlett
+Kamala Khan,bruce.murdock@example-mail.com,20-Aug-26,MUST_HIRE,2nd Round React,EXPERIENCED,Not Scheduled,Logan Howlett
+Diana Prince,kamala.danvers@example-mail.com,26-Sep-26,HIRE,1st Round Java Revamped,BEGINNER,Not Scheduled,Ororo Munroe
+Wanda Maximoff,kamala.danvers@example-mail.com,10-Oct-26,HIRE,R-2 Java Revamped,EXPERIENCED,Not Scheduled,Ororo Munroe
+Carol Danvers,wanda.stacy@example-mail.com,15-Oct-26,REJECT,R1 Spring Boot,EXPERIENCED,Not Scheduled,Scott Lang
+Diana Prince,tim.cage@example-mail.com,20-Aug-26,KNOWLEDGE_GAP,R1 Java Revamped,BEGINNER,Not Scheduled,Scott Lang
+Barry Allen,luke.munroe@example-mail.com,02-Nov-26,HIRE,React R1,BEGINNER,Not Scheduled,Logan Howlett
+Victor Stone,steve.rogers@example-mail.com,08-Dec-26,REJECT,Python Backend R1,EXPERIENCED,Not Scheduled,Bruce Banner
+Natasha Romanoff,raven.grayson@example-mail.com,04-Aug-26,KNOWLEDGE_GAP,R1 Python Backend,EXPERIENCED,,Peter Parker
+Natasha Romanoff,raven.grayson@example-mail.com,16-Aug-26,HIRE,Round 1 Python Backend,BEGINNER,Nick Fury,Peter Parker
+Steve Rogers,selina.stone@example-mail.com,07-Sep-26,HIRE,R-1 Angular,INTERMEDIATE,Not Scheduled,Ororo Munroe
+Kamala Khan,selina.stone@example-mail.com,18-Sep-26,HIRE,2nd Round Angular,BEGINNER,Lois Lane,Ororo Munroe
+Carol Danvers,arthur.danvers@example-mail.com,28-Sep-26,HIRE,Round 1 Spring Boot,INTERMEDIATE,Pepper Potts,Scott Lang
+Bruce Wayne,arthur.danvers@example-mail.com,19-Oct-26,REJECT,R2 Spring Boot,EXPERIENCED,Lois Lane,Scott Lang
+Natasha Romanoff,raven.summers@example-mail.com,16-Oct-26,HIRE,R-1 Python Backend,BEGINNER,Lois Lane,Scott Lang
+Stephen Strange,raven.summers@example-mail.com,24-Oct-26,MUST_HIRE,R2 Python Backend,INTERMEDIATE,Lucius Fox,Scott Lang
+Natasha Romanoff,kara.grayson@example-mail.com,18-Aug-26,HIRE,1st Round Python Backend,INTERMEDIATE,Maria Hill,Bruce Banner
+Stephen Strange,kara.grayson@example-mail.com,25-Aug-26,MUST_HIRE,2nd Round Python Backend,INTERMEDIATE,Pepper Potts,Bruce Banner
+Bruce Wayne,elektra.kyle@example-mail.com,22-Oct-26,HIRE,1st Round Java Revamped,BEGINNER,Nick Fury,Logan Howlett
+Barbara Gordon,elektra.kyle@example-mail.com,02-Nov-26,MUST_HIRE,2nd Round Java Revamped,BEGINNER,Maria Hill,Logan Howlett
+Selina Kyle,jason.morales@example-mail.com,03-Oct-26,HIRE,R1 Angular,BEGINNER,Pepper Potts,Ororo Munroe
+Steve Rogers,kamala.cage@example-mail.com,20-Aug-26,HIRE,R-1 React,EXPERIENCED,Pepper Potts,Logan Howlett
+Victor Stone,natasha.romanoff@example-mail.com,16-Sep-26,MUST_HIRE,R-1 Python Backend,INTERMEDIATE,Phil Coulson,Ororo Munroe
+Natasha Romanoff,scott.wilson@example-mail.com,07-Aug-26,MUST_HIRE,First Round Python Backend,INTERMEDIATE,Pepper Potts,Scott Lang
+Barry Allen,jessica.rogers@example-mail.com,23-Sep-26,MUST_HIRE,Round 1 React,BEGINNER,Nick Fury,Scott Lang
+Clark Kent,sam.howlett@example-mail.com,30-Nov-26,HIRE,1st Round Data Engineering,BEGINNER,Lucius Fox,Bruce Banner
+Victor Stone,raven.lebeau@example-mail.com,07-Nov-26,HIRE,Round 1 Python Backend,INTERMEDIATE,Phil Coulson,Bruce Banner
+Wanda Maximoff,billy.jones@example-mail.com,06-Jul-26,HIRE,1st Round Data Engineering,INTERMEDIATE,Maria Hill,Ororo Munroe
+Barry Allen,kitty.pryde@example-mail.com,23-Sep-26,HIRE,R1 React,INTERMEDIATE,Maria Hill,Peter Parker
+Diana Prince,bruce.rand@example-mail.com,04-Dec-26,HIRE,First Round Java Revamped,BEGINNER,Maria Hill,Peter Parker
+Selina Kyle,kamala.kyle@example-mail.com,27-Nov-26,HIRE,Round 1 Angular,EXPERIENCED,Pepper Potts,Peter Parker
+Bruce Wayne,natasha.allen@example-mail.com,23-Aug-26,HIRE,1st Round Spring Boot,EXPERIENCED,Lucius Fox,Bruce Banner
+Diana Prince,peter.danvers@example-mail.com,05-Dec-26,HIRE,First Round Java Revamped,BEGINNER,Lucius Fox,Scott Lang
+Barbara Gordon,peter.danvers@example-mail.com,15-Dec-26,MUST_HIRE,Second Round Java Revamped,EXPERIENCED,Lucius Fox,Scott Lang
+Diana Prince,raven.jordan@example-mail.com,29-Aug-26,HIRE,First Round Java Revamped,INTERMEDIATE,Lucius Fox,Peter Parker
+Barbara Gordon,raven.jordan@example-mail.com,08-Sep-26,MUST_HIRE,Second Round Java Revamped,BEGINNER,Lucius Fox,Peter Parker
+Diana Prince,sam.murdock@example-mail.com,14-Jul-26,HIRE,First Round Java Revamped,INTERMEDIATE,Phil Coulson,Bruce Banner
+Barbara Gordon,sam.murdock@example-mail.com,19-Jul-26,MUST_HIRE,Second Round Java Revamped,INTERMEDIATE,Phil Coulson,Bruce Banner
+Diana Prince,wanda.castle@example-mail.com,06-Oct-26,HIRE,First Round Java Revamped,EXPERIENCED,Lucius Fox,Logan Howlett
+Barbara Gordon,wanda.castle@example-mail.com,11-Oct-26,MUST_HIRE,Second Round Java Revamped,EXPERIENCED,Lucius Fox,Logan Howlett
+Diana Prince,billy.grey@example-mail.com,17-Jun-26,HIRE,First Round Java Revamped,BEGINNER,Phil Coulson,Logan Howlett
+Barbara Gordon,billy.grey@example-mail.com,12-Jul-26,MUST_HIRE,Second Round Java Revamped,EXPERIENCED,Phil Coulson,Logan Howlett
+Diana Prince,peter.murdock@example-mail.com,28-Nov-26,HIRE,First Round Java Revamped,BEGINNER,Maria Hill,Scott Lang
+Barbara Gordon,peter.murdock@example-mail.com,07-Dec-26,MUST_HIRE,Second Round Java Revamped,INTERMEDIATE,Maria Hill,Scott Lang
+Diana Prince,frank.allen@example-mail.com,15-Nov-26,HIRE,First Round Java Revamped,INTERMEDIATE,Phil Coulson,Peter Parker
+Barbara Gordon,frank.allen@example-mail.com,20-Nov-26,MUST_HIRE,Second Round Java Revamped,BEGINNER,Phil Coulson,Peter Parker
+Diana Prince,victor.jordan@example-mail.com,21-Sep-26,HIRE,First Round Java Revamped,EXPERIENCED,Lucius Fox,Scott Lang
+Barbara Gordon,victor.jordan@example-mail.com,02-Oct-26,MUST_HIRE,Second Round Java Revamped,INTERMEDIATE,Lucius Fox,Scott Lang
+Diana Prince,zatanna.howlett@example-mail.com,06-Oct-26,HIRE,First Round Java Revamped,INTERMEDIATE,Pepper Potts,Logan Howlett
+Barbara Gordon,zatanna.howlett@example-mail.com,22-Oct-26,MUST_HIRE,Second Round Java Revamped,EXPERIENCED,Pepper Potts,Logan Howlett
+Diana Prince,zatanna.lebeau@example-mail.com,25-Nov-26,HIRE,First Round Java Revamped,BEGINNER,Pepper Potts,Ororo Munroe
+Barbara Gordon,zatanna.lebeau@example-mail.com,15-Dec-26,MUST_HIRE,Second Round Java Revamped,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Diana Prince,wally.morales@example-mail.com,23-Nov-26,HIRE,First Round Java Revamped,INTERMEDIATE,Lucius Fox,Logan Howlett
+Barbara Gordon,wally.morales@example-mail.com,13-Dec-26,MUST_HIRE,Second Round Java Revamped,BEGINNER,Lucius Fox,Logan Howlett
+Diana Prince,clark.kent@example-mail.com,25-Sep-26,HIRE,First Round Java Revamped,INTERMEDIATE,Pepper Potts,Logan Howlett
+Barbara Gordon,clark.kent@example-mail.com,30-Sep-26,MUST_HIRE,Second Round Java Revamped,BEGINNER,Pepper Potts,Logan Howlett
+Diana Prince,gwen.kyle@example-mail.com,31-Oct-26,HIRE,First Round Java Revamped,EXPERIENCED,Lucius Fox,Scott Lang
+Barbara Gordon,gwen.kyle@example-mail.com,25-Nov-26,MUST_HIRE,Second Round Java Revamped,INTERMEDIATE,Lucius Fox,Scott Lang
+Diana Prince,wanda.murdock@example-mail.com,14-Nov-26,HIRE,First Round Java Revamped,INTERMEDIATE,Phil Coulson,Ororo Munroe
+Barbara Gordon,wanda.murdock@example-mail.com,25-Nov-26,MUST_HIRE,Second Round Java Revamped,INTERMEDIATE,Phil Coulson,Ororo Munroe
+Bruce Wayne,billy.castle@example-mail.com,21-Jul-26,HIRE,R1 Java Revamped,INTERMEDIATE,Pepper Potts,Bruce Banner
+Wanda Maximoff,billy.castle@example-mail.com,27-Jul-26,REJECT,R1 Java Revamped,BEGINNER,Pepper Potts,Bruce Banner
+Natasha Romanoff,victor.stacy@example-mail.com,02-Sep-26,HIRE,R1 Python Backend,BEGINNER,Lois Lane,Scott Lang
+Stephen Strange,victor.stacy@example-mail.com,11-Sep-26,HIRE,R2 Python Backend,EXPERIENCED,Lois Lane,Scott Lang
+Barry Allen,luke.kyle@example-mail.com,18-Aug-26,MUST_HIRE,1st Round React,INTERMEDIATE,Maria Hill,Logan Howlett
+Jessica Jones,luke.kyle@example-mail.com,26-Aug-26,HIRE,Round 2 React,EXPERIENCED,Maria Hill,Logan Howlett
+Diana Prince,jean.pryde@example-mail.com,06-Oct-26,HIRE,R1 Java Revamped,INTERMEDIATE,Pepper Potts,Bruce Banner
+Matt Murdock,jean.pryde@example-mail.com,13-Oct-26,HIRE,R-2 Java Revamped,EXPERIENCED,Pepper Potts,Bruce Banner
+Carol Danvers,dick.barnes@example-mail.com,22-Jul-26,HIRE,R1 Spring Boot,BEGINNER,Nick Fury,
+Barbara Gordon,dick.barnes@example-mail.com,31-Jul-26,HIRE,R2 Spring Boot,BEGINNER,Nick Fury,
+Carol Danvers,logan.grey@example-mail.com,12-Dec-26,HIRE,R1 Spring Boot,EXPERIENCED,Nick Fury,
+Barbara Gordon,logan.grey@example-mail.com,15-Dec-26,HIRE,R2 Spring Boot,INTERMEDIATE,Nick Fury,
+Carol Danvers,arthur.maximoff@example-mail.com,04-Sep-26,HIRE,R1 Spring Boot,EXPERIENCED,Nick Fury,
+Barbara Gordon,arthur.maximoff@example-mail.com,24-Sep-26,HIRE,R2 Spring Boot,EXPERIENCED,Nick Fury,
+Natasha Romanoff,steve.romanoff@example-mail.com,03-Nov-26,HIRE,R1 Python Backend,INTERMEDIATE,Pepper Potts,Peter Parker
+Stephen Strange,steve.romanoff@example-mail.com,09-Nov-26,HIRE,R2 Python Backend,BEGINNER,Pepper Potts,Peter Parker
+Clark Kent,clark.howlett@example-mail.com,09-Jul-26,NA,R1 Data Engineering,INTERMEDIATE,Lois Lane,Ororo Munroe
+Bruce Wayne,miles.summers@example-mail.com,10-Nov-26,HIRE,Power BI Developer,BEGINNER,Pepper Potts,Bruce Banner
+Bruce Wayne,selina.barnes@example-mail.com,04-Aug-26,HIRE,Cloud Engineer,INTERMEDIATE,Pepper Potts,Bruce Banner
+Bruce Wayne,kitty.summers@example-mail.com,11-Nov-26,HIRE,BA - Scrum Master,BEGINNER,Pepper Potts,Bruce Banner
+Bruce Wayne,natasha.danvers@example-mail.com,30-Sep-26,HIRE,Devops Engineer,EXPERIENCED,Pepper Potts,Bruce Banner
+,barry.munroe@example-mail.com,11-Aug-26,HIRE,R1 Java Revamped,EXPERIENCED,Pepper Potts,
+Diana Prince,,12-Aug-26,HIRE,R1 Java Revamped,EXPERIENCED,Pepper Potts,Bruce Banner
+Barry Allen,jason.prince@example-mail.com,,KNOWLEDGE_GAP,R1 React,EXPERIENCED,Phil Coulson,
+Tony Stark,bucky.rand@example-mail.com,06-Oct-26,HIRE,1st Round Java Revamped,BEGINNER,Maria Hill,Logan Howlett
+Barbara Gordon,bucky.rand@example-mail.com,23-Oct-26,HIRE,Second Round Java Revamped,EXPERIENCED,Maria Hill,Logan Howlett
+Tony Stark,miles.danvers@example-mail.com,10-Oct-26,MUST_HIRE,Java Revamped R1,BEGINNER,Nick Fury,Logan Howlett
+Barbara Gordon,miles.danvers@example-mail.com,25-Oct-26,HIRE,R-2 Java Revamped,EXPERIENCED,Nick Fury,Logan Howlett
+Tony Stark,logan.khan@example-mail.com,15-Oct-26,HIRE,1st Round Java Revamped,EXPERIENCED,Pepper Potts,Logan Howlett
+Barbara Gordon,logan.khan@example-mail.com,31-Oct-26,HIRE,R2 Java Revamped,BEGINNER,Pepper Potts,Logan Howlett
+Tony Stark,tim.romanoff@example-mail.com,21-Sep-26,HIRE,Round 1 Java Revamped,EXPERIENCED,Lucius Fox,Logan Howlett
+Barbara Gordon,tim.romanoff@example-mail.com,14-Oct-26,MUST_HIRE,R-2 Java Revamped,EXPERIENCED,Lucius Fox,Logan Howlett
+Tony Stark,bucky.allen@example-mail.com,09-Nov-26,HIRE,R-1 Java Revamped,EXPERIENCED,Lois Lane,Logan Howlett
+Barbara Gordon,bucky.allen@example-mail.com,17-Nov-26,MUST_HIRE,Java Revamped R2,EXPERIENCED,Lois Lane,Logan Howlett
+Tony Stark,tim.khan@example-mail.com,26-Oct-26,HIRE,R-1 Java Revamped,INTERMEDIATE,Lucius Fox,Bruce Banner
+Barbara Gordon,tim.khan@example-mail.com,05-Nov-26,HIRE,Round 2 Java Revamped,EXPERIENCED,Lucius Fox,Bruce Banner
+Tony Stark,damian.castle@example-mail.com,26-Sep-26,HIRE,First Round Java Revamped,INTERMEDIATE,Maria Hill,Peter Parker
+Barbara Gordon,damian.castle@example-mail.com,03-Oct-26,HIRE,R-2 Java Revamped,EXPERIENCED,Maria Hill,Peter Parker
+Tony Stark,luke.grayson@example-mail.com,15-Nov-26,HIRE,1st Round Java Revamped,EXPERIENCED,Pepper Potts,Peter Parker
+Barbara Gordon,luke.grayson@example-mail.com,10-Dec-26,MUST_HIRE,2nd Round Java Revamped,INTERMEDIATE,Pepper Potts,Peter Parker
+Tony Stark,peter.maximoff@example-mail.com,03-Oct-26,MUST_HIRE,R-1 Java Revamped,INTERMEDIATE,Pepper Potts,Bruce Banner
+Barbara Gordon,peter.maximoff@example-mail.com,09-Oct-26,HIRE,Java Revamped R2,INTERMEDIATE,Pepper Potts,Bruce Banner
+Tony Stark,kitty.khan@example-mail.com,03-Sep-26,HIRE,R1 Java Revamped,INTERMEDIATE,Lucius Fox,Bruce Banner
+Barbara Gordon,kitty.khan@example-mail.com,09-Sep-26,REJECT,2nd Round Java Revamped,INTERMEDIATE,Lucius Fox,Bruce Banner
+Tony Stark,dick.wilson@example-mail.com,13-Sep-26,REJECT,R1 Java Revamped,BEGINNER,Nick Fury,Bruce Banner
+Tony Stark,gwen.murdock@example-mail.com,09-Dec-26,REJECT,First Round Java Revamped,EXPERIENCED,Nick Fury,Peter Parker
+Tony Stark,natasha.wilson@example-mail.com,19-Jul-26,KNOWLEDGE_GAP,First Round Java Revamped,EXPERIENCED,Lucius Fox,Ororo Munroe
+Tony Stark,elektra.pryde@example-mail.com,07-Sep-26,REJECT,Java Revamped R1,INTERMEDIATE,Phil Coulson,Bruce Banner
+Tony Stark,raven.rogers@example-mail.com,27-Nov-26,REJECT,1st Round Java Revamped,INTERMEDIATE,Lucius Fox,Scott Lang
+Tony Stark,jean.murdock@example-mail.com,29-Sep-26,KNOWLEDGE_GAP,Round 1 Java Revamped,EXPERIENCED,Lois Lane,Logan Howlett
+Oliver Queen,bruce.maximoff@example-mail.com,16-Nov-26,MUST_HIRE,R1 Data Engineering,EXPERIENCED,Lucius Fox,Bruce Banner
+Arthur Curry,bruce.maximoff@example-mail.com,05-Dec-26,HIRE,2nd Round Data Engineering,EXPERIENCED,Lucius Fox,Bruce Banner
+Oliver Queen,wally.barnes@example-mail.com,24-Nov-26,MUST_HIRE,R1 Data Engineering,EXPERIENCED,Maria Hill,Ororo Munroe
+Arthur Curry,wally.barnes@example-mail.com,15-Dec-26,KNOWLEDGE_GAP,Second Round Data Engineering,BEGINNER,Maria Hill,Ororo Munroe
+Oliver Queen,tim.curry@example-mail.com,17-Nov-26,HIRE,Round 1 Data Engineering,EXPERIENCED,Lucius Fox,Logan Howlett
+Arthur Curry,tim.curry@example-mail.com,24-Nov-26,REJECT,Second Round Data Engineering,EXPERIENCED,Lucius Fox,Logan Howlett
+Oliver Queen,sam.kyle@example-mail.com,26-Oct-26,HIRE,R1 Data Engineering,EXPERIENCED,Phil Coulson,Bruce Banner
+Arthur Curry,sam.kyle@example-mail.com,31-Oct-26,KNOWLEDGE_GAP,Second Round Data Engineering,INTERMEDIATE,Phil Coulson,Bruce Banner
+Oliver Queen,sam.grayson@example-mail.com,08-Dec-26,REJECT,1st Round Data Engineering,EXPERIENCED,Lucius Fox,Ororo Munroe
+Oliver Queen,kate.jones@example-mail.com,16-Nov-26,REJECT,First Round Data Engineering,BEGINNER,Nick Fury,Logan Howlett
+Oliver Queen,elektra.barnes@example-mail.com,16-Sep-26,KNOWLEDGE_GAP,1st Round Data Engineering,EXPERIENCED,Phil Coulson,Peter Parker
+Oliver Queen,ororo.danvers@example-mail.com,23-Jul-26,REJECT,First Round Data Engineering,EXPERIENCED,Pepper Potts,Scott Lang
+Oliver Queen,ororo.howlett@example-mail.com,25-Jul-26,REJECT,Round 1 Data Engineering,INTERMEDIATE,Lucius Fox,Peter Parker
+Oliver Queen,kate.summers@example-mail.com,06-Dec-26,KNOWLEDGE_GAP,R1 Data Engineering,BEGINNER,Pepper Potts,Scott Lang
+Oliver Queen,remy.curry@example-mail.com,13-Aug-26,REJECT,R1 Data Engineering,BEGINNER,Lois Lane,Peter Parker
+Oliver Queen,ororo.rand@example-mail.com,20-Sep-26,KNOWLEDGE_GAP,R-1 Data Engineering,EXPERIENCED,Phil Coulson,Scott Lang
+Oliver Queen,wanda.howlett@example-mail.com,17-Nov-26,REJECT,R-1 Data Engineering,BEGINNER,Phil Coulson,Logan Howlett
+Oliver Queen,kate.barnes@example-mail.com,20-Aug-26,REJECT,Round 1 Data Engineering,EXPERIENCED,Nick Fury,Logan Howlett
+Oliver Queen,luke.allen@example-mail.com,10-Dec-26,KNOWLEDGE_GAP,Round 1 Data Engineering,EXPERIENCED,Pepper Potts,Peter Parker
+Oliver Queen,selina.wilson@example-mail.com,27-Jun-26,REJECT,R-1 Data Engineering,EXPERIENCED,Phil Coulson,Ororo Munroe
+Oliver Queen,kitty.parker@example-mail.com,14-Dec-26,REJECT,1st Round Data Engineering,INTERMEDIATE,Maria Hill,Ororo Munroe
+Oliver Queen,diana.jordan@example-mail.com,01-Aug-26,REJECT,First Round Data Engineering,EXPERIENCED,Lucius Fox,Logan Howlett
+Oliver Queen,elektra.prince@example-mail.com,12-Dec-26,KNOWLEDGE_GAP,1st Round Data Engineering,INTERMEDIATE,Maria Hill,Peter Parker
+Oliver Queen,matt.morales@example-mail.com,13-Oct-26,REJECT,R-1 Data Engineering,INTERMEDIATE,Pepper Potts,Peter Parker
+Hal Jordan,frank.curry@example-mail.com,19-Aug-26,KNOWLEDGE_GAP,Round 1 Mobile Android,INTERMEDIATE,Pepper Potts,Logan Howlett
+Hal Jordan,peter.stone@example-mail.com,26-Oct-26,HIRE,1st Round Mobile Android,INTERMEDIATE,Pepper Potts,Ororo Munroe
+Hal Jordan,barry.cage@example-mail.com,22-Oct-26,HIRE,Mobile Android R1,INTERMEDIATE,Nick Fury,Logan Howlett
+Jean Grey,billy.barnes@example-mail.com,20-Aug-26,REJECT,R1 Devops Platform,BEGINNER,Pepper Potts,Logan Howlett
+Jean Grey,victor.jones@example-mail.com,17-Aug-26,REJECT,R1 Devops Platform,EXPERIENCED,Maria Hill,Logan Howlett
+Jean Grey,diana.pryde@example-mail.com,24-Oct-26,REJECT,R1 Devops Platform,EXPERIENCED,Lois Lane,Scott Lang
+Jean Grey,kitty.curry@example-mail.com,14-Aug-26,REJECT,R1 Devops Platform,INTERMEDIATE,Lois Lane,Scott Lang
+Jean Grey,bucky.wilson@example-mail.com,06-Dec-26,REJECT,R1 Devops Platform,BEGINNER,Pepper Potts,Scott Lang
+Jean Grey,kitty.barnes@example-mail.com,22-Aug-26,KNOWLEDGE_GAP,R1 Devops Platform,EXPERIENCED,Lucius Fox,Ororo Munroe
+Jean Grey,arthur.jones@example-mail.com,20-Nov-26,REJECT,R1 Devops Platform,BEGINNER,Pepper Potts,Scott Lang
+Jean Grey,zatanna.prince@example-mail.com,01-Jul-26,KNOWLEDGE_GAP,R1 Devops Platform,INTERMEDIATE,Maria Hill,Logan Howlett
+Jean Grey,steve.parker@example-mail.com,24-Sep-26,KNOWLEDGE_GAP,R1 Devops Platform,BEGINNER,Nick Fury,Ororo Munroe
+Jean Grey,dick.rogers@example-mail.com,21-Sep-26,REJECT,R1 Devops Platform,INTERMEDIATE,Lucius Fox,Peter Parker
+Jean Grey,dick.rand@example-mail.com,12-Nov-26,KNOWLEDGE_GAP,R1 Devops Platform,INTERMEDIATE,Lucius Fox,Ororo Munroe
+Jean Grey,danny.summers@example-mail.com,10-Jul-26,REJECT,R1 Devops Platform,EXPERIENCED,Pepper Potts,Logan Howlett
+Wanda Maximoff,clark.murdock@example-mail.com,09-Jul-26,HIRE,R1 Java Revamped,BEGINNER,Nick Fury,Scott Lang
+Matt Murdock,clark.murdock@example-mail.com,30-Jul-26,HIRE,R2 Java Revamped,BEGINNER,Nick Fury,Scott Lang
+Wanda Maximoff,damian.cage@example-mail.com,25-Nov-26,HIRE,R1 Java Revamped,EXPERIENCED,Phil Coulson,Ororo Munroe
+Matt Murdock,damian.cage@example-mail.com,14-Dec-26,HIRE,R2 Java Revamped,BEGINNER,Phil Coulson,Ororo Munroe
+Wanda Maximoff,matt.romanoff@example-mail.com,09-Nov-26,HIRE,R1 Java Revamped,INTERMEDIATE,Phil Coulson,Bruce Banner
+Matt Murdock,matt.romanoff@example-mail.com,23-Nov-26,HIRE,R2 Java Revamped,BEGINNER,Phil Coulson,Bruce Banner
+Wanda Maximoff,clark.kyle@example-mail.com,28-Nov-26,HIRE,R1 Java Revamped,BEGINNER,Lois Lane,Peter Parker
+Matt Murdock,clark.kyle@example-mail.com,15-Dec-26,HIRE,R2 Java Revamped,EXPERIENCED,Lois Lane,Peter Parker
+Wanda Maximoff,tim.rand@example-mail.com,20-Jul-26,HIRE,R1 Java Revamped,BEGINNER,Phil Coulson,Scott Lang
+Matt Murdock,tim.rand@example-mail.com,26-Jul-26,HIRE,R2 Java Revamped,INTERMEDIATE,Phil Coulson,Scott Lang
+Wanda Maximoff,damian.wayne@example-mail.com,14-Oct-26,HIRE,R1 Java Revamped,INTERMEDIATE,Lucius Fox,Logan Howlett
+Matt Murdock,damian.wayne@example-mail.com,03-Nov-26,HIRE,R2 Java Revamped,BEGINNER,Lucius Fox,Logan Howlett
+Wanda Maximoff,kate.parker@example-mail.com,13-Jul-26,HIRE,R1 Java Revamped,BEGINNER,Maria Hill,Logan Howlett
+Matt Murdock,kate.parker@example-mail.com,26-Jul-26,HIRE,R2 Java Revamped,INTERMEDIATE,Maria Hill,Logan Howlett
+Wanda Maximoff,diana.rand@example-mail.com,26-Oct-26,HIRE,R1 Java Revamped,INTERMEDIATE,Lucius Fox,Logan Howlett
+Matt Murdock,diana.rand@example-mail.com,02-Nov-26,HIRE,R2 Java Revamped,BEGINNER,Lucius Fox,Logan Howlett
+Wanda Maximoff,scott.barnes@example-mail.com,13-Aug-26,HIRE,R1 Java Revamped,BEGINNER,Lois Lane,Ororo Munroe
+Matt Murdock,scott.barnes@example-mail.com,01-Sep-26,HIRE,R2 Java Revamped,INTERMEDIATE,Lois Lane,Ororo Munroe
+Wanda Maximoff,zatanna.jones@example-mail.com,07-Nov-26,HIRE,R1 Java Revamped,BEGINNER,Maria Hill,Ororo Munroe
+Matt Murdock,zatanna.jones@example-mail.com,24-Nov-26,HIRE,R2 Java Revamped,BEGINNER,Maria Hill,Ororo Munroe

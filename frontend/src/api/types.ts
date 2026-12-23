@@ -174,6 +174,8 @@ export interface RecruiterRowResponse {
   rejected: number;
   pending: number;
   conversionRatePct: number | null;
+  /** Interviews ÷ Selected: a plain ratio, not a percentage. Null when nobody was selected. Not affected by Include pending. */
+  interviewsPerHire: number | null;
   /** False when the loaded data carries no TechEd Final Status at all — the five status counts are then zero for want of data. */
   finalStatusAvailable: boolean;
   statusJoined: number;

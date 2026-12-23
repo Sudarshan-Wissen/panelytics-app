@@ -158,6 +158,7 @@ with a zero denominator shows "—", not 0%.
 | **TechEd Selected / TechEd Clear Rate** | As R1, for the TechEd decision |
 | **Selected / Rejected / Pending** | Final outcome of each candidate |
 | **Conversion Rate** | Selected ÷ (Selected + Rejected), with Pending added to the denominator when "Include pending" is on |
+| **Interviews per Hire** | Interviews ÷ Selected: the panel interviews the recruiter's candidates took in the period, rejected and pending candidates included, for each candidate finally Selected. A plain number rounded to one decimal place, not a percentage. "Include pending" does not change it. "—" when nobody was selected. It answers "whose candidates use the most panel time per hire". In a short period, candidates still in flight raise it, so compare recruiters over the same period. Added 22 Dec 2026 |
 | **Final Status groups** | Every TechEd Final Status wording funnels into five counts: Joined; Dropped after select (`Select Drop`, `No Show`, `Offer Declined`); Document mismatch (`Documents Not Matched`); Rejected (`Teched Reject`, `CR1 Reject`); In progress (anything else non-blank, e.g. `Offer Extended`, `Client Feedback Awaited`). Keyword match, case-insensitive, so a new wording lands in In progress rather than disappearing. Scoped to this tab: panel analytics still reads Final Status only through the "Joined means Selected" rule |
 | **Top drop-off** | The round (R1, R2 or TechEd) where most of the recruiter's Rejected candidates failed, using the same precedence as the final-outcome rules (TechEd, then R2, then R1). A tie goes to the earlier round. "—" when nothing was rejected |
 | **Recruiter mismatches** | Interviews in the period scheduled by someone other than the candidate's recruiter (§5.3) |
@@ -192,6 +193,7 @@ names; C1–C5 are candidates. This example is a backend unit test
 | Selected / Rejected / Pending | 1 / 2 / 1 | 0 / 0 / 1 |
 | Conversion Rate (pending excluded) | 1 ÷ 3 = 33.3% | — (nothing resolved) |
 | Conversion Rate (pending included) | 1 ÷ 4 = 25.0% | 0 ÷ 1 = 0.0% |
+| Interviews per Hire | 7 ÷ 1 = 7.0 | — (nobody selected) |
 | Top drop-off | R1 (C3 at R1 and C2 at R2 tie; the earlier round wins) | — |
 | Recruiter mismatches | 1 (C2's R2 row) | 2 (C5's April rows) |
 
@@ -231,7 +233,7 @@ same card style. The panel KPI cards are unchanged on the other tabs.
 |---|---|
 | Recruiters | Number of named recruiters, with "Plus N unassigned candidates" when there are any |
 | Candidates | Total candidates |
-| Interviews | Total interviews, with "R1 x · R2 y · TechEd z" |
+| Interviews | Total interviews, with "R1 x · R2 y · TechEd z" and, on a second line, "N per hire overall" (total interviews ÷ total Selected, not an average of the rows) |
 | Overall Conversion Rate | Total Selected ÷ total resolved (pending added when the toggle is on), with "X of Y selected" |
 
 No Strong / Watch / Miscalibrated label: those bands were set for panel Hit
@@ -248,14 +250,18 @@ One row per recruiter, sorted by Candidates (most first) by default.
 | Candidates | Candidates credited to the recruiter |
 | Interviews | Total interviews; the R1/R2/TechEd split on hover |
 | R1 Clear Rate | "x of y" on hover |
-| R2 Clear Rate | "x of y" on hover |
-| TechEd Clear Rate | "x of y" on hover |
-| Selected | Final selects |
-| Pending | In-flight candidates |
-| Conversion Rate | As defined in §6 |
-| Top drop-off | R1, R2, TechEd or —; rejections per round on hover |
+| Conversion Rate | As defined in §6; "x of y selected · n rejected · n pending" on hover |
+| Interviews per Hire | As defined in §6; "interviews ÷ selected" on hover |
+| Top Drop-off | R1, R2, TechEd or —; rejections per round on hover |
 
-All columns sort, and blank values always sort last.
+All columns sort, and blank values always sort last. Every heading shows its definition
+on hover.
+
+Until 22 Dec 2026 the grid also had R2 Clear Rate, TechEd Clear Rate, Selected and Pending
+columns. They were taken out because eleven columns did not fit a normal desktop width. Their
+numbers are all still on screen: each round's clear rate in the funnel breakdown (§7.4),
+Selected and Pending in the Final row and on the Conversion Rate hover. A user who wants one
+back as a column can add it as a custom ratio (`R2ClearRate`, `Selected`, `Pending`).
 
 ### 7.4 Row expansion
 

@@ -29,6 +29,7 @@ import {
   type CustomRatioColumn,
   type CustomRatioVars,
 } from '../utils/customRatio';
+import { PANEL_COLUMN_INFO as INFO } from '../utils/columnInfo';
 import { GROUP_LABEL, periodLabel, periodToRange, type GroupByOption, type PeriodSelection } from '../utils/dashboardShared';
 import styles from './DashboardPage.module.css';
 import gridStyles from './ResultsGrid.module.css';
@@ -730,7 +731,12 @@ function ExpanderCellRenderer(props: CustomCellRendererProps<GridRow>) {
 function PanelistNameCellRenderer(props: CustomCellRendererProps<GridRow>) {
   const row = dataRowOf(props);
   if (!row) return null;
-  return <span className={styles.panelistName}>{row.name ?? '—'}</span>;
+  // The title gives the whole name back when a long one is cut to fit the column.
+  return (
+    <span className={styles.panelistName} title={row.name ?? undefined}>
+      {row.name ?? '—'}
+    </span>
+  );
 }
 
 /**
@@ -875,13 +881,13 @@ function RoundBreakdownFullWidthRenderer(props: CustomCellRendererProps<GridRow>
             <table className={styles.detailTable}>
               <thead>
                 <tr>
-                  <th>Round</th>
-                  <th>Interviews</th>
-                  <th>Pass</th>
-                  <th>Reject</th>
-                  <th>Pass Rate</th>
-                  <th>Deviation from PRMedian</th>
-                  <th>Selected</th>
+                  <th title={INFO.round}>Round</th>
+                  <th title={INFO.interviews}>Interviews</th>
+                  <th title={INFO.pass}>Pass</th>
+                  <th title={INFO.reject}>Reject</th>
+                  <th title={INFO.passRate}>Pass Rate</th>
+                  <th title={INFO.deviation}>Deviation from PRMedian</th>
+                  <th title={INFO.selected}>Selected</th>
                 </tr>
               </thead>
               <tbody>
@@ -948,12 +954,12 @@ function DetailFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
             <table className={styles.detailTable}>
               <thead>
                 <tr>
-                  <th>Candidate</th>
-                  <th>Skill</th>
-                  <th>Round</th>
-                  <th>Interview date</th>
-                  <th>Outcome</th>
-                  <th>{nextGateColumnLabel(row.round)}</th>
+                  <th title={INFO.candidate}>Candidate</th>
+                  <th title={INFO.skill}>Skill</th>
+                  <th title={INFO.round}>Round</th>
+                  <th title={INFO.interviewDate}>Interview date</th>
+                  <th title={INFO.outcome}>Outcome</th>
+                  <th title={INFO.nextGate}>{nextGateColumnLabel(row.round)}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1016,22 +1022,22 @@ function ChildrenFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
               <thead>
                 {groupBy === 'round' ? (
                   <tr>
-                    <th>Skill</th>
-                    <th>Interviews</th>
-                    <th>Pass</th>
-                    <th>Reject</th>
-                    <th>Pass Rate</th>
-                    <th>Selected</th>
+                    <th title={INFO.skill}>Skill</th>
+                    <th title={INFO.interviews}>Interviews</th>
+                    <th title={INFO.pass}>Pass</th>
+                    <th title={INFO.reject}>Reject</th>
+                    <th title={INFO.passRate}>Pass Rate</th>
+                    <th title={INFO.selected}>Selected</th>
                   </tr>
                 ) : (
                   <tr>
-                    <th>Panelist</th>
-                    {groupBy === 'director' && <th>Skills</th>}
-                    <th>Interviews</th>
-                    <th>Pass Rate</th>
-                    <th>Deviation from PRMedian</th>
-                    <th>Hit Ratio</th>
-                    <th>Panel Score</th>
+                    <th title={INFO.panelist}>Panelist</th>
+                    {groupBy === 'director' && <th title={INFO.skills}>Skills</th>}
+                    <th title={INFO.interviews}>Interviews</th>
+                    <th title={INFO.passRate}>Pass Rate</th>
+                    <th title={INFO.deviation}>Deviation from PRMedian</th>
+                    <th title={INFO.hitRatio}>Hit Ratio</th>
+                    <th title={INFO.panelScore}>Panel Score</th>
                   </tr>
                 )}
               </thead>
@@ -1137,6 +1143,8 @@ interface SortableHeaderExtraParams {
    *  its data cell (see the `numericCell` cellClass below) reads as one aligned column of numbers
    *  instead of the ragged left edge a mix of text/number columns otherwise produces. */
   align?: 'left' | 'center';
+  /** Hover text explaining the column (utils/columnInfo.ts). */
+  title?: string;
 }
 
 /** Custom header cell — reuses `.sortableHeader`/`.sortHeaderInner`/`.sortArrow`/`.sortArrowActive`
@@ -1144,10 +1152,11 @@ interface SortableHeaderExtraParams {
  *  single-column sort state instead of ag-Grid's native column sorting (see ResultsGrid's
  *  `handleSort` for why: it's the same toggle logic the table already had, just relocated). */
 function SortableHeaderRenderer(props: CustomHeaderProps<GridRow> & SortableHeaderExtraParams) {
-  const { displayName, sortKeyName, activeSortKey, sortDir, onSort, align = 'left' } = props;
+  const { displayName, sortKeyName, activeSortKey, sortDir, onSort, align = 'left', title } = props;
   const isActive = activeSortKey === sortKeyName;
   return (
     <div
+      title={title}
       className={styles.sortableHeader}
       style={{
         width: '100%',
@@ -1155,6 +1164,8 @@ function SortableHeaderRenderer(props: CustomHeaderProps<GridRow> & SortableHead
         display: 'flex',
         alignItems: 'center',
         justifyContent: align === 'center' ? 'center' : 'flex-start',
+        // The sort arrow hangs into the cell's right padding (see .sortArrow), outside this box.
+        overflow: 'visible',
       }}
       onClick={() => onSort(sortKeyName)}
       role="button"
@@ -1166,6 +1177,30 @@ function SortableHeaderRenderer(props: CustomHeaderProps<GridRow> & SortableHead
           {isActive ? (sortDir === 'asc' ? '▲' : '▼') : '↕'}
         </span>
       </span>
+    </div>
+  );
+}
+
+/**
+ * The narrowest a column can be without clipping its heading: the uppercase label at 0.775rem with
+ * 0.05em tracking, the sort arrow and the cell padding. Columns used to get a fixed 130px whatever
+ * their label, which cut the centred "Interviews per Panel" to "ERVIEWS PER PANE" at both ends.
+ *
+ * Measured in Chrome on 22 Dec 2026: about 7.8px a character, plus 32px of padding. The sort arrow
+ * sits in the right padding (DashboardPage.module.css .sortArrow), so it needs no width of its own.
+ * The figures below leave a few pixels over for fonts that render wider.
+ */
+export function headerMinWidth(label: string): number {
+  return Math.ceil(label.length * HEADER_CHAR_PX) + HEADER_CHROME_PX;
+}
+const HEADER_CHAR_PX = 8.4;
+const HEADER_CHROME_PX = 36;
+
+/** A heading that does not sort, with the same label style and hover text as the sortable ones. */
+function PlainHeaderRenderer(props: CustomHeaderProps<GridRow> & { title?: string }) {
+  return (
+    <div title={props.title} style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center' }}>
+      <span className={gridStyles.headerLabelText}>{props.displayName}</span>
     </div>
   );
 }
@@ -1448,7 +1483,8 @@ export function ResultsGrid({
     const sortableHeader = (
       label: string,
       sortKeyName: string,
-      align: 'left' | 'center' = 'left'
+      align: 'left' | 'center' = 'left',
+      title?: string
     ): Partial<ColDef<GridRow>> => ({
       headerName: label,
       headerComponent: SortableHeaderRenderer,
@@ -1458,6 +1494,7 @@ export function ResultsGrid({
         sortDir,
         onSort: handleSort,
         align,
+        title,
       } satisfies SortableHeaderExtraParams,
       ...(align === 'center' ? { cellClass: gridStyles.numericCell } : {}),
     });
@@ -1480,23 +1517,23 @@ export function ResultsGrid({
       },
       {
         colId: 'name',
-        ...sortableHeader('Panelist', 'name'),
+        ...sortableHeader('Panelist', 'name', 'left', INFO.panelist),
         flex: 1.2,
         minWidth: 150,
         cellRenderer: PanelistNameCellRenderer,
       },
       {
         colId: 'skills',
-        ...sortableHeader('Skills', 'skills'),
+        ...sortableHeader('Skills', 'skills', 'left', INFO.skills),
         flex: 1,
         minWidth: 140,
         cellRenderer: SkillsCellRenderer,
       },
       {
         colId: 'round',
-        ...sortableHeader('Rounds', 'round', 'center'),
-        width: 110,
-        minWidth: 110,
+        ...sortableHeader('Rounds', 'round', 'center', INFO.rounds),
+        width: Math.max(110, headerMinWidth('Rounds')),
+        minWidth: Math.max(110, headerMinWidth('Rounds')),
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? roundTakenLabel(row) : '';
@@ -1504,9 +1541,9 @@ export function ResultsGrid({
       },
       {
         colId: 'interviews',
-        ...sortableHeader('Interviews', 'interviews', 'center'),
-        width: 115,
-        minWidth: 115,
+        ...sortableHeader('Interviews', 'interviews', 'center', INFO.interviews),
+        width: Math.max(115, headerMinWidth('Interviews')),
+        minWidth: Math.max(115, headerMinWidth('Interviews')),
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? row.interviews : '';
@@ -1514,9 +1551,9 @@ export function ResultsGrid({
       },
       {
         colId: 'passrate',
-        ...sortableHeader('Pass Rate', 'passrate', 'center'),
-        width: 120,
-        minWidth: 120,
+        ...sortableHeader('Pass Rate', 'passrate', 'center', INFO.passRate),
+        width: Math.max(120, headerMinWidth('Pass Rate')),
+        minWidth: Math.max(120, headerMinWidth('Pass Rate')),
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? `${row.passRatePct.toFixed(1)}%` : '';
@@ -1524,16 +1561,16 @@ export function ResultsGrid({
       },
       {
         colId: 'deviation',
-        ...sortableHeader('Deviation from PRMedian', 'deviation'),
-        width: 230,
-        minWidth: 230,
+        ...sortableHeader('Deviation from PRMedian', 'deviation', 'left', INFO.deviation),
+        width: Math.max(230, headerMinWidth('Deviation from PRMedian')),
+        minWidth: Math.max(230, headerMinWidth('Deviation from PRMedian')),
         cellRenderer: DeviationCellRenderer,
       },
       {
         colId: 'selected',
-        ...sortableHeader('Selected', 'selected', 'center'),
-        width: 110,
-        minWidth: 110,
+        ...sortableHeader('Selected', 'selected', 'center', INFO.selected),
+        width: Math.max(110, headerMinWidth('Selected')),
+        minWidth: Math.max(110, headerMinWidth('Selected')),
         valueGetter: (p) => {
           const row = dataRowOf(p);
           return row ? row.selectedCount : '';
@@ -1541,9 +1578,9 @@ export function ResultsGrid({
       },
       {
         colId: 'hitratio',
-        ...sortableHeader('Hit Ratio', 'hitratio', 'center'),
-        width: 110,
-        minWidth: 110,
+        ...sortableHeader('Hit Ratio', 'hitratio', 'center', INFO.hitRatio),
+        width: Math.max(110, headerMinWidth('Hit Ratio')),
+        minWidth: Math.max(110, headerMinWidth('Hit Ratio')),
         valueGetter: (p) => {
           const row = dataRowOf(p);
           if (!row) return '';
@@ -1553,9 +1590,9 @@ export function ResultsGrid({
     ];
 
 
-    const groupCol = (label: string): ColDef<GridRow> => ({
+    const groupCol = (label: string, title: string): ColDef<GridRow> => ({
       colId: 'group',
-      ...sortableHeader(label, 'group'),
+      ...sortableHeader(label, 'group', 'left', title),
       flex: 1,
       minWidth: 180,
       valueGetter: (p) => {
@@ -1564,11 +1601,16 @@ export function ResultsGrid({
       },
       cellClass: styles.panelistName,
     });
-    const countCol = (colId: string, label: string, pick: (row: AggregatedRowResponse) => string | number): ColDef<GridRow> => ({
+    const countCol = (
+      colId: string,
+      label: string,
+      title: string,
+      pick: (row: AggregatedRowResponse) => string | number
+    ): ColDef<GridRow> => ({
       colId,
-      ...sortableHeader(label, colId, 'center'),
-      width: 130,
-      minWidth: 130,
+      ...sortableHeader(label, colId, 'center', title),
+      width: Math.max(130, headerMinWidth(label)),
+      minWidth: Math.max(130, headerMinWidth(label)),
       valueGetter: (p) => {
         const row = dataRowOf(p);
         return row ? pick(row) : '';
@@ -1589,16 +1631,16 @@ export function ResultsGrid({
         cellStyle: { paddingLeft: 4, paddingRight: 4 },
         cellRenderer: ExpanderCellRenderer,
       },
-        groupCol('Skill'),
-        countCol('panels', 'Panels', (r) => r.panelCount),
-        countCol('interviews', 'Interviews', (r) => r.interviews),
-        countCol('perpanel', 'Interviews per Panel', (r) => {
+        groupCol('Skill', INFO.skill),
+        countCol('panels', 'Panels', INFO.panels, (r) => r.panelCount),
+        countCol('interviews', 'Interviews', INFO.interviews, (r) => r.interviews),
+        countCol('perpanel', 'Interviews per Panel', INFO.interviewsPerPanel, (r) => {
           const v = interviewsPerPanel(r);
           return v === null ? '—' : v.toFixed(1);
         }),
-        countCol('passrate', 'Pass Rate', (r) => pct(r.passRatePct)),
-        countCol('selected', 'Selected', (r) => r.selectedCount),
-        countCol('hitratio', 'Hit Ratio', (r) => pct(r.hitRatioPct)),
+        countCol('passrate', 'Pass Rate', INFO.passRate, (r) => pct(r.passRatePct)),
+        countCol('selected', 'Selected', INFO.selected, (r) => r.selectedCount),
+        countCol('hitratio', 'Hit Ratio', INFO.hitRatio, (r) => pct(r.hitRatioPct)),
       ],
       // Round: how many candidates pass each round overall (expands into its skills).
       round: [
@@ -1612,12 +1654,12 @@ export function ResultsGrid({
         cellStyle: { paddingLeft: 4, paddingRight: 4 },
         cellRenderer: ExpanderCellRenderer,
       },
-        groupCol('Round'),
-        countCol('interviews', 'Interviews', (r) => r.interviews),
-        countCol('passes', 'Pass', (r) => r.passes),
-        countCol('rejects', 'Reject', (r) => r.interviews - r.passes),
-        countCol('passrate', 'Pass Rate', (r) => pct(r.passRatePct)),
-        countCol('selected', 'Selected', (r) => r.selectedCount),
+        groupCol('Round', INFO.roundGroup),
+        countCol('interviews', 'Interviews', INFO.interviews, (r) => r.interviews),
+        countCol('passes', 'Pass', INFO.pass, (r) => r.passes),
+        countCol('rejects', 'Reject', INFO.reject, (r) => r.interviews - r.passes),
+        countCol('passrate', 'Pass Rate', INFO.passRate, (r) => pct(r.passRatePct)),
+        countCol('selected', 'Selected', INFO.selected, (r) => r.selectedCount),
       ],
       // Director: how is each director's bench of panels performing? (expands into its panelists)
       director: [
@@ -1631,12 +1673,13 @@ export function ResultsGrid({
         cellStyle: { paddingLeft: 4, paddingRight: 4 },
         cellRenderer: ExpanderCellRenderer,
       },
-        groupCol('Director'),
-        countCol('panels', 'Panels', (r) => r.panelCount),
+        groupCol('Director', INFO.director),
+        countCol('panels', 'Panels', INFO.panels, (r) => r.panelCount),
         {
           colId: 'panelsbyskill',
           headerName: 'Panels by skill',
-          headerClass: gridStyles.headerLabelText,
+          headerComponent: PlainHeaderRenderer,
+          headerComponentParams: { title: INFO.panelsBySkill },
           flex: 1.4,
           minWidth: 220,
           valueGetter: (p) => {
@@ -1648,9 +1691,9 @@ export function ResultsGrid({
             return row ? panelsBySkillLabel(row) : '';
           },
         },
-        countCol('interviews', 'Interviews', (r) => r.interviews),
-        countCol('passrate', 'Pass Rate', (r) => pct(r.passRatePct)),
-        countCol('hitratio', 'Hit Ratio', (r) => pct(r.hitRatioPct)),
+        countCol('interviews', 'Interviews', INFO.interviews, (r) => r.interviews),
+        countCol('passrate', 'Pass Rate', INFO.passRate, (r) => pct(r.passRatePct)),
+        countCol('hitratio', 'Hit Ratio', INFO.hitRatio, (r) => pct(r.hitRatioPct)),
       ],
     };
     const cols = viewCols[groupBy];
@@ -1658,8 +1701,8 @@ export function ResultsGrid({
     for (const col of customColumns) {
       cols.push({
         colId: `custom:${col.id}`,
-        ...sortableHeader(col.name, `custom:${col.id}`),
-        minWidth: 150,
+        ...sortableHeader(col.name, `custom:${col.id}`, 'left', `Custom ratio: ${col.formula}`),
+        minWidth: Math.max(150, headerMinWidth(col.name)),
         valueGetter: (p) => {
           const row = dataRowOf(p);
           if (!row) return '';
@@ -1674,9 +1717,10 @@ export function ResultsGrid({
     if (groupBy === 'panelist') {
       cols.push({
         colId: 'verdict',
-        ...sortableHeader('Panel Score', 'verdict'),
-        width: 190,
-        minWidth: 190,
+        ...sortableHeader('Panel Score', 'verdict', 'left', INFO.panelScore),
+        // The cell holds a score chip and, under 5 interviews, "low sample": 160px fits both.
+        width: Math.max(160, headerMinWidth('Panel Score')),
+        minWidth: Math.max(160, headerMinWidth('Panel Score')),
         cellRenderer: PanelScoreCellRenderer,
       });
     }
@@ -1796,6 +1840,9 @@ export function ResultsGrid({
               fullWidthCellRenderer={FullWidthRenderer}
               getRowHeight={getRowHeight}
               domLayout="autoHeight"
+              // Same as the Recruiter grid: ag-Grid's default 2s wait made the "Panels by skill"
+              // tooltip look missing.
+              tooltipShowDelay={300}
               suppressCellFocus
               suppressMovableColumns
               animateRows={false}

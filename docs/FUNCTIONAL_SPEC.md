@@ -177,7 +177,7 @@ To compute it, take each panelist's Pass Rate in that round, sort them, and take
 
 A median is used rather than a mean so that one very strict or very lenient panel does not move the benchmark, and high-volume panels do not set the norm for everyone else.
 
-**On screen** (16 Dec 2026): the three round benchmarks are shown on a compact strip directly above the results table, on every Group By view — "PRMedian benchmark · R1 69.6% · R2 73.7% · TechEd 71.4%". Before that the number appeared only in a tooltip two levels deep, so a reader seeing "−41.0 pp" had no way to tell whether the panel had been measured against 30% or 70%. The strip carries the numbers only; the rule behind them is on its hover text and in the Ratio Guide rather than repeated as a paragraph on the page. The Deviation cell's own hover text now also names the benchmark and the row's own Pass Rate.
+**On screen** (16 Dec 2026): the three round benchmarks are shown on a compact strip directly above the results table, on every Group By view of the Panel Stats tab and nowhere else (the Recruiter Stats and Pending tabs have no Deviation to read against it) — "PRMedian benchmark · R1 69.6% · R2 73.7% · TechEd 71.4%". Before that the number appeared only in a tooltip two levels deep, so a reader seeing "−41.0 pp" had no way to tell whether the panel had been measured against 30% or 70%. The strip carries the numbers only; the rule behind them is on its hover text and in the Ratio Guide rather than repeated as a paragraph on the page. The Deviation cell's own hover text now also names the benchmark and the row's own Pass Rate.
 
 ### Deviation from PRMedian
 
@@ -367,6 +367,7 @@ If a formula uses a variable that is blank for a row, such as ClearedR2 when Rou
 | R1ClearRate, R2ClearRate, TechEdClearRate | The clear rates, as numbers (blank when nobody reached the round) |
 | Selected, Rejected, Pending | Final outcome counts |
 | ConversionRate | Conversion Rate % (blank when nothing has resolved) |
+| InterviewsPerHire | Interviews ÷ Selected (blank when nobody was selected) |
 | Joined, DroppedAfterSelect, DocumentMismatch, StatusRejected, InProgress | The five Final Status group counts |
 | RejectedAtR1, RejectedAtR2, RejectedAtTechEd | Rejected candidates by the round whose fail decided it |
 | Mismatches | Interviews scheduled by someone other than the candidate's recruiter |
@@ -376,6 +377,8 @@ Example: `Selected / Candidates * 100` gives an end-to-end yield per recruiter, 
 ## Dashboard behaviour
 
 The dashboard at `/dashboard` has a filter bar, four KPI cards and a results grid. Each Group By option answers a different question, so each has its own rows, columns and expansion.
+
+Every column heading on every tab, including the tables inside row expansions and the Pending tab, shows a one-line definition on hover (22 Dec 2026). The wording lives in one place in the frontend (`utils/columnInfo.ts`), so a heading reads the same in every table that shows it. Column widths are worked out from their heading, so no heading is cut off at a normal desktop width (1366px and up).
 
 ### Controls
 
@@ -502,6 +505,7 @@ Interviews are filtered by the selected period exactly as for panels, and undate
 | R1, R2, TechEd Clear Rate | Candidates who passed that round ÷ candidates with a result in that round. Per candidate, not per interview |
 | Selected, Rejected, Pending | Final outcomes |
 | Conversion Rate | Selected ÷ (Selected + Rejected), plus Pending when "Include pending" is on |
+| Interviews per Hire | Interviews ÷ Selected: the panel interviews the recruiter's candidates took in the period, rejected and pending candidates included, for each candidate finally Selected. A plain number, not a percentage; "Include pending" does not change it; "—" when nobody was selected. Added 22 Dec 2026 |
 | Final Status groups | Every TechEd "Final Status" wording funnels into five counts — see below |
 | Top drop-off | The round where most Rejected candidates failed (TechEd, then R2, then R1, as in Final outcome); ties go to the earlier round |
 
@@ -523,7 +527,9 @@ A row with no Final Status counts in none of them. When no loaded TechEd row car
 
 ### Recruiters tab
 
-A third tab next to Results and Pending candidates. Group By is hidden on this tab; Time Period and Include pending apply. The KPI cards show Recruiters, Candidates, Interviews and Overall Conversion Rate. The grid has one row per recruiter, most candidates first and Unassigned always last, with search, sorting and paging. Expanding a recruiter shows a funnel table (R1, R2, TechEd, Final) and the candidate list with each candidate's round results, final outcome and mismatch flag. The backend serves `GET /api/recruiters/stats` and `GET /api/recruiters/candidates`.
+A third tab next to Results and Pending candidates. Group By is hidden on this tab; Time Period and Include pending apply. The KPI cards show Recruiters, Candidates, Interviews (with the R1 / R2 / TechEd split and the overall Interviews per Hire, total interviews ÷ total Selected) and Overall Conversion Rate. The grid has one row per recruiter, most candidates first and Unassigned always last, with search, sorting and paging.
+
+Its columns are Recruiter, Candidates, Interviews, R1 Clear Rate, Conversion Rate, Interviews per Hire and Top Drop-off (22 Dec 2026). R2 Clear Rate, TechEd Clear Rate, Selected and Pending were columns until then and were taken out to keep the table to a normal desktop width; they are in the row's funnel breakdown, Selected and Pending are also in the Conversion Rate cell's hover text, and any of them can be added back as a custom ratio column. Expanding a recruiter shows a funnel table (R1, R2, TechEd, Final) and the candidate list with each candidate's round results, final outcome and mismatch flag. The backend serves `GET /api/recruiters/stats` and `GET /api/recruiters/candidates`.
 
 ## Known gaps and open product decisions
 

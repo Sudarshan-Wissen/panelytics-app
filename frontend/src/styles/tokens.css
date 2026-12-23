@@ -10,6 +10,9 @@
    ========================================================================== */
 
 :root {
+  /* Native controls (date pickers, checkboxes, scrollbars) follow the app's theme toggle rather
+     than the operating system's, so the calendar icon is not dark-on-dark in dark mode. */
+  color-scheme: light;
   /* Wissen Brand Palette */
   --brand-navy: #1A2D58;        /* --blue-wissen on wissen.com — primary highlight */
   --brand-navy-dark: #122040;   /* Darker shade for active state / headers */
@@ -158,6 +161,7 @@
 
 /* Dark Theme Tokens */
 [data-theme="dark"], .dark {
+  color-scheme: dark;
   --background: #0B0F19;
   --foreground: #F8FAFC;
 

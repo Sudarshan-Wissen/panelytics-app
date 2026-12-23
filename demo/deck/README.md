@@ -27,9 +27,9 @@ file in `../screenshots/` is named after what it shows.
 | 2 | `upload` | One upload → 871 interviews, 522 candidates, 26 panels |
 | 3 | `dashboard` | The panel grid, with the PRMedian benchmark strip |
 | 4 | `panels` | The six panel measures and how each is worked out |
-| 5 | `verdict` | One panel read end to end: Omkar Deshpande, score 29 |
+| 5 | `verdict` | One panel read end to end: Oliver Queen, score 29 |
 | 6 | `recruiters` | The six recruiter measures |
-| 7 | `funnel` | Kavya Reddy vs Suresh Bhat — the strongest moment in the demo |
+| 7 | `funnel` | Pepper Potts vs Lucius Fox — the strongest moment in the demo |
 | 8 | `ratios` | The Ratio Guide and user-defined columns |
 | 9 | `pending` | 139 candidates stalled, the longest at 180 days |
 | 10 | `status` | What works, what is still to come, decisions needed |

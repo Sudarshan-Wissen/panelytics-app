@@ -583,6 +583,12 @@
   overflow-wrap: anywhere;
 }
 
+/* A second footer fact on its own line (the recruiter Interviews card's "per hire overall"). */
+.kpiFooterLine {
+  display: block;
+  margin-top: 2px;
+}
+
 .trendPositive {
   color: var(--good-text);
   font-weight: 500;
@@ -664,7 +670,6 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
-  color-scheme: light dark;
 }
 
 .periodInput:focus-visible {
@@ -871,13 +876,20 @@
   color: var(--foreground);
 }
 
+/* The arrow is positioned off the end of the label rather than laid out beside it, so it sits in
+   the header cell's right padding (16px, the arrow needs about 12) and costs the column no width.
+   Laid out inline it added 15px to every sortable column, which pushed the Panelist view past the
+   grid edge at 1366px. A centred label is now centred on its own, over the numbers below it. */
 .sortHeaderInner {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
 }
 
 .sortArrow {
+  position: absolute;
+  left: 100%;
+  margin-left: 0.3rem;
   font-size: 0.65rem;
   opacity: 0.35;
 }

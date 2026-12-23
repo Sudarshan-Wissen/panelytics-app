@@ -50,8 +50,8 @@ against the real ingestion and aggregation code rather than the generator's own 
 | `Scheduled By` | The recruiter. `Not Scheduled` on 13 rows, as the real export writes it; blank on one |
 | `Teched` | The panelist who ran this candidate's TechEd round; blank on 8 rows |
 
-Seven named recruiters: Arjun Pillai, Devendra Patil, Kavya Reddy, Megha Kulkarni, Suresh Bhat,
-Tanvi Saxena, Zoya Ansari — each with a deliberately different funnel shape (see §3).
+Seven named recruiters: Nick Fury, Phil Coulson, Pepper Potts, Maria Hill, Lucius Fox,
+Lois Lane, Harley Quinn — each with a deliberately different funnel shape (see §3).
 
 ## 2. Sheet: `TechEd`
 
@@ -106,11 +106,11 @@ Pending; a TechEd reject whose Final Status says `Joined`, where the Joined rule
 about −70 pp to +29 pp); Panel Scores spanning roughly 29 to 100, so the grid shows a weak, a
 middling and a strong panel; both score statuses that are not a plain score — `LOW_SAMPLE` (Tarun
 Gill, 3 interviews, which renders the score with "low sample" beside it) and `INSUFFICIENT_DATA`
-(Anjali Verma, 12 interviews and no passes at all, which renders "Not scored"); panelists covering
+(Jean Grey, 12 interviews and no passes at all, which renders "Not scored"); panelists covering
 several skills and taking both R1 and R2; a skill covered by more than one panel, for Interviews
 per Panel.
 
-Two panels, `Tony Stark` and `Omkar Deshpande`, are built to an exact funnel shape rather than
+Two panels, `Tony Stark` and `Oliver Queen`, are built to an exact funnel shape rather than
 drawn from the roster's rates, so each end of the Panel Score range is guaranteed whatever the
 random draw does.
 
@@ -118,8 +118,8 @@ random draw does.
 the candidate's own recruiter is inherited through; candidates whose every row says
 `Not Scheduled`, which fall to Unassigned; a candidate named only on their R2 row; a blank
 `Scheduled By` that falls through to the next R1 row; recruiters whose Top drop-off is R1
-(Suresh Bhat), R2 (Megha Kulkarni) and TechEd (Kavya Reddy) respectively; a recruiter whose book
-is entirely still in flight (Zoya Ansari), so Conversion Rate and the later clear rates render as
+(Lucius Fox), R2 (Maria Hill) and TechEd (Pepper Potts) respectively; a recruiter whose book
+is entirely still in flight (Harley Quinn), so Conversion Rate and the later clear rates render as
 an em dash rather than a misleading zero; all five Final Status groups.
 
 **Recruiter mismatch.** A small number of candidates have their R1 and R2 scheduled by different

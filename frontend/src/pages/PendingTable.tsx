@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { PendingCandidateResponse } from '../api/types';
+import { PENDING_COLUMN_INFO as INFO } from '../utils/columnInfo';
 import { periodLabel, type PeriodSelection } from '../utils/dashboardShared';
 import styles from './DashboardPage.module.css';
 import gridStyles from './ResultsGrid.module.css';
@@ -101,12 +102,12 @@ export function PendingTable({ rows, loading, error, period }: PendingTableProps
           <table className={styles.detailTable}>
             <thead>
               <tr>
-                <th>Candidate</th>
-                <th>Skill</th>
-                <th>Last round passed</th>
-                <th>Panelist</th>
-                <th>Days waiting</th>
-                <th>Reason</th>
+                <th title={INFO.candidate}>Candidate</th>
+                <th title={INFO.skill}>Skill</th>
+                <th title={INFO.lastRoundPassed}>Last round passed</th>
+                <th title={INFO.panelist}>Panelist</th>
+                <th title={INFO.daysWaiting}>Days waiting</th>
+                <th title={INFO.reason}>Reason</th>
               </tr>
             </thead>
             <tbody>

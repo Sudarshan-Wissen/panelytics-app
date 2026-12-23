@@ -1,6 +1,6 @@
 package com.wissen.panelytics.api.dto;
 
-/** Percentages and percentage points go over the wire rounded to one decimal place. */
+/** Percentages, percentage points and plain ratios go over the wire rounded to one decimal place. */
 final class Rounding {
 
     private Rounding() {

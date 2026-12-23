@@ -5,7 +5,8 @@ import styles from './DashboardPage.module.css';
 /**
  * The KPI strip while the Recruiters tab is open (docs/PRD_RECRUITER_ANALYSIS.md §7.2) — the same
  * kpiCard markup as the panel cards. Totals are summed from the rows, so they match the grid.
- * Overall Conversion is total Selected ÷ total resolved, not an average of row rates.
+ * Overall Conversion is total Selected ÷ total resolved, not an average of row rates, and the
+ * Interviews card's "per hire overall" line is total interviews ÷ total Selected on the same basis.
  */
 export function RecruiterKpiCards({
   rows,
@@ -25,6 +26,9 @@ export function RecruiterKpiCards({
   const selected = sum((r) => r.selected);
   const resolved = sum((r) => r.selected + r.rejected + (includePending ? r.pending : 0));
   const conversion = rows && resolved > 0 ? (100 * selected) / resolved : null;
+  // Total interviews ÷ total selected, like Overall Conversion: not an average of the row ratios,
+  // which would weight a recruiter with 2 interviews the same as one with 200.
+  const perHire = rows && selected > 0 ? interviews / selected : null;
 
   return (
     <section className={styles.kpiGrid}>
@@ -85,6 +89,14 @@ export function RecruiterKpiCards({
               ? `R1 ${sum((r) => r.r1Interviews)} · R2 ${sum((r) => r.r2Interviews)} · TechEd ${sum((r) => r.techEdInterviews)}`
               : 'No data yet'}
           </span>
+          {perHire !== null && (
+            <span
+              className={`${styles.trendNeutral} ${styles.kpiFooterLine}`}
+              title="Interviews per Hire: total interviews ÷ total selected, across every recruiter"
+            >
+              {perHire.toFixed(1)} per hire overall
+            </span>
+          )}
         </div>
       </div>
 
