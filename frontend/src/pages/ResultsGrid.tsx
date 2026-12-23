@@ -1134,6 +1134,46 @@ function estimateRoundBreakdownHeight(row: AggregatedRowResponse): number {
   return CHROME + TABLE_HEADER + roundCount * ROW_H + 2;
 }
 
+/**
+ * The two buttons at the right of a table header: the read-only Ratio Guide, then the custom
+ * column builder. Shared by ResultsGrid and RecruiterGrid so both tabs put them in the same place.
+ * The builder carries a count once columns exist, so it is clear the table has been changed.
+ */
+export function TableToolActions({
+  customColumnCount,
+  onOpenRatioGuide,
+  onOpenCustomColumns,
+}: {
+  customColumnCount: number;
+  onOpenRatioGuide: () => void;
+  onOpenCustomColumns: () => void;
+}) {
+  return (
+    <div className={styles.toolBtnGroup}>
+      <button type="button" className={styles.ratioGuideBtn} onClick={onOpenRatioGuide} title="How every number in this table is worked out">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z" />
+          <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
+        </svg>
+        Ratio Guide
+      </button>
+      <button
+        type="button"
+        className={`${styles.ratioGuideBtn} ${styles.customColBtn}`}
+        onClick={onOpenCustomColumns}
+        title="Add a column calculated from your own formula"
+        aria-label={customColumnCount > 0 ? `Custom columns, ${customColumnCount} added` : 'Add a custom column'}
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        Custom column
+        {customColumnCount > 0 && <span className={styles.toolBtnCount}>{customColumnCount}</span>}
+      </button>
+    </div>
+  );
+}
+
 interface SortableHeaderExtraParams {
   sortKeyName: string;
   activeSortKey: string | null;
@@ -1222,6 +1262,7 @@ export interface ResultsGridProps {
   includePending: boolean;
   customColumns: CustomRatioColumn[];
   onOpenRatioGuide: () => void;
+  onOpenCustomColumns: () => void;
 }
 
 export function ResultsGrid({
@@ -1233,6 +1274,7 @@ export function ResultsGrid({
   includePending,
   customColumns,
   onOpenRatioGuide,
+  onOpenCustomColumns,
 }: ResultsGridProps) {
   // Row-expansion (VERDICT_TABLE_SPEC.md §2): only the panelist row itself is expandable.
   // Expanding it reveals the round breakdown table (R1/R2/TechEd, straight off this row's own
@@ -1763,7 +1805,7 @@ export function ResultsGrid({
               <input
                 type="text"
                 className={styles.searchInput}
-                placeholder="Search panelist, skill, director…"
+                placeholder="Search panelist, skill…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search results table"
@@ -1782,13 +1824,11 @@ export function ResultsGrid({
               )}
             </div>
           )}
-          <button className={styles.ratioGuideBtn} onClick={onOpenRatioGuide}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 11v5M12 8v.01" />
-            </svg>
-            Ratio Guide
-          </button>
+          <TableToolActions
+            customColumnCount={customColumns.length}
+            onOpenRatioGuide={onOpenRatioGuide}
+            onOpenCustomColumns={onOpenCustomColumns}
+          />
         </div>
       </div>
 

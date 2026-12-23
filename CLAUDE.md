@@ -245,7 +245,9 @@ Current actual structure:
   `gridTheme`, `RowDetailsSkeleton` and `compareSortValues` from
   `ResultsGrid.tsx` and reuses its CSS modules so the two grids look the
   same. Metrics come from `/api/recruiters/*`; the grid only formats them. It
-  has its own Ratio Guide button and its own custom ratio columns, kept separate
+  has its own Ratio Guide and Custom column buttons (`TableToolActions` in
+  `ResultsGrid.tsx`; the guide is read-only, the builder is `CustomColumnModal`)
+  and its own custom ratio columns, kept separate
   from the panel ones because the two tables expose different variables.
   Seven columns (Recruiter, Candidates, Interviews, R1 Clear Rate, Conversion
   Rate, Interviews per Hire, Top Drop-off): R2/TechEd clear rates, Selected and

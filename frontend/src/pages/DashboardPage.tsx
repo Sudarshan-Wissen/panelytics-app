@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -14,7 +15,7 @@ import type {
   RecruiterRowResponse,
   UploadResponse,
 } from '../api/types';
-import { RatioGuideModal } from '../features/landing';
+import { CustomColumnModal, RatioGuideModal } from '../features/landing';
 import type { CustomRatioColumn, CustomRatioScope } from '../utils/customRatio';
 import {
   GROUP_DIMENSION,
@@ -78,7 +79,10 @@ export function DashboardPage() {
   const [statsError, setStatsError] = useState<string | null>(null);
   const [hasLiveData, setHasLiveData] = useState(false);
   const [statsRefreshToken, setStatsRefreshToken] = useState(0);
-  const [isRatioGuideOpen, setIsRatioGuideOpen] = useState(false);
+  // At most one of the two table dialogs is open: the read-only Ratio Guide, or the custom column
+  // builder. Each links to the other, which swaps them rather than stacking two modals.
+  const [openDialog, setOpenDialog] = useState<'guide' | 'customColumns' | null>(null);
+  const closeDialog = useCallback(() => setOpenDialog(null), []);
 
   // Results grid, the Pending tab, or the Recruiters tab (docs/FUNCTIONAL_SPEC.md, Dashboard behaviour;
   // docs/PRD_RECRUITER_ANALYSIS.md).
@@ -763,7 +767,8 @@ export function DashboardPage() {
             period={period}
             includePending={includePending}
             customColumns={recruiterCustomColumns}
-            onOpenRatioGuide={() => setIsRatioGuideOpen(true)}
+            onOpenRatioGuide={() => setOpenDialog('guide')}
+            onOpenCustomColumns={() => setOpenDialog('customColumns')}
           />
         )}
 
@@ -777,18 +782,26 @@ export function DashboardPage() {
             period={period}
             includePending={includePending}
             customColumns={customColumns}
-            onOpenRatioGuide={() => setIsRatioGuideOpen(true)}
+            onOpenRatioGuide={() => setOpenDialog('guide')}
+            onOpenCustomColumns={() => setOpenDialog('customColumns')}
           />
         )}
       </div>
 
       <RatioGuideModal
-        isOpen={isRatioGuideOpen}
-        onClose={() => setIsRatioGuideOpen(false)}
+        isOpen={openDialog === 'guide'}
+        onClose={closeDialog}
+        scope={ratioGuideScope}
+        onOpenCustomColumns={() => setOpenDialog('customColumns')}
+      />
+      <CustomColumnModal
+        isOpen={openDialog === 'customColumns'}
+        onClose={closeDialog}
         scope={ratioGuideScope}
         customColumns={ratioGuideScope === 'recruiter' ? recruiterCustomColumns : customColumns}
         onAddCustomColumn={handleAddCustomColumn}
         onRemoveCustomColumn={handleRemoveCustomColumn}
+        onOpenRatioGuide={() => setOpenDialog('guide')}
       />
     </div>
   );

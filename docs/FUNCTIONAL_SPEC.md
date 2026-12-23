@@ -327,9 +327,11 @@ The weights are a proposal from VERDICT\_TABLE\_SPEC.md §3 and have not been va
 
 ## Custom ratio formulas
 
-Users can add their own ratio columns from the Ratio Guide by giving each one a name, an arithmetic formula, a number of decimals and a suffix. These columns are computed in the browser from the row's values, and they sort like any other column.
+Users can add their own ratio columns by giving each one a name, an arithmetic formula, a number of decimals and a suffix. These columns are computed in the browser from the row's values, and they sort like any other column.
 
-**Panel Stats and Recruiter Stats each have their own Ratio Guide and their own columns** (16 Dec 2026). The button sits in the header of both tables and opens the guide for whichever tab is showing. Columns are kept per tab rather than shared, because the two tables expose different variables: a formula written against `Passes` and `PRMedian` has nothing to read on a recruiter row. A formula is validated against the sample values for its own tab, so a recruiter formula is not rejected for naming a variable that only Panel Stats has.
+**The Ratio Guide is read-only; columns are built from a separate Custom column button** (23 Dec 2026). The table header holds, left to right: the search box, **Ratio Guide** (outlined; formulas and the variable list, nothing editable) and **Custom column** (filled, the header's one action; it shows a count once columns exist). The builder lists the columns already added with a remove button, offers each variable as a chip that inserts it at the cursor, and previews the formula on the same sample values the validator uses. Each dialog links to the other ("Add a custom column" at the foot of the guide, "What does each variable mean?" in the builder), swapping one for the other rather than stacking them. Both close on Escape. On a phone the search box and the two buttons each take the full width.
+
+**Panel Stats and Recruiter Stats each have their own Ratio Guide and their own columns** (16 Dec 2026). Both buttons sit in the header of both tables and open the dialog for whichever tab is showing. Columns are kept per tab rather than shared, because the two tables expose different variables: a formula written against `Passes` and `PRMedian` has nothing to read on a recruiter row. A formula is validated against the sample values for its own tab, so a recruiter formula is not rejected for naming a variable that only Panel Stats has.
 
 ### Panel Stats variables
 

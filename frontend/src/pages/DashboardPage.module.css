@@ -759,6 +759,58 @@
   color: var(--brand-orange-text);
 }
 
+.ratioGuideBtn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Ratio Guide (reference) and Custom column (action) sit together at the right of the table
+   header, after the search box. They share a height with the search field so the row reads as one
+   toolbar. The action is the filled one; the guide stays outlined. */
+/* A two-column grid of equal tracks, so both buttons take the width of the wider one and the pair
+   reads as matched, including when Custom column carries its count badge. */
+.toolBtnGroup {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+
+.toolBtnGroup .ratioGuideBtn {
+  justify-content: center;
+}
+
+.customColBtn {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.customColBtn:hover,
+[data-theme='dark'] .customColBtn:hover {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  opacity: 0.9;
+}
+
+.toolBtnCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  margin-block: -0.125rem; /* keeps the badge from adding to the button's height */
+  line-height: 1;
+  padding: 0 0.35rem;
+  border-radius: var(--radius-full);
+  background-color: var(--brand-orange);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .tableHeaderActions {
   display: flex;
   align-items: center;
@@ -1748,10 +1800,12 @@
     padding: 0.875rem 1rem;
   }
 
-  .ratioGuideBtn {
+  .toolBtnGroup,
+  .searchInputWrapper,
+  .searchInput {
     width: 100%;
-    justify-content: center;
   }
+
 }
 
 /* Small phones — collapse everything to a single, stacked column. The data table itself is left
@@ -1759,6 +1813,12 @@
    layout would need a bespoke narrow view, and the horizontal scroll already keeps every column
    readable at its normal width instead of cramming or hiding data. */
 @media (max-width: 480px) {
+  /* Two equal buttons side by side no longer fit once Custom column carries its badge, so on a
+     phone they stack, each the full width of the table header. */
+  .toolBtnGroup {
+    grid-auto-flow: row;
+  }
+
   .dashboardPage {
     padding: 1rem 0.75rem 2.5rem;
   }

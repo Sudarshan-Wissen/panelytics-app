@@ -1,24 +1,21 @@
-import { useState } from 'react';
-import { validateFormula, type CustomRatioColumn, type CustomRatioScope } from '../../../utils/customRatio';
+import { useEffect } from 'react';
+import type { CustomRatioScope } from '../../../utils/customRatio';
 import styles from './RatioGuideModal.module.css';
 
 interface RatioGuideModalProps {
   isOpen: boolean;
   onClose: () => void;
   /**
-   * Which table the guide describes. 'panel' is the Panel Stats tab (and the Home page's
-   * read-only usage); 'recruiter' is the Recruiter Stats tab, which has its own metrics and its
-   * own variable set.
+   * Which table the guide describes. 'panel' is the Panel Stats tab (and the Home page's usage);
+   * 'recruiter' is the Recruiter Stats tab, which has its own metrics and its own variable set.
    */
   scope?: CustomRatioScope;
   /**
-   * When provided, the modal also shows the "Add a custom ratio column"
-   * builder, wired to the caller's table. Omit both to keep the modal a
-   * read-only guide (its Home-page usage has no table to attach columns to).
+   * When given, the guide ends with a button that hands over to the custom column builder
+   * (CustomColumnModal). The guide itself is read-only: it explains the numbers and never changes
+   * the table.
    */
-  customColumns?: CustomRatioColumn[];
-  onAddCustomColumn?: (column: Omit<CustomRatioColumn, 'id'>) => void;
-  onRemoveCustomColumn?: (id: number) => void;
+  onOpenCustomColumns?: () => void;
 }
 
 interface FormulaCard {
@@ -27,7 +24,7 @@ interface FormulaCard {
   note: string;
 }
 
-interface VariableRow {
+export interface VariableRow {
   name: string;
   desc: string;
 }
@@ -168,82 +165,44 @@ const RECRUITER_VARIABLES: VariableRow[] = [
 const RECRUITER_HINT =
   '* A rate is blank when its denominator is zero — nobody reached that round, nothing has resolved yet, or (for InterviewsPerHire) nobody was selected. A custom ratio referencing one shows "—" for those rows rather than treating it as zero. † The five Final Status counts are all zero when the loaded data has no Final Status column at all, so check the row expansion before reading a zero as "nobody joined".';
 
-export function RatioGuideModal({
-  isOpen,
-  onClose,
-  scope = 'panel',
-  customColumns,
-  onAddCustomColumn,
-  onRemoveCustomColumn,
-}: RatioGuideModalProps) {
-  const [name, setName] = useState('');
-  const [formula, setFormula] = useState('');
-  const [decimals, setDecimals] = useState(1);
-  const [suffix, setSuffix] = useState('%');
-  const [error, setError] = useState<string | null>(null);
-
+export function RatioGuideModal({ isOpen, onClose, scope = 'panel', onOpenCustomColumns }: RatioGuideModalProps) {
+  useEscapeToClose(isOpen, onClose);
   if (!isOpen) return null;
 
   const isRecruiter = scope === 'recruiter';
   const formulas = isRecruiter ? RECRUITER_FORMULAS : PANEL_FORMULAS;
   const variables = isRecruiter ? RECRUITER_VARIABLES : PANEL_VARIABLES;
   const hint = isRecruiter ? RECRUITER_HINT : PANEL_HINT;
-  const title = isRecruiter ? 'Recruiter formulas & custom ratios' : 'Panel formulas & custom ratios';
-  const placeholder = isRecruiter ? 'e.g. (Selected / Candidates) * 100' : 'e.g. (Selected / Interviews) * 100';
-
-  const handleAdd = () => {
-    const trimmedName = name.trim();
-    if (!trimmedName) {
-      setError('Give the column a name.');
-      return;
-    }
-    const validationError = validateFormula(formula, scope);
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-    onAddCustomColumn?.({
-      name: trimmedName,
-      formula: formula.trim(),
-      decimals: Math.max(0, Math.min(4, decimals || 0)),
-      suffix,
-    });
-    setName('');
-    setFormula('');
-    setError(null);
-  };
+  const title = isRecruiter ? 'Recruiter Stats: how each number is worked out' : 'Panel Stats: how each number is worked out';
 
   return (
-    <div className={styles.overlay} onClick={onClose} role="dialog" aria-modal="true">
-      <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
+    <div className={styles.overlay} onClick={onClose}>
+      <div
+        className={styles.modalCard}
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ratio-guide-title"
+      >
         <div className={styles.header}>
           <div className={styles.titleGroup}>
-            <svg
-              className={styles.icon}
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 11v5M12 8v.01" />
+            <svg className={styles.icon} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z" />
+              <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" />
             </svg>
-            <h2 className={styles.title}>{title}</h2>
+            <div>
+              <h2 className={styles.title} id="ratio-guide-title">Ratio Guide</h2>
+              <p className={styles.subtitle}>{title}</p>
+            </div>
           </div>
-          <button className={styles.closeBtn} onClick={onClose} aria-label="Close ratio guide modal">
-            ✕
+          <button className={styles.closeBtn} onClick={onClose} aria-label="Close Ratio Guide">
+            <CloseIcon />
           </button>
         </div>
 
-        {/* Modal Scroll Body */}
         <div className={styles.modalBody}>
-          {/* Section 1: Built-in Ratios */}
-          <div>
-            <h3 className={styles.sectionTitle}>{isRecruiter ? 'How each recruiter number is worked out' : 'Built-in ratios'}</h3>
+          <section>
+            <h3 className={styles.sectionTitle}>Formulas</h3>
             <div className={styles.formulasGrid}>
               {formulas.map((f) => (
                 <div className={styles.formulaCard} key={f.name}>
@@ -253,11 +212,10 @@ export function RatioGuideModal({
                 </div>
               ))}
             </div>
-          </div>
+          </section>
 
-          {/* Section 2: Available Variables */}
-          <div>
-            <h3 className={styles.sectionTitle}>Available variables</h3>
+          <section>
+            <h3 className={styles.sectionTitle}>Variables you can use in a custom column</h3>
             <table className={styles.varTable}>
               <tbody>
                 {variables.map((v) => (
@@ -271,85 +229,52 @@ export function RatioGuideModal({
               </tbody>
             </table>
             <p className={styles.hintText}>{hint}</p>
-          </div>
-
-          {/* Section 3: Custom ratio builder — only when wired to a table (Dashboard) */}
-          {onAddCustomColumn && (
-            <div>
-              <h3 className={styles.sectionTitle}>Add a custom ratio column</h3>
-              <div className={styles.builderForm}>
-                <label className={styles.builderLabel}>
-                  Column name
-                  <input
-                    type="text"
-                    className={styles.builderInput}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Efficiency score"
-                  />
-                </label>
-                <label className={styles.builderLabel}>
-                  Formula
-                  <input
-                    type="text"
-                    className={`${styles.builderInput} ${styles.builderFormulaInput}`}
-                    value={formula}
-                    onChange={(e) => setFormula(e.target.value)}
-                    placeholder={placeholder}
-                  />
-                </label>
-                <div className={styles.builderRow}>
-                  <label className={styles.builderLabel}>
-                    Decimals
-                    <input
-                      type="number"
-                      min={0}
-                      max={4}
-                      className={styles.builderInput}
-                      value={decimals}
-                      onChange={(e) => setDecimals(parseInt(e.target.value, 10) || 0)}
-                    />
-                  </label>
-                  <label className={styles.builderLabel}>
-                    Suffix
-                    <input
-                      type="text"
-                      className={styles.builderInput}
-                      value={suffix}
-                      onChange={(e) => setSuffix(e.target.value)}
-                      placeholder="%"
-                    />
-                  </label>
-                </div>
-                <button className={styles.builderAddBtn} onClick={handleAdd}>
-                  Add column
-                </button>
-                {error && <p className={styles.formulaError}>{error}</p>}
-              </div>
-
-              {customColumns && customColumns.length > 0 && (
-                <div className={styles.customColumnsList}>
-                  {customColumns.map((col) => (
-                    <div key={col.id} className={styles.customColChip}>
-                      <div>
-                        <div className={styles.customColName}>{col.name}</div>
-                        <code className={styles.customColFormula}>{col.formula}</code>
-                      </div>
-                      <button
-                        className={styles.customColRemoveBtn}
-                        onClick={() => onRemoveCustomColumn?.(col.id)}
-                        aria-label={`Remove ${col.name}`}
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+          </section>
         </div>
+
+        {onOpenCustomColumns && (
+          <div className={styles.footer}>
+            <span className={styles.footerNote}>Need a number that isn’t in the table?</span>
+            <button type="button" className={styles.primaryBtn} onClick={onOpenCustomColumns}>
+              <PlusIcon />
+              Add a custom column
+            </button>
+          </div>
+        )}
       </div>
     </div>
+  );
+}
+
+/** Variable reference for one scope, in table order, for the custom column builder's insert chips. */
+export function variablesForScope(scope: CustomRatioScope): VariableRow[] {
+  return scope === 'recruiter' ? RECRUITER_VARIABLES : PANEL_VARIABLES;
+}
+
+/** Closes a modal on Escape while it is open. Shared by RatioGuideModal and CustomColumnModal. */
+export function useEscapeToClose(isOpen: boolean, onClose: () => void) {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+}
+
+export function CloseIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
+export function PlusIcon() {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
   );
 }

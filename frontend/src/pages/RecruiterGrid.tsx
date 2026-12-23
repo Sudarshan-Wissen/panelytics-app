@@ -22,7 +22,7 @@ import {
 } from '../utils/customRatio';
 import { periodLabel, periodToRange, type PeriodSelection } from '../utils/dashboardShared';
 import { RECRUITER_COLUMN_INFO as INFO } from '../utils/columnInfo';
-import { RowDetailsSkeleton, compareSortValues, gridTheme, headerMinWidth, type SortDirection } from './ResultsGrid';
+import { RowDetailsSkeleton, TableToolActions, compareSortValues, gridTheme, headerMinWidth, type SortDirection } from './ResultsGrid';
 import styles from './DashboardPage.module.css';
 import gridStyles from './ResultsGrid.module.css';
 import recruiterStyles from './RecruiterGrid.module.css';
@@ -496,6 +496,7 @@ export interface RecruiterGridProps {
   /** User-defined columns for this tab, built in the Ratio Guide against the recruiter variables. */
   customColumns: CustomRatioColumn[];
   onOpenRatioGuide: () => void;
+  onOpenCustomColumns: () => void;
 }
 
 export function RecruiterGrid({
@@ -506,6 +507,7 @@ export function RecruiterGrid({
   includePending,
   customColumns,
   onOpenRatioGuide,
+  onOpenCustomColumns,
 }: RecruiterGridProps) {
   const [expandedRowKeys, setExpandedRowKeys] = useState<Set<string>>(new Set());
   const [candidatesCache, setCandidatesCache] = useState<Record<string, CandidatesState>>({});
@@ -829,13 +831,11 @@ export function RecruiterGrid({
               )}
             </div>
           )}
-          <button className={styles.ratioGuideBtn} onClick={onOpenRatioGuide}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 11v5M12 8v.01" />
-            </svg>
-            Ratio Guide
-          </button>
+          <TableToolActions
+            customColumnCount={customColumns.length}
+            onOpenRatioGuide={onOpenRatioGuide}
+            onOpenCustomColumns={onOpenCustomColumns}
+          />
         </div>
       </div>
 
