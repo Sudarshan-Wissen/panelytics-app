@@ -6,7 +6,7 @@ import com.wissen.panelytics.domain.model.InterviewDetail;
 import java.util.List;
 
 /**
- * Thin API-facing view of InterviewDetail — the row-expansion drill-down list (VERDICT_TABLE_SPEC.md §2).
+ * Thin API-facing view of InterviewDetail — the row-expansion drill-down list (docs/archive/VERDICT_TABLE_SPEC.md §2).
  *
  * <p>{@code skill} stays the raw extracted skill; {@code skills} is the same value through
  * {@link SkillDisplayNameMapper} — see AggregatedRowResponse's javadoc for why the raw value is kept

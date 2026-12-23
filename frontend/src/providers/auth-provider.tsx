@@ -1,3 +1,7 @@
+/**
+ * Session context: loads the signed-in user on start, exposes signIn/signOut, and sends the user
+ * back to /login when any API call answers 401 (setUnauthorizedHandler in api/client.ts).
+ */
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   fetchCurrentUser,
@@ -34,8 +38,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(current);
         setStatus(current ? 'authenticated' : 'anonymous');
       })
-      .catch(() => {
+      .catch((err) => {
         // Backend unreachable — show the login page; signing in will surface the error.
+        if (import.meta.env.DEV) console.warn('[Panelytics] Could not read the current session', err);
         if (!cancelled) setStatus('anonymous');
       });
     return () => {

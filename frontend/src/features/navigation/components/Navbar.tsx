@@ -1,3 +1,7 @@
+/**
+ * Top bar on every page: logo, Home/Dashboard links, the signed-in user with Sign out, and the
+ * theme toggle. Links and user controls show only once signed in.
+ */
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../hooks/use-auth';
 import { ThemeToggle } from './ThemeToggle';

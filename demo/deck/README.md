@@ -5,7 +5,7 @@ Claude artifact: <https://claude.ai/artifact/JKVdkWXaQqLJVtbmpVEEwX>. This folde
 version-controlled copy, so the deck can be reviewed in a pull request and rebuilt if the artifact
 is lost.
 
-The two `.pptx` files one level up are the earlier October decks and are unrelated to this one.
+The `.pptx` files one level up are separate decks: `DEMO_2026-10-21_v1/v2.pptx` are the earlier October decks, and `Panelytics_Explained.pptx` (Inter font) / `Panelytics_Explained_Calibri.pptx` (same deck in Calibri, for machines without Inter) are the five-slide explainer of every stat from 22 Dec 2026. Their numbers come from the invented sample workbook with names replaced by letters.
 
 ## Layout
 

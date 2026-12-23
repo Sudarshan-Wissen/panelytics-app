@@ -1,3 +1,6 @@
+/**
+ * The four KPI cards shown above the Recruiter Stats table, totalled from the recruiter rows.
+ */
 import type { RecruiterRowResponse } from '../api/types';
 import { periodLabel, type PeriodSelection } from '../utils/dashboardShared';
 import styles from './DashboardPage.module.css';

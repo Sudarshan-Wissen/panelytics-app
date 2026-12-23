@@ -18,6 +18,7 @@ import java.time.Clock;
  * Wires the Zoho Recruit client. Beans are created whether or not credentials are set, so the
  * app always starts; a Zoho TechEd lookup without credentials fails with a clear message.
  * The token provider is a singleton so its cached token is shared across uploads.
+ * Also the wiring the API-mode ingestion job will use for TechEd once it exists.
  */
 @Configuration
 @EnableConfigurationProperties(ZohoProperties.class)

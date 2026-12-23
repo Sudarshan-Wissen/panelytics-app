@@ -2,17 +2,18 @@
 # (application-dev.yml), which `mvn spring-boot:run` turns on via pom.xml.
 # Never commit real credentials here: every secret comes from an environment
 # variable (in Azure, Key Vault references on the App Service). See
-# panelytics_production_architecture_plan.md §8 and DEPLOYMENT.md.
+# docs/archive/PRODUCTION_ARCHITECTURE_PLAN.md §8 and DEPLOYMENT.md.
 spring:
   application:
     name: panelytics-backend
 
-  # In-memory H2, zero setup. The database is unused until a live adapter
-  # (Phase 4) exists — Excel uploads live in ExcelUploadStore, not here.
-  # Override with SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD.
+  # In-memory H2 by default: zero setup, emptied on restart. Excel uploads never go here
+  # (they live in ExcelUploadStore); today the database holds only self-registered accounts.
+  # It becomes the store for API-mode data (roadmap phase 4). To use PostgreSQL, set
+  # SPRING_DATASOURCE_URL (jdbc:postgresql://host:5432/panelytics), _USERNAME and _PASSWORD:
+  # the driver is worked out from the URL and Flyway runs the db/postgresql migrations.
   datasource:
     url: jdbc:h2:mem:panelytics;DB_CLOSE_DELAY=-1
-    driver-class-name: org.h2.Driver
     username: sa
     password:
 
@@ -21,9 +22,12 @@ spring:
       ddl-auto: none   # schema comes from Flyway migrations, not Hibernate auto-DDL
     show-sql: false
 
+  # Flyway picks the migration folder matching the database it connects to: db/h2 for the
+  # in-memory default, db/postgresql once SPRING_DATASOURCE_URL points at PostgreSQL (the
+  # store for API-mode data). Both folders carry the same versions; add a new migration to both.
   flyway:
     enabled: true
-    locations: classpath:db/migration
+    locations: classpath:db/{vendor}
 
   servlet:
     multipart:

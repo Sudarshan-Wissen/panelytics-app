@@ -1,3 +1,6 @@
+/**
+ * Pending Candidates tab: candidates with no final outcome yet (see the component doc below).
+ */
 import { useEffect, useMemo, useState } from 'react';
 import type { PendingCandidateResponse } from '../api/types';
 import { PENDING_COLUMN_INFO as INFO } from '../utils/columnInfo';

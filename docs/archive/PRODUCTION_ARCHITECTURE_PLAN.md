@@ -1,5 +1,7 @@
 # Panelytics — Production Architecture & Delivery Plan
 
+> **Archived (23 Dec 2026).** Historical record; it does not describe the current product. See [README.md](README.md) for what replaced it.
+
 Prepared as an implementation plan for the five enhancements requested: live R1/R2 and TechEd ingestion (API-ready, Excel for now), Group By Director/Skill, monthly report + DL email + on-demand download, YTD/QTD/YTY, and a Pending-interviews view with an include/exclude toggle.
 
 ## 0. Assumptions — correct me if wrong

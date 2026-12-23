@@ -1,3 +1,7 @@
+/**
+ * Route guard: renders its children once the session is known to be signed in, waits while it is
+ * still loading, and otherwise redirects to /login, remembering where the user was going.
+ */
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../hooks/use-auth';

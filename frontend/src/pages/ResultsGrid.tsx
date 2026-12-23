@@ -1,3 +1,9 @@
+/**
+ * Panel Stats table (ag-Grid): columns and row expansion per Group By view, sort, search,
+ * pagination, the Panel Score popover and custom ratio columns. It computes no metric: Pass Rate,
+ * PRMedian, Deviation, Hit Ratio and the Panel Score arrive from /api/stats. Also exports the grid
+ * theme and helpers RecruiterGrid and PendingTable reuse.
+ */
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { AgGridReact } from 'ag-grid-react';
@@ -407,7 +413,7 @@ function computeVerdictPopoverStyle(rect: DOMRect): CSSProperties {
   };
 }
 
-/** The Panel Score's breakdown popover — VERDICT_TABLE_SPEC.md §3, with the Good/OK/Bad band removed. */
+/** The Panel Score's breakdown popover — docs/archive/VERDICT_TABLE_SPEC.md §3, with the Good/OK/Bad band removed. */
 function VerdictPopover({
   row,
   panelScore,
@@ -484,7 +490,7 @@ function VerdictPopover({
   );
 }
 
-/** Which column the row-expansion's "cleared next" cell names, per this row's round (VERDICT_TABLE_SPEC.md §2). */
+/** Which column the row-expansion's "cleared next" cell names, per this row's round (docs/archive/VERDICT_TABLE_SPEC.md §2). */
 function nextGateColumnLabel(round: string | null): string {
   if (round === 'R1') return 'Cleared R2';
   if (round === 'R2') return 'Cleared TechEd';
@@ -495,7 +501,7 @@ function nextGateColumnLabel(round: string | null): string {
 /**
  * NA = this panelist didn't select the candidate here, so there's no next gate — the "—" permanent-null
  * convention. PENDING = selected here, but the next round hasn't happened/been ingested yet — the "…"
- * pending convention. These read as different messages on purpose (VERDICT_TABLE_SPEC.md §2).
+ * pending convention. These read as different messages on purpose (docs/archive/VERDICT_TABLE_SPEC.md §2).
  */
 function NextGateCell({ status, round }: { status: NextGateStatus; round: string }) {
   if (status === 'NA') {
@@ -761,7 +767,7 @@ function SkillsCellRenderer(props: CustomCellRendererProps<GridRow>) {
   );
 }
 
-const DEVIATION_HALF_RANGE_PP = 40; // fixed so bars stay comparable across rows (VERDICT_TABLE_SPEC.md §7)
+const DEVIATION_HALF_RANGE_PP = 40; // fixed so bars stay comparable across rows (docs/archive/VERDICT_TABLE_SPEC.md §7)
 
 /**
  * The hover text behind a Deviation. It names the benchmark, because "−41.0 pp" on its own leaves
@@ -780,7 +786,7 @@ function deviationTitle(value: number, median: number | null | undefined, scope:
  * benchmark (left = rejects more than peers, right = passes more).
  *
  * Colour encodes magnitude only: within ±10 pp good, within ±20 pp watch, beyond that poor. This is
- * the original mark (VERDICT_TABLE_SPEC.md §7), kept on the user's call (16 Dec 2026) after a
+ * the original mark (docs/archive/VERDICT_TABLE_SPEC.md §7), kept on the user's call (16 Dec 2026) after a
  * neutral version and a navy/orange diverging version were both tried and read worse. It is the one
  * place outside the Panel Score breakdown card where a row carries a semantic colour.
  */
@@ -924,7 +930,7 @@ function RoundBreakdownFullWidthRenderer(props: CustomCellRendererProps<GridRow>
 }
 
 /** Full-width detail row — the always-visible (once the panelist row is expanded) full interview
- *  list across every round, fetched once per panelist (VERDICT_TABLE_SPEC.md §2). */
+ *  list across every round, fetched once per panelist (docs/archive/VERDICT_TABLE_SPEC.md §2). */
 function DetailFullWidthRenderer(props: CustomCellRendererProps<GridRow>) {
   if (!props.data || props.data.kind !== 'detail') return null;
   const { parentRow: row, details } = props.data;
@@ -1276,7 +1282,7 @@ export function ResultsGrid({
   onOpenRatioGuide,
   onOpenCustomColumns,
 }: ResultsGridProps) {
-  // Row-expansion (VERDICT_TABLE_SPEC.md §2): only the panelist row itself is expandable.
+  // Row-expansion (docs/archive/VERDICT_TABLE_SPEC.md §2): only the panelist row itself is expandable.
   // Expanding it reveals the round breakdown table (R1/R2/TechEd, straight off this row's own
   // r1/r2/techEd — no fetch) plus the full (all-rounds) interview list, fetched once from the
   // row-expansion drill-down API and cached by the panelist row's own key.

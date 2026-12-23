@@ -3,6 +3,9 @@ package com.wissen.panelytics.api;
 import com.wissen.panelytics.api.dto.PendingCandidateResponse;
 import com.wissen.panelytics.domain.model.FinalSelectSettings;
 import com.wissen.panelytics.service.StatsService;
+import com.wissen.panelytics.service.PeriodResolver;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,6 +25,8 @@ import java.util.List;
 @RestController
 public class PendingController {
 
+    private static final Logger log = LoggerFactory.getLogger(PendingController.class);
+
     private final StatsService statsService;
 
     public PendingController(StatsService statsService) {
@@ -35,12 +40,17 @@ public class PendingController {
             @RequestParam(defaultValue = "false") boolean r2Fallback,
             @RequestParam(defaultValue = "true") boolean finalStatusJoined
     ) {
+        long started = System.nanoTime();
         LocalDate today = LocalDate.now();
-        LocalDate fromDate = from != null ? LocalDate.parse(from) : LocalDate.of(2000, 1, 1);
-        LocalDate toDate = to != null ? LocalDate.parse(to) : today;
-        return statsService.getPending(fromDate, toDate, new FinalSelectSettings(r2Fallback, finalStatusJoined), today)
+        // No named period here: the Pending tab always sends explicit dates.
+        PeriodResolver.Period range = PeriodResolver.resolve(from, to, null, today);
+        List<PendingCandidateResponse> response = statsService
+                .getPending(range.from(), range.to(), new FinalSelectSettings(r2Fallback, finalStatusJoined), today)
                 .stream()
                 .map(PendingCandidateResponse::from)
                 .toList();
+        log.debug("GET /api/pending {}..{} -> {} pending candidates in {} ms",
+                range.from(), range.to(), response.size(), StatsController.elapsedMs(started));
+        return response;
     }
 }

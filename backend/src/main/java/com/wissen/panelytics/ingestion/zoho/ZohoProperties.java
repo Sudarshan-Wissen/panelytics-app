@@ -9,7 +9,8 @@ import java.time.Duration;
  * Zoho Recruit connection settings, bound from {@code panelytics.zoho.*}. The three
  * credentials come from the ZOHO_CLIENT_ID / ZOHO_CLIENT_SECRET / ZOHO_REFRESH_TOKEN
  * environment variables (see application.yml) — never commit them, per the architecture
- * plan §8. When any is blank the app still starts; only a Zoho TechEd lookup fails.
+ * plan §8. When any is blank the app still starts; only a Zoho TechEd lookup fails. Setting
+ * them is all API mode needs from configuration for TechEd.
  *
  * <p>{@link #toString()} is overridden so the credentials can never end up in a log line
  * or error message through an accidental string conversion.

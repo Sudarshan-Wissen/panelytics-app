@@ -1,5 +1,9 @@
 # Deploying Panelytics
 
+**Audience:** whoever builds, deploys or operates Panelytics. Start at the
+[master document](README.md) for the other documents; day-to-day administrator tasks
+(refreshing data, adding users) are also in [docs/PROCESS_GUIDE.md](docs/PROCESS_GUIDE.md#11-administrator-processes).
+
 Panelytics ships as **one container image**: Spring Boot serves the React
 frontend and the `/api` endpoints from the same origin. Everything is
 configured through environment variables, and the image holds no secrets.
@@ -46,7 +50,7 @@ The login locks an account for 15 minutes after 5 consecutive failures. To
 remove someone's access, take their entry out of `PANELYTICS_USERS` and
 restart the app.
 
-This is an interim login. The architecture plan's Phase 5 replaces it with
+This is an interim login. [docs/ROADMAP.md](docs/ROADMAP.md) (phase 5) replaces it with
 Azure AD / Entra ID single sign-on.
 
 ## 3. Configuration
@@ -62,7 +66,7 @@ Azure AD / Entra ID single sign-on.
 | `PANELYTICS_SESSION_TIMEOUT` | no | Idle session timeout (default `2h`). |
 | `PANELYTICS_CORS_ALLOWED_ORIGINS` | no | Only if a frontend on another origin calls this API. Not needed for the packaged image. |
 | `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN` | no | Only for "Fetch TechEd from Zoho". Without them that option fails with a clear message; everything else works. |
-| `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD` | no | See "Database" below. |
+| `SPRING_DATASOURCE_URL` / `_USERNAME` / `_PASSWORD` | no | PostgreSQL connection. See [Database](#database) below. Unset = in-memory H2. |
 
 Treat `PANELYTICS_USERS` and the `ZOHO_*` values as secrets: in Azure, store
 them in Key Vault and reference them from the App Service settings. Never put
@@ -121,6 +125,31 @@ To take it down, **Suspend** or **Delete** the service in Render. Removing
 about 15 minutes idle: the next visit takes about a minute, and the upload and
 sign-ins are lost.
 
+## Database
+
+By default the app uses an **in-memory H2 database** that is emptied on every restart. Today
+it holds only self-registered accounts: Excel uploads are never written to it.
+
+**PostgreSQL** is the store for anything that must survive a restart: self-registered
+accounts now, and API-mode data and report history once they are built
+([docs/ROADMAP.md](docs/ROADMAP.md)). To switch, set three variables; nothing else changes:
+
+```
+SPRING_DATASOURCE_URL=jdbc:postgresql://<host>:5432/panelytics
+SPRING_DATASOURCE_USERNAME=<user>
+SPRING_DATASOURCE_PASSWORD=<password>      # a secret: Key Vault in Azure
+```
+
+On startup Flyway creates or upgrades the schema. It picks the migration folder that matches
+the database (`classpath:db/{vendor}`): `db/h2/` for H2 and `db/postgresql/` for PostgreSQL.
+The two folders hold the same versions with dialect differences only, so **a new migration
+must be added to both, with the same version number**, and a migration already applied to a
+real database must never be edited. The PostgreSQL edition was checked against PostgreSQL 16
+on 23 Dec 2026: all migrations applied and self-registration stored and signed in.
+
+In Azure use Azure Database for PostgreSQL (flexible server) with TLS on
+(`?sslmode=require` on the URL), a dedicated database user, and backups enabled.
+
 ## What the app enforces
 
 - Every `/api/**` endpoint requires a signed-in session; an unauthenticated
@@ -143,11 +172,9 @@ sign-ins are lost.
 - **Uploads are shared by all users.** `ExcelUploadStore` holds one workbook
   for the whole process, by product decision. If two people upload, the second
   upload replaces the first for everyone.
-- **Database.** The default is in-memory H2, which is fine today because
-  nothing is stored in the database yet (Phase 4). The Flyway migration
-  `V1__init.sql` uses H2/MySQL `AUTO_INCREMENT` syntax and **won't run on
-  PostgreSQL**. Pointing `SPRING_DATASOURCE_URL` at Postgres needs a
-  Postgres-compatible migration first.
+- **Database.** With the default in-memory H2, self-registered accounts are
+  lost on restart. Use PostgreSQL ([Database](#database)) wherever registration
+  is on or data must persist.
 - **Memory.** Size the container for at least 1 GB. Apache POI reads the whole
   workbook into memory, and the JVM uses 75% of the container's memory limit
   by default. Override the JVM flags with `JAVA_TOOL_OPTIONS`, as `render.yaml` does.

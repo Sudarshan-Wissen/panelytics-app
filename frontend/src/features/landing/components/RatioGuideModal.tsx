@@ -1,3 +1,10 @@
+/**
+ * Ratio Guide: a read-only reference to how every number in the Panel Stats or Recruiter Stats
+ * table is worked out, plus the variables a custom column formula can use. The wording was read
+ * back off the backend that computes each figure; keep it in step with docs/FUNCTIONAL_SPEC.md.
+ * Also exports the small helpers (Escape handling, icons, variable list) shared with
+ * CustomColumnModal.
+ */
 import { useEffect } from 'react';
 import type { CustomRatioScope } from '../../../utils/customRatio';
 import styles from './RatioGuideModal.module.css';

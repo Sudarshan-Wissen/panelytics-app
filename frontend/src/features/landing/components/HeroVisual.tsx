@@ -1,3 +1,7 @@
+/**
+ * Decorative product preview beside the Home hero. Its panelists and figures are illustrative
+ * constants, not data from the API.
+ */
 import { useState } from 'react';
 import styles from './HeroVisual.module.css';
 

@@ -1,3 +1,6 @@
+/**
+ * Custom column builder for the Panel Stats and Recruiter Stats tables (see the component doc below).
+ */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   SAMPLE_VARS_BY_SCOPE,

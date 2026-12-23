@@ -1,3 +1,6 @@
+/**
+ * Light/dark switch. The choice is stored by ThemeProvider (localStorage key panelytics-theme).
+ */
 import { useTheme } from '../../../hooks/use-theme';
 import { Button } from '../../../components/ui/button';
 import styles from './ThemeToggle.module.css';

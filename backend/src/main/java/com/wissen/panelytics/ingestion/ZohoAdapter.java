@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Phase 4 (panelytics_production_architecture_plan.md §7) — TechEd decisions live from
+ * Phase 4 (docs/ROADMAP.md, phase 4) — TechEd decisions live from
  * Zoho Recruit's Applications API (docs/FUNCTIONAL_SPEC.md, "API mode sources"). Like
  * {@link ExcelUploadAdapter} it is built per run with that run's inputs: the candidate
  * emails to look up, plus the R1/R2-derived skill and TechEd-panelist maps that the
@@ -27,6 +27,10 @@ import java.util.Optional;
  * {@code Status_Updated_Time} (null if Zoho has none), and the panelist falls back to
  * "Unassigned TechEd panelist" when no R1/R2 row names one. Several applications for one
  * email are kept as separate rows; CandidateProfileBuilder flags conflicting decisions.
+ *
+ * <p>Live today only through Excel upload's "Fetch TechEd from Zoho" option, and nothing it
+ * fetches is stored. API-mode plug-in point: the scheduled ingestion job reuses it unchanged
+ * and persists its rows; that job and the ZOHO_* credentials are what activate it.
  */
 public class ZohoAdapter implements DataSourceAdapter {
 

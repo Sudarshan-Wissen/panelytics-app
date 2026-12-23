@@ -3,12 +3,12 @@
 Reference for the bundled sample workbook `sample_panel_stats.xlsx` (repo root, and copied to
 `backend/src/main/resources/sample/` so the dev dashboard is not empty at startup).
 
-**This is invented data.** Every candidate, panelist and recruiter in it is made up. It is shaped
+**This is invented data.** Every candidate, panelist and recruiter in it is made up: names are Marvel and DC comic characters and the clients are fictional companies (Stark Industries, Wayne Enterprises, Oscorp, LexCorp, Daily Planet), so nobody can mistake it for real data. It is shaped
 after the real Interview Ninja export (`Book 35.xlsx`) — same sheet names, same columns, same
 vocabulary, including the `Not Scheduled` placeholder and the inconsistent `TechEd`/`TechED`
 casing — so that code exercised against the sample behaves the same way against a real export.
 
-Regenerated 16 Dec 2026 by `data/generate_sample_workbook.py`, which is the only way it should be
+Regenerated 22 Dec 2026 (comic-character names; every figure unchanged from 16 Dec) by `data/generate_sample_workbook.py`, which is the only way it should be
 changed: it builds the data scenario-first and refuses to write anything if one of the behaviours
 listed under "Feature coverage" is no longer represented. The seed is fixed, so two runs produce
 the same file.

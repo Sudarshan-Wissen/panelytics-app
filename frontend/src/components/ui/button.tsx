@@ -1,3 +1,7 @@
+/**
+ * Shared Button primitive (Shadcn-style variants and sizes) styled by Button.module.css. Used by the
+ * theme toggle; most page buttons use their own CSS module classes.
+ */
 import { type ButtonHTMLAttributes, forwardRef } from 'react';
 import styles from './Button.module.css';
 

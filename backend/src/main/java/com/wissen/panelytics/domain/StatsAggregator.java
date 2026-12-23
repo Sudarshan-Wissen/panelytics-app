@@ -24,7 +24,7 @@ import java.util.Set;
  * grouped by (Panelist, Skill, Round); this version accepts any subset of
  * {PANELIST, SKILL, ROUND, DIRECTOR} so the same math backs both the
  * existing funnel table and the new Group By Director / Group By Skill
- * views, per panelytics_production_architecture_plan.md §5.
+ * views, per docs/archive/PRODUCTION_ARCHITECTURE_PLAN.md §5.
  *
  * <p>Funnel columns (clearedR2/clearedTechEd) only mean something when
  * ROUND is part of the grouping — null otherwise, matching the "—"

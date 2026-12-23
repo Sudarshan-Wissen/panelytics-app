@@ -23,12 +23,13 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler({IllegalArgumentException.class, DateTimeParseException.class})
     public ResponseEntity<Map<String, String>> badRequest(RuntimeException e) {
-        log.debug("Rejected request: {}", e.getMessage());
+        log.warn("Rejected request with 400: {}", e.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("message", "Invalid request: " + e.getMessage()));
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<Map<String, String>> tooLarge(MaxUploadSizeExceededException e) {
+        log.warn("Rejected upload with 413: larger than the configured multipart limit");
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
                 .body(Map.of("message", "The file is larger than the 25 MB upload limit."));
     }

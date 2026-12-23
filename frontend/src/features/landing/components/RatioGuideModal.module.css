@@ -52,8 +52,7 @@
   color: var(--brand-orange-text);
 }
 
-[data-theme="dark"] .icon,
-.dark .icon {
+[data-theme="dark"] .icon {
   color: var(--brand-orange);
 }
 
@@ -155,8 +154,7 @@
   align-self: flex-start;
 }
 
-[data-theme="dark"] .formulaExpr,
-.dark .formulaExpr {
+[data-theme="dark"] .formulaExpr {
   color: var(--primary);
 }
 
@@ -196,8 +194,7 @@
   border-radius: var(--radius-sm);
 }
 
-[data-theme="dark"] .varCode,
-.dark .varCode {
+[data-theme="dark"] .varCode {
   color: var(--primary);
 }
 
@@ -251,8 +248,7 @@
   border-color: var(--brand-navy);
 }
 
-[data-theme="dark"] .builderInput:focus,
-.dark .builderInput:focus {
+[data-theme="dark"] .builderInput:focus {
   border-color: var(--brand-orange);
 }
 

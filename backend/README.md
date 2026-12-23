@@ -1,58 +1,38 @@
 # panelytics-backend
 
-Java 21 + Spring Boot 3 backend for Panelytics, implementing Phase 0–2 of
-`panelytics_production_architecture_plan.md`: a framework-free, tested
-domain core; Excel ingestion behind a swappable adapter interface; a
-Postgres-backed (H2 for local dev) persistence layer; and a REST API
-serving the funnel table, Group By Director/Skill, YTD/QTD/YTY, and the
-Pending-interviews view.
+Java 21 + Spring Boot 3.3 backend for Panelytics: a framework-free, tested domain core
+(`domain/`) holding every business rule; Excel ingestion behind a swappable adapter
+interface, with an optional Zoho Recruit lookup for TechEd; a persistence layer ready for
+API-mode data (H2 in memory by default, PostgreSQL in production); and the REST API behind
+the dashboard.
 
-## What's fully implemented and verified
+**Audience:** backend engineers. The [master document](../README.md) lists every other
+document. Business rules are defined in [docs/FUNCTIONAL_SPEC.md](../docs/FUNCTIONAL_SPEC.md);
+the architecture, where each rule lives and the API-mode plug-in points are in
+[docs/TECHNICAL_DESIGN.md](../docs/TECHNICAL_DESIGN.md).
 
-Everything under `src/main/java/com/wissen/panelytics/domain/` has **zero
-dependencies outside the JDK** and is covered by the JUnit tests under
-`src/test`. This is the highest-value, correctness-critical part of the
-whole system — the rules that decide whether a panelist looks "Strong" or
-"Miscalibrated" — and it's the part most worth trusting.
+## Verified
 
-It's also the part that could actually be compiled and run in the sandbox
-this was built in, which has no route to Maven Central (confirmed: a
-direct `curl` to `repo.maven.apache.org` returns 403). A dependency-free
-smoke test exercising this exact code — round detection, result mapping,
-the Pending/Rejected split, and a full aggregation matching the sample
-dataset used to visually test the frontend earlier in this project — was
-compiled with plain `javac` and run with plain `java`, no Maven, no
-Spring, no JUnit jar. All 22 checks passed. See the project's chat history
-for the transcript; the equivalent, idiomatic JUnit 5 version of those same
-checks lives in `src/test/java/com/wissen/panelytics/domain/` and will run
-via `mvn test` anywhere with normal internet access.
+`mvn test` passes: **164 tests, 0 failures** (23 Dec 2026). They cover:
 
-## Full build verified (7 Oct 2026)
+- the domain rules (`FinalOutcomeResolver`, `PassRateBenchmark`, `VerdictScorer`,
+  `StatsAggregator`, `RecruiterStatsAggregator` and the parsing helpers), each with its
+  own test class;
+- `PanelStatsRegressionTest`, which pins every panel number for the bundled sample
+  workbook against `src/test/resources/regression/panel-stats-golden.json`;
+- `SampleWorkbookCoverageTest`, which checks the sample still exercises every feature;
+- ingestion, with Zoho stood up as a local OkHttp `MockWebServer` (no test calls Zoho);
+- sign-in and security rules (`SecurityConfigTest`) and the API DTOs.
 
-`mvn clean test` now runs end to end with real Maven Central access: the
-whole backend compiles (ingestion, persistence, service, API) and **60 JUnit
-tests pass**. The app was also run (`mvn spring-boot:run`) and exercised
-over HTTP with the sample workbook: upload, `/api/stats` for every Group By,
-and `/api/pending`. See `docs/IMPLEMENTATION_PLAN.md` for what each step
-verified.
+The PostgreSQL migrations were run against PostgreSQL 16 on 23 Dec 2026 (see
+[DEPLOYMENT.md](../DEPLOYMENT.md#database)).
 
-Business rules follow `docs/FUNCTIONAL_SPEC.md`. The ones added for it, all
-pure `domain/` classes with their own tests:
-
-- `FinalOutcomeResolver` — TechEd always final when present; R2 fallback off
-  by default (`FinalSelectSettings`); an R2 pass with no TechEd yet is Pending.
-- `PassRateBenchmark` — PRMedian per round (median Pass Rate of panelists
-  with ≥ 5 interviews in that round) and the interview-weighted row deviation.
-- `VerdictScorer` — the 40/25/25/10 composite behind the Panel Score, plus the
-  Low-sample gate. Computed server-side so a future report shows the same score.
-  It returns a number and a `ScoreStatus` (SCORED / LOW_SAMPLE /
-  INSUFFICIENT_DATA) describing the data; there are deliberately no Good/OK/Bad
-  bands (product decision, 16 Dec 2026).
-- `StatsAggregator` — per-round final outcomes and cleared-next counts
-  (`RoundBreakdown`), distinct panels per row and per skill.
-
-`smoke/SmokeTest.java` is stale: it predates the `resultLabel` field on
-`InterviewRow` and no longer compiles. The JUnit suite supersedes it.
+```bash
+mvn test                                          # everything
+mvn test -Dtest=RoundDetectorTest                 # one class
+mvn test -Dtest=RoundDetectorTest#methodName      # one method
+mvn test -Dtest=PanelStatsRegressionTest -Dregression.record=true   # re-record after a deliberate panel change; review the diff
+```
 
 ## Running it
 
@@ -66,9 +46,15 @@ Starts on `http://localhost:8080` with the `dev` profile
 `http://localhost:5173`). `pom.xml` turns that profile on for
 `spring-boot:run` only; the packaged jar runs with the production defaults in
 `application.yml`. The database is in-memory H2 (schema from
-`src/main/resources/db/migration/`, run by Flyway on startup), and nothing
-persists across restarts. `V1__init.sql` is not PostgreSQL-compatible yet; see
-`DEPLOYMENT.md`.
+`src/main/resources/db/h2/`, run by Flyway on startup), and nothing
+persists across restarts. Set `SPRING_DATASOURCE_URL`/`_USERNAME`/`_PASSWORD` to use
+PostgreSQL instead; Flyway then runs `db/postgresql/` (see `DEPLOYMENT.md`).
+
+**Logging.** `INFO` in production, `DEBUG` for `com.wissen.panelytics` in dev. Each API
+request logs its parameters, row count and duration at `DEBUG`; uploads, the default
+workbook, Zoho runs, sign-in outcomes, lockouts, registrations and rejected requests log at
+`INFO`/`WARN`. Logs never contain candidate or panelist names or emails, usernames,
+passwords, tokens or file contents.
 
 ## Sign-in
 
@@ -112,7 +98,7 @@ the rules above.
 | `GET` | `/api/pending` | Candidates with no final outcome yet, with the panelist who passed them in their latest round, the last round passed and days waiting — longest wait first. |
 | `GET` | `/api/recruiters/stats` | The Recruiters tab: one row per recruiter (`Scheduled By` on the candidate's earliest R1, worked out over all loaded data; the export's `Not Scheduled` counts as no recruiter), with candidates, interviews (R1/R2/TechEd), per-candidate R1/R2/TechEd clear rates, Selected/Rejected/Pending, `conversionRatePct`, `interviewsPerHire` (Interviews ÷ Selected, a plain ratio, null when nobody was selected), the five Final Status counts (`statusJoined`, `statusDroppedAfterSelect`, `statusDocumentMismatch`, `statusRejected`, `statusInProgress`, with `finalStatusAvailable`), top drop-off and recruiter mismatches. Same `period`/`from`/`to`/`includePending`/`r2Fallback`/`finalStatusJoined` params and defaults as `/api/stats`. See `docs/PRD_RECRUITER_ANALYSIS.md`. |
 | `GET` | `/api/recruiters/candidates` | The candidates behind one recruiter row (row expansion). `recruiter` is required (a row's `recruiter`, matched ignoring case, or `Unassigned`); same period and final-select params. |
-| `GET` / `POST` | `/api/directors`, `/api/directors/mapping` | Legacy admin endpoints. Not part of the agreed design: director mapping will come from a director API; until then every panelist is "Unassigned". |
+| `GET` / `POST` | `/api/directors`, `/api/directors/mapping` | Dormant plug-in point for the director API: no screen uses them yet, and every panelist is "Unassigned" until that API exists. |
 
 **Excel upload is session-based, not persisted.** `/api/uploads` parses the
 workbook and holds the rows in an in-memory `ExcelUploadStore` singleton —
@@ -158,25 +144,17 @@ Without them the app starts normally and a Zoho TechEd lookup fails with "Zoho c
 are not configured". Other `panelytics.zoho.*` keys (base URLs, timeouts, page size, email
 batch size, 429 retries, refresh skew) have defaults in `ZohoProperties`.
 
-## Not built yet (by design — see the architecture plan's phasing)
+## Not built yet
 
-- Report generation (PDF/Excel) and the monthly scheduled email — Phase 3.
-- API-mode ingestion (Phase 4, `docs/FUNCTIONAL_SPEC.md`): R1/R2 from the
-  weekly Interview Ninja Excel report emailed to a Panelytics mailbox (there
-  is no Interview Ninja API — `InterviewNinjaAdapter` should become an
-  email-attachment adapter) and a director API. `InterviewNinjaAdapter` is
-  still a stub that throws `UnsupportedOperationException` until the open
-  decisions in the spec are answered; TechEd from Zoho is built (above). Nothing else in the codebase needs to
-  change when that happens — that's the point of the `DataSourceAdapter`
-  interface.
-- Azure AD / Entra ID SSO (replacing the interim `PANELYTICS_USERS` login),
-  observability, a deployment pipeline — Phase 5. CI (build + test only) is in
-  `.github/workflows/ci.yml`.
+See [docs/ROADMAP.md](../docs/ROADMAP.md). In short:
 
-## Next concrete step
-
-1. Point `application.yml` at a real Postgres instance and re-run the
-   Flyway migration against it.
-2. Once the spec's open decisions are answered (mailbox access, director API,
-   weekly report format), build API-mode ingestion — see
-   `docs/IMPLEMENTATION_PLAN.md`, "Not in this plan".
+- **Scheduled panel report emails** (weekly or monthly, configurable) and report download —
+  phase 3. The `distribution_lists` and `report_runs` tables already exist.
+- **API-mode ingestion stored in PostgreSQL** — phase 4. R1/R2 from the weekly Interview
+  Ninja report email (`InterviewNinjaAdapter`, still a stub), TechEd from Zoho on a schedule
+  (`ZohoAdapter`, already working), director mapping from the director API. These plug into
+  the `DataSourceAdapter` interface and the existing persistence layer; the services' database
+  fallback serves stored rows with no further change. [docs/TECHNICAL_DESIGN.md](../docs/TECHNICAL_DESIGN.md) §8
+  lists every plug-in point and what activates it.
+- **Entra ID single sign-on**, monitoring, a deployment pipeline — phase 5. CI (build and
+  test) is in `.github/workflows/ci.yml`.

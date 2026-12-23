@@ -1,3 +1,7 @@
+/**
+ * Sign-in page (/login) and the brand panel it shares with RegisterPage. Interim username/password
+ * login against PANELYTICS_USERS until Entra ID SSO (Phase 5).
+ */
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, type Location } from 'react-router-dom';
 import { ApiError } from '../api/client';

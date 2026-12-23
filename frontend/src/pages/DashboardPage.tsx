@@ -1,3 +1,8 @@
+/**
+ * Dashboard (/dashboard): data source bar and upload, Group By / period filters, KPI cards, and the
+ * three tabs (Panel Stats, Recruiter Stats, Pending Candidates). It owns the fetching and the
+ * filter state; the tables only format what the API returns.
+ */
 import {
   useCallback,
   useEffect,
@@ -50,9 +55,13 @@ export function DashboardPage() {
   // docs/FUNCTIONAL_SPEC.md: pending candidates are excluded from Hit Ratio unless the user opts in.
   const [includePending, setIncludePending] = useState(false);
 
-  // Data Ingestion Toggle state: 'api' | 'file'
+  // Ingestion source. 'file' (Excel upload) is the only working path today. 'api' is the hook for
+  // Phase 4 API mode (Interview Ninja mailbox + Zoho + director API, docs/FUNCTIONAL_SPEC.md): the
+  // toggle, source bar and error state are built so the live feed can be plugged in without UI
+  // work. Selecting it changes only this bar for now; the data still comes from /api/stats.
   const [ingestionMode, setIngestionMode] = useState<'api' | 'file'>('file');
-  // API Health status: 'connected' | 'error' | 'syncing'
+  // Health of that live feed: 'connected' | 'error' | 'syncing'. Dormant until API mode exists;
+  // set only by the "Test error state" / "Retry connection" preview below.
   const [apiStatus, setApiStatus] = useState<'connected' | 'error' | 'syncing'>('connected');
   // File state
   const [uploadedFile, setUploadedFile] = useState<UploadedFileMeta | null>(null);
@@ -62,7 +71,7 @@ export function DashboardPage() {
   const [showUpload, setShowUpload] = useState(false);
 
   // Sheet names the backend needs to locate the two tabs inside the workbook.
-  // Defaults match the sample workbook (Book 35.xlsx) used to exercise this locally.
+  // Defaults match the Interview Ninja export and the bundled sample workbook (sheets R1_R2, TechEd).
   const [r1r2Sheet, setR1r2Sheet] = useState('R1_R2');
   const [techEdSheet, setTechEdSheet] = useState('TechEd');
   // TechEd source for this upload: the TechEd sheet (off) or Zoho Recruit (on).
@@ -128,8 +137,9 @@ export function DashboardPage() {
         }
         setHasLiveData(true);
       })
-      .catch(() => {
+      .catch((err) => {
         // Nothing loaded is the normal empty state; a real outage surfaces on the next stats call.
+        if (import.meta.env.DEV) console.warn('[Panelytics] Could not read the current workbook', err);
       });
     return () => {
       cancelled = true;
@@ -323,6 +333,8 @@ export function DashboardPage() {
     document.getElementById(`tab-${id}`)?.focus();
   };
 
+  // API mode preview: "Test error state" shows how the page degrades when the live feed is down
+  // (falls back to Excel upload), and "Retry connection" restores it. Hooks for Phase 4 API mode.
   const triggerApiError = () => {
     setApiStatus('error');
     setIngestionMode('file');

@@ -17,8 +17,7 @@
   transition: transform var(--transition-smooth), box-shadow var(--transition-smooth), border-color var(--transition-smooth);
 }
 
-[data-theme="dark"] .visualCard,
-.dark .visualCard {
+[data-theme="dark"] .visualCard {
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4),
               0 0 90px rgba(79, 117, 200, 0.12);
 }
@@ -30,8 +29,7 @@
   transform: translateY(-3px);
 }
 
-[data-theme="dark"] .visualCard:hover,
-.dark .visualCard:hover {
+[data-theme="dark"] .visualCard:hover {
   border-color: var(--border);
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5),
               0 0 80px rgba(79, 117, 200, 0.15);
@@ -188,8 +186,7 @@
   color: var(--brand-navy);
 }
 
-[data-theme="dark"] .metricScore,
-.dark .metricScore {
+[data-theme="dark"] .metricScore {
   color: var(--primary);
 }
 

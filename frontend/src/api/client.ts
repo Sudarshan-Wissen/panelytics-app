@@ -132,7 +132,9 @@ export async function register(email: string, password: string): Promise<void> {
 
 /** POSTs /api/auth/logout. The session is gone afterwards either way, so errors are not surfaced. */
 export async function logout(): Promise<void> {
-  await send('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
+  await send('/api/auth/logout', { method: 'POST' }).catch((err) => {
+    if (import.meta.env.DEV) console.warn('[Panelytics] Sign-out request failed', err);
+  });
 }
 
 /**
@@ -203,7 +205,7 @@ export interface RowDetailsQuery {
   round?: string | null;
 }
 
-/** GETs /api/stats/rows — the individual interviews behind one aggregated row (row-expansion drill-down, VERDICT_TABLE_SPEC.md §2). */
+/** GETs /api/stats/rows — the individual interviews behind one aggregated row (row-expansion drill-down, docs/archive/VERDICT_TABLE_SPEC.md §2). */
 export async function fetchRowDetails(query: RowDetailsQuery): Promise<InterviewDetailResponse[]> {
   const params = new URLSearchParams();
   if (query.from) params.set('from', query.from);

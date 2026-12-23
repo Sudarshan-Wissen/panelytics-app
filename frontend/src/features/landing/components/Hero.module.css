@@ -14,8 +14,7 @@
     radial-gradient(circle at 50% 65%, rgba(26, 45, 88, 0.08) 0%, transparent 50%);
 }
 
-[data-theme="dark"] .heroSection,
-.dark .heroSection {
+[data-theme="dark"] .heroSection {
   background: radial-gradient(circle at 50% 15%, rgba(255, 126, 62, 0.1) 0%, transparent 50%),
     radial-gradient(circle at 50% 65%, rgba(79, 117, 200, 0.14) 0%, transparent 55%);
 }
@@ -48,8 +47,7 @@
   box-shadow: var(--shadow-xs);
 }
 
-[data-theme="dark"] .pillBadge,
-.dark .pillBadge {
+[data-theme="dark"] .pillBadge {
   color: var(--brand-orange-text);
   background-color: rgba(212, 95, 32, 0.16);
   border-color: rgba(212, 95, 32, 0.35);
@@ -61,8 +59,7 @@
   color: var(--brand-orange-text);
 }
 
-[data-theme="dark"] .sparkleIcon,
-.dark .sparkleIcon {
+[data-theme="dark"] .sparkleIcon {
   color: var(--brand-orange-text);
 }
 
@@ -85,8 +82,7 @@
   background-clip: text;
 }
 
-[data-theme="dark"] .gradientText,
-.dark .gradientText {
+[data-theme="dark"] .gradientText {
   background: linear-gradient(135deg, #709BF7 0%, var(--brand-orange) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -137,8 +133,7 @@
   box-shadow: var(--shadow-md);
 }
 
-[data-theme="dark"] .primaryCta:hover,
-.dark .primaryCta:hover {
+[data-theme="dark"] .primaryCta:hover {
   background-color: #3b5fa8;
 }
 

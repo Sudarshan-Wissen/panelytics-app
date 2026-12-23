@@ -1,4 +1,4 @@
-import type { AggregatedRowResponse, GroupDimension } from '../api/types';
+import type { GroupDimension } from '../api/types';
 
 /**
  * Shared between DashboardPage (filter bar + KPI cards) and ResultsGrid (the ag-Grid-powered
@@ -120,20 +120,4 @@ export function recentQuarters(count: number, today: Date = new Date()): string[
     }
   }
   return out;
-}
-
-/** Interview-weighted average of `pick(row)` across `rows`, ignoring rows with no interviews or a null value. */
-export function weightedAverage(
-  rows: AggregatedRowResponse[],
-  pick: (row: AggregatedRowResponse) => number | null
-): number | null {
-  let weightedSum = 0;
-  let weightTotal = 0;
-  for (const row of rows) {
-    const value = pick(row);
-    if (value === null || row.interviews === 0) continue;
-    weightedSum += value * row.interviews;
-    weightTotal += row.interviews;
-  }
-  return weightTotal === 0 ? null : weightedSum / weightTotal;
 }

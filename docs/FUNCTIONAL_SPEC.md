@@ -1,6 +1,8 @@
 # Panelytics — Functional Specification
 
-Oct 7, 2026 · Sudarshan Garg
+Oct 7, 2026 · Sudarshan Garg · **Updated:** 23 Dec 2026
+
+**Audience:** product owner, reviewers and engineers. The source of truth for product behaviour. Start at the [master document](../README.md) for the document map; [PROCESS_GUIDE.md](PROCESS_GUIDE.md) explains the same features as step-by-step instructions for users.
 
 Live version: [Panelytics — Functional Specification](https://claude.ai/code/artifact/6bbec02d-d732-4bfd-9448-995c6f444b8a). This file is a copy of it; if the two differ, the live version wins.
 
@@ -219,7 +221,7 @@ Of this panelist's passes, the share later rejected. It always equals 100 − Hi
 | --- | --- | --- |
 | Total Interviews | Sum of Interviews over all rows | — |
 | Overall Pass Rate | Total Passes ÷ Total Interviews | Shows "X of Y passed" |
-| Overall Hit Ratio | Total Selected ÷ total resolved passes (pending added when the toggle is on), so it reads the same in every Group By view | 50% or more: Strong; 30–49.9%: Watch; under 30%: Miscalibrated |
+| Overall Hit Ratio | Total Selected ÷ total resolved passes (pending added when the toggle is on), so it reads the same in every Group By view | Shows "X selected of Y resolved". No Strong / Watch label, in line with the Panel Score having none |
 | Panelists, Skills, Rounds or Directors | Number of rows | — |
 
 ### Worked example
@@ -323,7 +325,7 @@ Panelist C from the ratios example takes R1 only: 12 interviews, 6 passes, Pass 
 
 Panelist A (10% against the same 50% median, Deviation −40 pp) scores 100 − (40 ÷ 50 × 100) = 20 on Calibration. With everything else equal to C, that takes 20 points off, and A's score drops to 56. A's Hit Ratio and Downstream then decide whether A falls further.
 
-The weights are a proposal from VERDICT\_TABLE\_SPEC.md §3 and have not been validated against hiring outcomes. That is part of why the score is reported without a label: it is a summary of four numbers, and someone who knows the bench should read it alongside those four before it drives a scheduling or feedback decision.
+The weights are a proposal from the early results-table design ([archive/VERDICT\_TABLE\_SPEC.md](archive/VERDICT_TABLE_SPEC.md) §3) and have not been validated against hiring outcomes. That is part of why the score is reported without a label: it is a summary of four numbers, and someone who knows the bench should read it alongside those four before it drives a scheduling or feedback decision.
 
 ## Custom ratio formulas
 
@@ -481,7 +483,7 @@ It follows the same Time Period filter and sorts by Days waiting, longest first.
 
 ## Recruiter analysis
 
-The Recruiters tab shows each recruiter's hiring funnel. It was added on 14 Dec 2026 and does not change any panel rule, number or view; the full requirements are in docs/PRD\_RECRUITER\_ANALYSIS.md.
+The Recruiter Stats tab shows each recruiter's hiring funnel. It was added on 14 Dec 2026 and does not change any panel rule, number or view; the full requirements are in docs/PRD\_RECRUITER\_ANALYSIS.md.
 
 ### Attribution
 
@@ -515,7 +517,7 @@ Rates are rounded to one decimal place and show "—" when their denominator is 
 
 ### Final Status groups
 
-The source sheet carries many wordings, and more will appear over time. Recruiter analysis funnels them into five groups by keyword, ignoring case; anything unrecognised falls into "In progress" rather than being dropped. This grouping is used **only** on the Recruiters tab — panel analytics still reads Final Status through the unchanged "contains Joined means Selected" rule.
+The source sheet carries many wordings, and more will appear over time. Recruiter analysis funnels them into five groups by keyword, ignoring case; anything unrecognised falls into "In progress" rather than being dropped. This grouping is used **only** on the Recruiter Stats tab — panel analytics still reads Final Status through the unchanged "contains Joined means Selected" rule.
 
 | Group | Matches | Wordings seen so far |
 | --- | --- | --- |
@@ -527,15 +529,15 @@ The source sheet carries many wordings, and more will appear over time. Recruite
 
 A row with no Final Status counts in none of them. When no loaded TechEd row carries a Final Status at all — TechEd from Zoho, or a sheet without the column — the five counts are all zero and the tab says so, rather than implying nothing happened.
 
-### Recruiters tab
+### Recruiter Stats tab
 
-A third tab next to Results and Pending candidates. Group By is hidden on this tab; Time Period and Include pending apply. The KPI cards show Recruiters, Candidates, Interviews (with the R1 / R2 / TechEd split and the overall Interviews per Hire, total interviews ÷ total Selected) and Overall Conversion Rate. The grid has one row per recruiter, most candidates first and Unassigned always last, with search, sorting and paging.
+The second of the three tabs (Panel Stats, Recruiter Stats, Pending Candidates). Group By is hidden on this tab; Time Period and Include pending apply. The KPI cards show Recruiters, Candidates, Interviews (with the R1 / R2 / TechEd split and the overall Interviews per Hire, total interviews ÷ total Selected) and Overall Conversion Rate. The grid has one row per recruiter, most candidates first and Unassigned always last, with search, sorting and paging.
 
 Its columns are Recruiter, Candidates, Interviews, R1 Clear Rate, Conversion Rate, Interviews per Hire and Top Drop-off (22 Dec 2026). R2 Clear Rate, TechEd Clear Rate, Selected and Pending were columns until then and were taken out to keep the table to a normal desktop width; they are in the row's funnel breakdown, Selected and Pending are also in the Conversion Rate cell's hover text, and any of them can be added back as a custom ratio column. Expanding a recruiter shows a funnel table (R1, R2, TechEd, Final) and the candidate list with each candidate's round results, final outcome and mismatch flag. The backend serves `GET /api/recruiters/stats` and `GET /api/recruiters/candidates`.
 
 ## Known gaps and open product decisions
 
-The product decisions in this document are settled. Items 1–14 and 16 were built and verified on 7 Oct 2026 (see docs/IMPLEMENTATION\_PLAN.md). Item 15 waits on the open decisions below.
+The product decisions in this document are settled. Items 1–14 and 16 were built and verified on 7 Oct 2026 (see [archive/IMPLEMENTATION\_PLAN.md](archive/IMPLEMENTATION_PLAN.md)). Item 15 waits on the open decisions below.
 
 ### Changes built
 
@@ -566,7 +568,7 @@ The product decisions in this document are settled. Items 1–14 and 16 were bui
 | 2 | What are the director API's endpoint, fields and authentication? | Team that owns the director data |
 | 3 | What is the exact weekly report format (sheet and column names), what day does it arrive, and who is alerted if it does not? | Interview Ninja team |
 
-This document is the source of truth for product behaviour. It is kept in the repository as docs/FUNCTIONAL\_SPEC.md, and the PRD, design documents, CLAUDE.md and VERDICT\_TABLE\_SPEC.md point to it. The code matches this document except for item 15.
+This document is the source of truth for product behaviour. It is kept in the repository as docs/FUNCTIONAL\_SPEC.md, and the PRDs, the technical design, the process guide and CLAUDE.md point to it. The code matches this document except for item 15. What comes next (report emails, API mode stored in PostgreSQL, single sign-on) is in [ROADMAP.md](ROADMAP.md).
 
 ## Glossary
 
@@ -585,8 +587,8 @@ This document is the source of truth for product behaviour. It is kept in the re
 | Next gate | The round after this one: R2 after R1, TechEd after R2, the final outcome after TechEd |
 | R2 fallback | Optional rule that treats R2 as final when there is no TechEd decision; off by default |
 | Panel Score | The 0–100 composite score, reported without any band or label |
-| Low sample | A row with fewer than 5 interviews; its band is withheld |
+| Low sample | A row with fewer than 5 interviews; its Panel Score is marked "low sample" |
 | Recruiter | The `Scheduled By` value on a candidate's earliest R1; credited with all the candidate's interviews and their outcome |
 | Conversion Rate | Of a recruiter's resolved candidates, the share Selected |
 
-Sources: `backend/.../domain/` (RoundDetector, ResultMapper, FinalOutcomeResolver, StatsAggregator, NextGateResolver), `frontend/src/pages/ResultsGrid.tsx`, `frontend/src/pages/DashboardPage.tsx`, `frontend/src/utils/customRatio.ts`, VERDICT\_TABLE\_SPEC.md, branch feature-grid-ui-changes. This document was drafted with AI help from the code; a Wissen reviewer should validate it before it is shared.
+Sources: `backend/.../domain/` (RoundDetector, ResultMapper, FinalOutcomeResolver, StatsAggregator, PassRateBenchmark, VerdictScorer, NextGateResolver, RecruiterStatsAggregator), `frontend/src/pages/ResultsGrid.tsx`, `RecruiterGrid.tsx`, `DashboardPage.tsx`, `frontend/src/utils/customRatio.ts`. Where each rule lives in the code is listed in [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md#41-where-each-rule-lives). This document was drafted with AI help from the code; a Wissen reviewer should validate it before it is shared.

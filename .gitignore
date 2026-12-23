@@ -13,3 +13,6 @@ backend/src/main/resources/static/
 # Logs and editor lock files
 *.log
 ~$*
+
+# Editor design-hook caches (impeccable plugin), never part of the app
+.impeccable/

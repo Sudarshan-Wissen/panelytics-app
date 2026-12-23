@@ -8,11 +8,15 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Stored interviews: the database path StatsService falls back to when no Excel upload is
+ * loaded. Empty until API-mode ingestion writes to it (the plug-in point for stored API data).
+ */
 public interface InterviewRepository extends JpaRepository<InterviewEntity, Long> {
 
     /**
      * The one query every date-range view (current filters, YTD, QTD, YTY)
-     * ultimately calls, per panelytics_production_architecture_plan.md §5 —
+     * ultimately calls, per docs/archive/PRODUCTION_ARCHITECTURE_PLAN.md §5 —
      * a plain BETWEEN on interview_date, with the StatsAggregator doing the
      * actual rollup in Java rather than in SQL for v1 (simplest correct
      * thing; move the GROUP BY into SQL if/when row volume makes the

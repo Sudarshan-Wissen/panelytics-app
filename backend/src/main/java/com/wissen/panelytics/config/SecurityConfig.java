@@ -242,13 +242,17 @@ public class SecurityConfig {
         public Authentication authenticate(Authentication authentication) {
             String username = authentication.getName();
             if (limiter.isLocked(username)) {
+                log.info("Sign-in refused: account is locked out");
                 throw new LockedException("Account temporarily locked");
             }
             try {
                 Authentication result = delegate.authenticate(authentication);
                 limiter.recordSuccess(username);
+                // Usernames are email addresses, so sign-in events are logged without them.
+                log.info("Sign-in succeeded");
                 return result;
             } catch (BadCredentialsException e) {
+                log.info("Sign-in failed: bad credentials");
                 if (limiter.recordFailure(username)) {
                     log.warn("An account was locked for {} after repeated failed sign-ins", limiter.lockoutDuration());
                 }

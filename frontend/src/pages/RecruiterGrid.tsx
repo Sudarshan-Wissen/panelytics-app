@@ -1,3 +1,7 @@
+/**
+ * Recruiter Stats table (ag-Grid), built on ResultsGrid's theme and CSS so the two tabs look the
+ * same. Metrics come from /api/recruiters/*; the grid only formats them.
+ */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AgGridReact } from 'ag-grid-react';
 import type { CustomCellRendererProps, CustomHeaderProps } from 'ag-grid-react';

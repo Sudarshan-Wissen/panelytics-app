@@ -5,6 +5,8 @@ import com.wissen.panelytics.api.dto.RecruiterRowResponse;
 import com.wissen.panelytics.domain.model.FinalSelectSettings;
 import com.wissen.panelytics.service.PeriodResolver;
 import com.wissen.panelytics.service.RecruiterStatsService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -23,6 +25,8 @@ import java.util.List;
 @RestController
 public class RecruiterController {
 
+    private static final Logger log = LoggerFactory.getLogger(RecruiterController.class);
+
     private final RecruiterStatsService recruiterStatsService;
 
     public RecruiterController(RecruiterStatsService recruiterStatsService) {
@@ -38,10 +42,14 @@ public class RecruiterController {
             @RequestParam(defaultValue = "false") boolean r2Fallback,
             @RequestParam(defaultValue = "true") boolean finalStatusJoined
     ) {
-        LocalDate[] range = resolveRange(from, to, period);
-        return recruiterStatsService.getRecruiterStats(range[0], range[1],
+        long started = System.nanoTime();
+        PeriodResolver.Period range = PeriodResolver.resolve(from, to, period, LocalDate.now());
+        List<RecruiterRowResponse> response = recruiterStatsService.getRecruiterStats(range.from(), range.to(),
                         new FinalSelectSettings(r2Fallback, finalStatusJoined), includePending)
                 .stream().map(RecruiterRowResponse::from).toList();
+        log.debug("GET /api/recruiters/stats {}..{} includePending={} -> {} recruiters in {} ms",
+                range.from(), range.to(), includePending, response.size(), StatsController.elapsedMs(started));
+        return response;
     }
 
     /**
@@ -60,26 +68,15 @@ public class RecruiterController {
         if (recruiter == null || recruiter.isBlank()) {
             throw new IllegalArgumentException("recruiter is required");
         }
-        LocalDate[] range = resolveRange(from, to, period);
-        return recruiterStatsService.getRecruiterCandidates(range[0], range[1], recruiter,
-                        new FinalSelectSettings(r2Fallback, finalStatusJoined))
+        long started = System.nanoTime();
+        PeriodResolver.Period range = PeriodResolver.resolve(from, to, period, LocalDate.now());
+        List<RecruiterCandidateResponse> response = recruiterStatsService.getRecruiterCandidates(range.from(), range.to(),
+                        recruiter, new FinalSelectSettings(r2Fallback, finalStatusJoined))
                 .stream().map(RecruiterCandidateResponse::from).toList();
+        // Recruiter names are people's names, so the log carries the count only.
+        log.debug("GET /api/recruiters/candidates {}..{} -> {} candidates in {} ms",
+                range.from(), range.to(), response.size(), StatsController.elapsedMs(started));
+        return response;
     }
 
-    /** {from, to} — the same resolution as StatsController (explicit range, or YTD/QTD/YTY). */
-    private LocalDate[] resolveRange(String from, String to, String period) {
-        LocalDate today = LocalDate.now();
-        if (period != null) {
-            PeriodResolver.Period resolved = switch (period.toUpperCase()) {
-                case "YTD" -> PeriodResolver.yearToDate(today);
-                case "QTD" -> PeriodResolver.quarterToDate(today);
-                case "YTY" -> PeriodResolver.sameRangeLastYear(PeriodResolver.yearToDate(today));
-                default -> throw new IllegalArgumentException("Unknown period: " + period + " (expected YTD, QTD, or YTY)");
-            };
-            return new LocalDate[]{resolved.from(), resolved.to()};
-        }
-        LocalDate fromDate = from != null ? LocalDate.parse(from) : LocalDate.of(2000, 1, 1);
-        LocalDate toDate = to != null ? LocalDate.parse(to) : today;
-        return new LocalDate[]{fromDate, toDate};
-    }
 }

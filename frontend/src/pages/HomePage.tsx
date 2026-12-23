@@ -1,3 +1,6 @@
+/**
+ * Home route (/): the landing hero.
+ */
 import { Hero } from '../features/landing';
 
 export function HomePage() {

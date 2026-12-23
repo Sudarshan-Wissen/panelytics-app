@@ -7,6 +7,8 @@ import com.wissen.panelytics.domain.model.GroupDimension;
 import com.wissen.panelytics.domain.model.Round;
 import com.wissen.panelytics.service.PeriodResolver;
 import com.wissen.panelytics.service.StatsService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,10 +23,12 @@ import java.util.stream.Collectors;
  * Serves the funnel table, Group By Director/Skill, and YTD/QTD/YTY views —
  * one endpoint, different query params, all backed by the single
  * StatsService.computeStats() call so every view stays consistent
- * (panelytics_production_architecture_plan.md §2, point 3).
+ * (docs/archive/PRODUCTION_ARCHITECTURE_PLAN.md §2, point 3).
  */
 @RestController
 public class StatsController {
+
+    private static final Logger log = LoggerFactory.getLogger(StatsController.class);
 
     private final StatsService statsService;
 
@@ -46,7 +50,8 @@ public class StatsController {
             @RequestParam(defaultValue = "false") boolean r2Fallback,
             @RequestParam(defaultValue = "true") boolean finalStatusJoined
     ) {
-        LocalDate[] range = resolveRange(from, to, period);
+        long started = System.nanoTime();
+        PeriodResolver.Period range = PeriodResolver.resolve(from, to, period, LocalDate.now());
 
         Set<GroupDimension> dimensions = Set.of(groupBy.split(",")).stream()
                 .map(String::trim).map(String::toUpperCase).map(GroupDimension::valueOf)
@@ -57,15 +62,18 @@ public class StatsController {
         // Alphabetical by name (derived from email — see PanelistIdentityResolver). Rows with no
         // name (PANELIST isn't part of this groupBy, e.g. Group By Skill/Round/Director) sort last
         // rather than dropping to the top on a null comparison.
-        StatsService.ComputedStats stats = statsService.computeStats(range[0], range[1], dimensions, settings, includePending);
-        return stats.rows().stream()
+        StatsService.ComputedStats stats = statsService.computeStats(range.from(), range.to(), dimensions, settings, includePending);
+        List<AggregatedRowResponse> response = stats.rows().stream()
                 .map(row -> AggregatedRowResponse.from(row, stats.benchmark()))
                 .sorted(Comparator.comparing(AggregatedRowResponse::name, Comparator.nullsLast(String::compareToIgnoreCase)))
                 .collect(Collectors.toList());
+        log.debug("GET /api/stats groupBy={} {}..{} includePending={} -> {} rows in {} ms",
+                dimensions, range.from(), range.to(), includePending, response.size(), elapsedMs(started));
+        return response;
     }
 
     /**
-     * Row-expansion drill-down (VERDICT_TABLE_SPEC.md §2): the individual interviews
+     * Row-expansion drill-down (docs/archive/VERDICT_TABLE_SPEC.md §2): the individual interviews
      * behind one aggregated row. Pass the row's {@code email} (AggregatedRowResponse's
      * panelist identity, not {@code name}) and every value from its {@code interviewSets}
      * (repeatable — {@code interviewSet=Java&interviewSet=Python}, or comma-separated),
@@ -83,28 +91,22 @@ public class StatsController {
             @RequestParam(defaultValue = "false") boolean r2Fallback,
             @RequestParam(defaultValue = "true") boolean finalStatusJoined
     ) {
-        LocalDate[] range = resolveRange(from, to, period);
+        long started = System.nanoTime();
+        PeriodResolver.Period range = PeriodResolver.resolve(from, to, period, LocalDate.now());
         Round roundEnum = round == null ? null : Round.valueOf(round.trim().toUpperCase());
         FinalSelectSettings settings = new FinalSelectSettings(r2Fallback, finalStatusJoined);
 
-        return statsService.getInterviewDetails(range[0], range[1], panelist, interviewSet, roundEnum, settings)
+        List<InterviewDetailResponse> response = statsService
+                .getInterviewDetails(range.from(), range.to(), panelist, interviewSet, roundEnum, settings)
                 .stream().map(InterviewDetailResponse::from).collect(Collectors.toList());
+        // The panelist identity is an email address, so it is deliberately left out of the log.
+        log.debug("GET /api/stats/rows {}..{} round={} -> {} interviews in {} ms",
+                range.from(), range.to(), roundEnum, response.size(), elapsedMs(started));
+        return response;
     }
 
-    /** {from, to} — resolved from an explicit range or from a named period (YTD/QTD/YTY), shared by both endpoints. */
-    private LocalDate[] resolveRange(String from, String to, String period) {
-        LocalDate today = LocalDate.now();
-        if (period != null) {
-            PeriodResolver.Period resolved = switch (period.toUpperCase()) {
-                case "YTD" -> PeriodResolver.yearToDate(today);
-                case "QTD" -> PeriodResolver.quarterToDate(today);
-                case "YTY" -> PeriodResolver.sameRangeLastYear(PeriodResolver.yearToDate(today));
-                default -> throw new IllegalArgumentException("Unknown period: " + period + " (expected YTD, QTD, or YTY)");
-            };
-            return new LocalDate[]{resolved.from(), resolved.to()};
-        }
-        LocalDate fromDate = from != null ? LocalDate.parse(from) : LocalDate.of(2000, 1, 1);
-        LocalDate toDate = to != null ? LocalDate.parse(to) : today;
-        return new LocalDate[]{fromDate, toDate};
+    static long elapsedMs(long startedNanos) {
+        return (System.nanoTime() - startedNanos) / 1_000_000;
     }
+
 }

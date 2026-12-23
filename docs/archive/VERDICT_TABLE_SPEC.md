@@ -1,5 +1,7 @@
 # Verdict table — implementation spec
 
+> **Archived (23 Dec 2026).** Historical record; it does not describe the current product. See [README.md](README.md) for what replaced it.
+
 > **Superseded for product decisions (7 Oct 2026).** `docs/FUNCTIONAL_SPEC.md`
 > is now the source of truth. It settles the open items below: the
 > benchmark is **Pass Rate** (not Selection Rate) compared with **PRMedian**,

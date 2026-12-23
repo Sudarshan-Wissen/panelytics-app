@@ -1,3 +1,7 @@
+/**
+ * Theme context: light or dark, persisted to localStorage (panelytics-theme) and applied as
+ * data-theme (and the dark class) on <html>, which tokens.css switches on.
+ */
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 export type Theme = 'light' | 'dark';

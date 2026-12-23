@@ -1,3 +1,6 @@
+/**
+ * Home page hero: what Panelytics is, the way into the dashboard, and a read-only Ratio Guide.
+ */
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HeroVisual } from './HeroVisual';

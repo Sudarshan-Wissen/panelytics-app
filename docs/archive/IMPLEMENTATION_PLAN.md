@@ -1,5 +1,7 @@
 # Panelytics — Implementation Plan for the Functional Specification
 
+> **Archived (23 Dec 2026).** Historical record; it does not describe the current product. See [README.md](README.md) for what replaced it.
+
 **Source:** `docs/FUNCTIONAL_SPEC.md` ("Changes to build" table, items 1–16)
 **Branch:** `feature-grid-ui-changes` (uncommitted until asked)
 **Started:** 7 Oct 2026

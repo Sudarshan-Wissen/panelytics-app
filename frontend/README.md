@@ -1,71 +1,80 @@
 # panelytics-frontend
 
-React 19 + TypeScript + Vite (React Router 7) frontend for Panelytics. It is
-wired to the Java backend: every number on screen comes from the API. The
-product behaviour it implements is defined in `docs/FUNCTIONAL_SPEC.md`.
+React 19 + TypeScript + Vite (React Router 7) frontend for Panelytics. Every number on
+screen comes from the backend API; the only calculation done here is the user's own custom
+columns.
 
-## What's verified (7 Oct 2026)
+**Audience:** frontend engineers. The [master document](../README.md) lists every other
+document. Product behaviour is defined in [docs/FUNCTIONAL_SPEC.md](../docs/FUNCTIONAL_SPEC.md);
+what users see and do is described step by step in [docs/PROCESS_GUIDE.md](../docs/PROCESS_GUIDE.md).
 
-- `npm run build` (`tsc -b && vite build`) completes clean.
-- `npx oxlint src` reports no findings. (`npm run lint` also scans the built
-  `dist/` bundle and reports warnings there; they are not from `src/`.)
-- Driven in headless Chrome against the backend with the sample workbook:
-  upload, all four Group By views and their expansions, the Pending tab and
-  the Time Period controls, with no console errors. See
-  `docs/IMPLEMENTATION_PLAN.md` for what each step checked.
+## Run, build, lint
 
-No test runner is configured (no Vitest or Jest).
-
-## Running it
+Node 20.19+ or 22.12+.
 
 ```bash
-cd frontend
 npm install
-npm run dev
+npm run dev      # http://localhost:5173; the backend must be running on :8080
+npm run build    # tsc -b && vite build
+npm run lint     # oxlint
 ```
 
-Opens on `http://localhost:5173`. Vite proxies `/api` and `/actuator` to the
-backend at `http://localhost:8080` (`vite.config.ts`), so the app calls its
-own origin, as it does in production, where Spring Boot serves the built
-frontend. `VITE_API_BASE` overrides this for a backend on another origin;
-that origin must then be listed in the backend's
-`PANELYTICS_CORS_ALLOWED_ORIGINS`. There is no fixture-data fallback: a
-backend that isn't running shows up as an `ApiError` in the UI.
+Vite proxies `/api` and `/actuator` to `http://localhost:8080` ([vite.config.ts](vite.config.ts)),
+so the app calls its own origin, as it does in production where Spring Boot serves the built
+files. `VITE_API_BASE` points it at a backend on another origin, which must then be listed in
+the backend's `PANELYTICS_CORS_ALLOWED_ORIGINS`.
 
-Every page except `/login` needs a signed-in user. `src/providers/auth-provider.tsx`
-checks the session on load, `src/features/auth/RequireAuth` redirects to
-`/login` and back again afterwards, and any `401` from the API (an expired
-session) returns the user to the login page with a notice.
+There is **no fixture-data fallback**: a backend that isn't running shows as an error in the
+UI. Under `mvn spring-boot:run` sign in as `admin` / `admin@panelytics`.
+
+No test runner is configured (no Vitest or Jest). Changes are checked with `npm run build`,
+`npm run lint` and by driving the app in a browser against the sample workbook.
 
 ## Structure
 
-- `src/pages/DashboardPage.tsx` — upload, KPI cards, Group By, Time Period
-  (Last 30 Days, Month, calendar Quarter, Custom), the "Include pending in
-  Hit Ratio" toggle, and the Results / Pending candidates switch.
-- `src/pages/ResultsGrid.tsx` — the ag-Grid results table. Each Group By view
-  has its own columns and expansion:
-  - Panelist → Round breakdown + interview list.
-  - Skill → its panelists.
-  - Round → its skills.
-  - Director → its panelists.
-- `src/pages/PendingTable.tsx` — the Pending tab.
-- `src/api/client.ts`, `src/api/types.ts` — fetch layer; `types.ts` mirrors
-  the backend DTOs field for field.
-- `src/utils/dashboardShared.ts` — Group By and Time Period vocabulary.
-- `src/utils/customRatio.ts` — the custom ratio formula engine and its
-  variables (`PassRate`, `PRMedian`, `Deviation`, `HitRatio`, `Rejects`, …).
-- `src/styles/tokens.css` — design tokens (Shadcn naming; see `CLAUDE.md`).
+| Path | Responsibility |
+|---|---|
+| [src/routes/index.tsx](src/routes/index.tsx) | `/login` and `/register` (public); `/` and `/dashboard` behind `RequireAuth`, under the shared `Navbar` |
+| [src/providers/](src/providers/) | `auth-provider.tsx` (session; a `401` returns to `/login`), `theme-provider.tsx` (light/dark, stored in `localStorage`) |
+| [src/pages/DashboardPage.tsx](src/pages/DashboardPage.tsx) | Data source strip and upload, tabs, filters, KPI cards; owns custom columns and the two dialogs |
+| [src/pages/ResultsGrid.tsx](src/pages/ResultsGrid.tsx) | Panel Stats grid (ag-Grid): columns and expansion per Group By, Panel Score popover, search, sort, paging, the header toolbar `TableToolActions`, `headerMinWidth` |
+| [src/pages/RecruiterGrid.tsx](src/pages/RecruiterGrid.tsx), [RecruiterKpiCards.tsx](src/pages/RecruiterKpiCards.tsx) | Recruiter Stats tab; reuses the grid theme and helpers from `ResultsGrid.tsx` |
+| [src/pages/PendingTable.tsx](src/pages/PendingTable.tsx) | Pending Candidates tab |
+| [src/pages/LoginPage.tsx](src/pages/LoginPage.tsx), [RegisterPage.tsx](src/pages/RegisterPage.tsx), [HomePage.tsx](src/pages/HomePage.tsx) | Sign-in, self-registration, landing page |
+| [src/features/landing/components/](src/features/landing/components/) | `Hero`, `HeroVisual`, the read-only `RatioGuideModal` and the `CustomColumnModal` builder |
+| [src/features/navigation/](src/features/navigation/) | `Navbar`, `ThemeToggle` |
+| [src/api/client.ts](src/api/client.ts), [src/api/types.ts](src/api/types.ts) | Fetch layer (session cookie, CSRF header, `ApiError`); `types.ts` mirrors the backend DTOs field for field |
+| [src/utils/customRatio.ts](src/utils/customRatio.ts) | Custom column formula engine and the variables for each tab |
+| [src/utils/columnInfo.ts](src/utils/columnInfo.ts) | Hover text for every column heading |
+| [src/utils/dashboardShared.ts](src/utils/dashboardShared.ts) | Group By and Time Period vocabulary |
+| [src/styles/tokens.css](src/styles/tokens.css) | Design tokens: Shadcn naming, Wissen navy `#1A2D58` and orange `#FF7E3E`, full dark theme |
 
-Pass Rate, PRMedian, Deviation and the Panel Score are computed by the backend
-(`domain/PassRateBenchmark`, `domain/VerdictScorer`); the grid displays them
-and does not recompute them.
+Styling is CSS Modules next to each component, using only the tokens. State is local React
+state; there is no state library.
+
+## Rules worth knowing before a change
+
+- **Don't compute metrics here.** Pass Rate, PRMedian, Deviation, Hit Ratio and the Panel
+  Score come from the backend (`domain/PassRateBenchmark`, `domain/VerdictScorer`). Change a
+  definition there, with its tests.
+- **The Panel Score has no Good/OK/Bad label and no judgement colour** (product decision,
+  16 Dec 2026). Don't reintroduce bands.
+- **Keep `types.ts` in step with the Java DTOs** in `backend/.../api/dto/`.
+- **A custom-column variable lives in three places** that must agree: `SAMPLE_VARS_BY_SCOPE`
+  in `customRatio.ts`, `rowToFormulaVars` in the matching grid, and the variable table in
+  `RatioGuideModal.tsx`.
+- **A new column needs hover text** in `columnInfo.ts`; its width comes from
+  `headerMinWidth(label)` so the heading is never cut off.
+- **Live API mode** (the Live API / Excel switch) is the hook for API mode: it shows the
+  planned panel but calls nothing yet. Keep it ([docs/ROADMAP.md](../docs/ROADMAP.md)).
+- **No console logging in production.** Errors are shown to the user; any debug logging is
+  gated behind `import.meta.env.DEV`.
+- When a change alters what users see, update
+  [docs/PROCESS_GUIDE.md](../docs/PROCESS_GUIDE.md) and, for behaviour,
+  [docs/FUNCTIONAL_SPEC.md](../docs/FUNCTIONAL_SPEC.md).
 
 ## Not built yet
 
-- API-mode ingestion (Phase 4) — the Live API Mode toggle is still a preview.
-- Director mapping — every panelist shows as "Unassigned" until the director
-  API exists.
-- Monthly report download/email UI (Phase 3).
-- Charts (Recharts is installed, unused).
-- Azure AD / Entra ID SSO (Phase 5). The current login is username/password
-  against the backend's `PANELYTICS_USERS`.
+See [docs/ROADMAP.md](../docs/ROADMAP.md): report download and scheduled report emails
+(phase 3), API mode with stored data (phase 4), Entra ID single sign-on (phase 5). Every
+panelist shows as "Unassigned" in Director view until the director API exists.

@@ -5,7 +5,6 @@ import com.wissen.panelytics.persistence.entity.PanelistEntity;
 import com.wissen.panelytics.persistence.repository.DirectorRepository;
 import com.wissen.panelytics.persistence.repository.PanelistRepository;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,6 +18,10 @@ import java.util.List;
  * live Zoho feed, since that API isn't available yet either." Swap this
  * out for a ZohoAdapter-backed sync once that access lands — StatsService
  * only ever reads from PanelistRepository, so nothing downstream changes.
+ *
+ * <p>Dormant: the dashboard has no screen for it yet and every panelist reads "Unassigned"
+ * until the director API arrives. API-mode plug-in point for the panelist-to-director mapping;
+ * the planned director sync writes through the same repositories.
  */
 @RestController
 @RequestMapping("/api/directors")

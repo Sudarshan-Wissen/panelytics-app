@@ -1,3 +1,7 @@
+/**
+ * The only router config. /login and /register are public; / (Home) and /dashboard need a signed-in
+ * session (RequireAuth). Every route shares the Navbar; unknown paths go to /.
+ */
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Navbar } from '../features/navigation';
 import { RequireAuth } from '../features/auth';

@@ -55,12 +55,17 @@ public class UploadController {
             @RequestParam(value = "techEdSheet", required = false) String techEdSheet,
             @RequestParam(value = "techedFromZoho", defaultValue = "false") boolean techEdFromZoho
     ) {
+        long started = System.nanoTime();
         try {
             ExcelUploadAdapter adapter = new ExcelUploadAdapter(file.getInputStream(), r1r2Sheet, techEdSheet,
                     techEdFromZoho ? zohoRecruitClient : null);
             List<InterviewRow> rows = adapter.fetch();
 
             long batchId = excelUploadStore.replace(file.getOriginalFilename(), rows);
+            // Counts and timings only: the workbook holds candidate and panelist data.
+            log.info("Excel upload {} accepted: {} KB, {} rows, TechEd from {}, {} ms",
+                    batchId, file.getSize() / 1024, rows.size(), techEdFromZoho ? "Zoho" : "sheet",
+                    StatsController.elapsedMs(started));
 
             LocalDate earliest = excelUploadStore.earliestInterviewDate();
             LocalDate latest = excelUploadStore.latestInterviewDate();

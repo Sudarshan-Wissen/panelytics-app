@@ -2,17 +2,19 @@
 
 **Status:** v1 built 14 Dec 2026 (R1-recruiter attribution); Final Status
 grouping and the `Not Scheduled` rule added 15 Dec 2026. The 90-day recruiter
-lock is planned for phase 2 (§5.4).
-**Branch:** `dec-develop`
-**Prepared:** 14 Dec 2026
+lock is planned for phase 2 (§5.4). Interviews per Hire and the 7-column grid
+added 22 Dec 2026; the Ratio Guide / Custom column split 23 Dec 2026.
+**Prepared:** 14 Dec 2026 · **Updated:** 23 Dec 2026
+**Audience:** product owner, talent-acquisition leads, engineers
 **Owner:** Sudarshan Garg
 **Doc type:** Product requirements for one feature. The built rules are also
 in `FUNCTIONAL_SPEC.md` ("Recruiter analysis"), which is their source of
 truth.
 
-Companion documents: `PRD_PANEL_ANALYTICS.md` (panel analytics, the existing
-product), `FUNCTIONAL_SPEC.md` (outcome rules this feature reuses),
-`APPLICATION_DESIGN.md` (architecture and API reference).
+Companion documents: [PRD_PANEL_ANALYTICS.md](PRD_PANEL_ANALYTICS.md) (panel analytics, the existing
+product), [FUNCTIONAL_SPEC.md](FUNCTIONAL_SPEC.md) (outcome rules this feature reuses),
+[TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md) (architecture and API reference),
+[PROCESS_GUIDE.md](PROCESS_GUIDE.md#7-recruiter-stats) (how to use the tab).
 
 ---
 
@@ -53,7 +55,7 @@ That needed a manual pivot of the raw sheet.
   selected time period.
 - A drill-down from a recruiter to the candidates behind their numbers.
 - A clear, single attribution rule (§5).
-- The same look and behaviour as the existing Results and Pending tabs.
+- The same look and behaviour as the existing Panel Stats and Pending Candidates tabs.
 
 **Non-goals**
 
@@ -111,7 +113,7 @@ their in-period interviews with the existing rules (`FUNCTIONAL_SPEC.md`,
 Candidate profile and Final outcome), honouring the same `r2Fallback` and
 `finalStatusJoined` settings.
 
-So the candidates, Selected, Rejected and Pending counts on the Recruiters tab
+So the candidates, Selected, Rejected and Pending counts on the Recruiter Stats tab
 always add up to the same totals as panel analytics and the Pending tab for
 the same period.
 
@@ -207,18 +209,18 @@ in Q2.
 
 ## 7. Dashboard behaviour
 
-The Recruiters tab follows the existing dashboard design: same page, filter
-bar, KPI card style, tab control, grid styling (the Results grid's theme),
+The Recruiter Stats tab follows the existing dashboard design: same page, filter
+bar, KPI card style, tab control, grid styling (the Panel Stats grid's theme),
 row expansion, light and dark themes, and colour tokens. Nothing on the
-Results or Pending tabs changes.
+Panel Stats or Pending Candidates tabs changes.
 
 ### 7.1 Placement and controls
 
 - A tab, **Recruiter Stats**, in the existing tab control. The tabs read, in
   order: **Panel Stats**, **Recruiter Stats**, **Pending Candidates**.
-- **Time Period** and **Include pending** apply to the Recruiters tab. On this
+- **Time Period** and **Include pending** apply to the Recruiter Stats tab. On this
   tab the checkbox reads "Include pending in Conversion Rate".
-- **Group By** does not apply to the Recruiters tab and is hidden while it is
+- **Group By** does not apply to the Recruiter Stats tab and is hidden while it is
   active.
 - **Search** filters by recruiter name.
 - The tab loads its data only when it is opened, and reloads after an upload,
@@ -226,7 +228,7 @@ Results or Pending tabs changes.
 
 ### 7.2 KPI cards
 
-While the Recruiters tab is active, the KPI strip shows recruiter cards in the
+While the Recruiter Stats tab is active, the KPI strip shows recruiter cards in the
 same card style. The panel KPI cards are unchanged on the other tabs.
 
 | Card | Value |
@@ -323,7 +325,7 @@ analytics is unaffected, and every candidate is "Unassigned".
    dataset; `Scheduled By` present, blank and missing at ingestion; the
    recruiter coming from an R1 outside the period; recruiter totals matching
    panel totals for the same period.
-4. The Recruiters tab renders with the sample workbook, in light and dark
+4. The Recruiter Stats tab renders with the sample workbook, in light and dark
    themes, with the same visual design as the Panel Stats tab.
 5. `mvn clean test` passes in `backend/`; `npm run build` and `npm run lint`
    pass in `frontend/`.
@@ -361,7 +363,7 @@ analytics is unaffected, and every candidate is "Unassigned".
 | 3 | Should interviews that were scheduled but not held (NA results, no-shows) be counted for recruiters? Panel analytics excludes them at ingestion | Not in v1. Revisit as a "Not held" count, which needs ingestion to keep those rows without affecting panel stats | TA lead |
 | 4 | Should different spellings of one recruiter's name be merged (an alias list)? | Not in v1; show names as written | TA lead |
 | 5 | Should recruiters get a composite score like the panel Verdict? | No. Facts only until the metrics have been in use for a while | Product owner |
-| 6 | Which roles may see the Recruiters tab once role-based access exists? | TA leads and senior management; recruiters see only their own row | Product owner, IT |
+| 6 | Which roles may see the Recruiter Stats tab once role-based access exists? | TA leads and senior management; recruiters see only their own row | Product owner, IT |
 
 This document was drafted with AI help from the code and the team's stated
 rules; a Wissen reviewer should validate it before it is shared.

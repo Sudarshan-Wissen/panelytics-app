@@ -3,6 +3,8 @@ package com.wissen.panelytics.api;
 import com.wissen.panelytics.config.RegistrationProperties;
 import com.wissen.panelytics.service.RegistrationService;
 import com.wissen.panelytics.service.RegistrationService.RegistrationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -22,6 +24,8 @@ import java.util.Map;
  */
 @RestController
 public class AuthController {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
 
     private final RegistrationProperties registration;
     private final RegistrationService registrationService;
@@ -60,6 +64,8 @@ public class AuthController {
             String username = registrationService.register(request.email(), request.password());
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("username", username));
         } catch (RegistrationException e) {
+            // The reason only (DISABLED, INVALID or TAKEN); the email stays out of the log.
+            log.info("Registration refused: {}", e.reason());
             HttpStatus status = switch (e.reason()) {
                 case DISABLED -> HttpStatus.NOT_FOUND;
                 case INVALID -> HttpStatus.BAD_REQUEST;

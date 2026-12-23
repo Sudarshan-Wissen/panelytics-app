@@ -147,7 +147,7 @@ public class StatsService {
 
     /**
      * The individual interviews behind one aggregated row — the row-expansion
-     * drill-down (VERDICT_TABLE_SPEC.md §2). {@code panelist} (the raw email —
+     * drill-down (docs/archive/VERDICT_TABLE_SPEC.md §2). {@code panelist} (the raw email —
      * AggregatedRowResponse's {@code email}, not {@code name}), {@code interviewSets}
      * (AggregatedRowResponse's {@code interviewSets} — pass every value from that row,
      * empty/null means no filtering) and {@code round} should reconcile with the row
@@ -185,6 +185,10 @@ public class StatsService {
      * {@link InterviewRepository} until a live adapter exists), so "Excel
      * data present" always means "show the Excel data," per the product
      * decision in {@link ExcelUploadStore}.
+     *
+     * <p>API-mode plug-in point: the database branch below is dormant today. It becomes the live
+     * path once an API ingestion job (Interview Ninja weekly report for R1/R2, Zoho for TechEd)
+     * writes {@code InterviewEntity} rows and no Excel upload is loaded; no change is needed here.
      */
     private List<InterviewRow> loadRows(LocalDate from, LocalDate to) {
         if (excelUploadStore.hasData()) {

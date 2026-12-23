@@ -1,3 +1,7 @@
+/**
+ * Self-service sign-up (/register), shown only when the backend reports registration on
+ * (panelytics.registration.*; @wissen.com addresses only).
+ */
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, type Location } from 'react-router-dom';
 import { ApiError, register } from '../api/client';
@@ -66,8 +70,9 @@ export function RegisterPage() {
     try {
       await signIn(email.trim().toLowerCase(), password);
       navigate(redirectTo, { replace: true });
-    } catch {
+    } catch (err) {
       // The account exists; only the automatic sign-in failed.
+      if (import.meta.env.DEV) console.warn('[Panelytics] Automatic sign-in after registration failed', err);
       navigate('/login', { replace: true });
     }
   };

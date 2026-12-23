@@ -12,6 +12,10 @@ import java.time.Instant;
  * Audit trail for every ingestion run — per the architecture plan's note
  * that this matters "once this data is influencing decisions about a
  * specific panelist's training or removal" (§4).
+ *
+ * <p>Dormant: Excel uploads stay in memory (ExcelUploadStore) and never create one. API-mode
+ * plug-in point: each scheduled ingestion run records one batch here, and the scheduled
+ * report can cite the batch it was built from.
  */
 @Entity
 @Table(name = "upload_batches")

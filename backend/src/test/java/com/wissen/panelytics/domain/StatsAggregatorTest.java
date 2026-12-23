@@ -62,7 +62,7 @@ class StatsAggregatorTest {
     void panelistRowCollectsEveryDistinctSkillEvenThoughSkillItselfIsNull() {
         // buildSampleRows() gives Alice Sharma six R1 interviews all under "Java Revamped" plus,
         // here, one more under a different skill — grouping by PANELIST alone collapses skill()
-        // to null (VERDICT_TABLE_SPEC.md / AggregatedRow's own javadoc), but skills() should still
+        // to null (docs/archive/VERDICT_TABLE_SPEC.md / AggregatedRow's own javadoc), but skills() should still
         // report every distinct raw skill her interviews actually touched.
         List<InterviewRow> rows = new java.util.ArrayList<>(buildSampleRows());
         rows.add(new InterviewRow("Alice Sharma", "c7@x.com", "", "Python", Round.R1, RowOutcome.PASS,

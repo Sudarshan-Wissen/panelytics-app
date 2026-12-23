@@ -8,7 +8,7 @@ import com.wissen.panelytics.domain.model.RowOutcome;
 
 /**
  * Per-interview version of the round-aware rollup StatsAggregator already does for
- * clearedR2/clearedTechEd, used by the row-expansion drill-down (VERDICT_TABLE_SPEC.md §2):
+ * clearedR2/clearedTechEd, used by the row-expansion drill-down (docs/archive/VERDICT_TABLE_SPEC.md §2):
  * R1's next gate is R2, R2's is TechEd, TechEd's is the resolved final outcome. A candidate
  * this panelist didn't select here has no next gate at all (NA), which is a different message
  * from "selected here, but the next round hasn't happened/been ingested yet" (PENDING).
